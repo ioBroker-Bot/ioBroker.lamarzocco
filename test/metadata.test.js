@@ -1,0 +1,86 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const adapterDir = path.join(__dirname, '..');
+const packageJson = require('../package.json');
+const ioPackage = require('../io-package.json');
+
+test('release metadata consistently describes version 0.1.3', () => {
+    assert.equal(packageJson.name, 'iobroker.lamarzocco');
+    assert.equal(ioPackage.common.name, 'lamarzocco');
+    assert.equal(packageJson.version, '0.1.3');
+    assert.equal(ioPackage.common.version, '0.1.3');
+    assert.deepEqual(ioPackage.common.titleLang, {
+        de: 'La Marzocco',
+        en: 'La Marzocco',
+    });
+    assert.ok(ioPackage.common.news['0.1.3']);
+    assert.equal(
+        ioPackage.common.desc.de,
+        'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
+    );
+    assert.match(packageJson.description, /La Marzocco espresso machines/);
+});
+
+const REPOSITORY_URL = 'https://github.com/mrandreschmitz/ioBroker.lamarzocco';
+
+test('publication metadata points at the project repository', () => {
+    assert.equal(packageJson.repository.url, REPOSITORY_URL);
+    assert.equal(packageJson.homepage, REPOSITORY_URL);
+    assert.equal(packageJson.bugs.url, `${REPOSITORY_URL}/issues`);
+    assert.ok(packageJson.author.email, 'the npm author needs a contact address');
+    assert.equal(ioPackage.common.readme, `${REPOSITORY_URL}/blob/main/README.md`);
+    assert.doesNotMatch(packageJson.repository.url, /example\.invalid/);
+});
+
+test('the icon is a self-hosted, self-made 512 px PNG', () => {
+    assert.equal(ioPackage.common.icon, 'lamarzocco.png');
+    assert.equal(
+        ioPackage.common.extIcon,
+        'https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main/admin/lamarzocco.png',
+    );
+    assert.ok(ioPackage.common.extIcon.endsWith(`/admin/${ioPackage.common.icon}`));
+    assert.ok(fs.existsSync(path.join(adapterDir, 'tools', 'make-icon.py')));
+
+    const iconPath = path.join(adapterDir, 'admin', ioPackage.common.icon);
+    const icon = fs.readFileSync(iconPath);
+    assert.deepEqual(
+        icon.subarray(0, 8),
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    );
+    assert.equal(icon.readUInt32BE(16), 512);
+    assert.equal(icon.readUInt32BE(20), 512);
+    assert.equal(fs.existsSync(path.join(adapterDir, 'admin', 'lamarzocco.svg')), false);
+});
+
+test('static instance objects have German and English names', () => {
+    for (const object of ioPackage.instanceObjects) {
+        assert.equal(typeof object.common.name, 'object');
+        assert.ok(object.common.name.de, `${object._id} must have a German name`);
+        assert.ok(object.common.name.en, `${object._id} must have an English name`);
+    }
+});
+
+test('release documentation references the current package and branding', () => {
+    const readme = fs.readFileSync(path.join(adapterDir, 'README.md'), 'utf8');
+    const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
+    const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
+
+    assert.match(readme, /Version 0\.1\.3/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.1\.3\.tgz/);
+
+    // The icon must stay free of third-party artwork and the trademark
+    // disclaimer must survive future documentation edits.
+    assert.match(notices, /original espresso cup design/);
+    assert.doesNotMatch(notices, /official La Marzocco app icon/);
+    assert.match(notices, /trademarks of La Marzocco S\.r\.l\./);
+    assert.match(readme, /eigens für dieses Projekt erstellte Espressotasse/);
+
+    for (const document of [readme, installation, notices]) {
+        assert.doesNotMatch(document, /example\.invalid/);
+    }
+});

@@ -1,0 +1,55 @@
+{
+  "name": "iobroker.lamarzocco",
+  "version": "0.1.3",
+  "description": "Unofficial cloud integration for monitoring and controlling La Marzocco espresso machines in ioBroker",
+  "author": {
+    "name": "André Schmitz / OpenAI",
+    "email": "andre.schmitz@mydigital.de"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ioBroker",
+    "La Marzocco",
+    "Linea Micra",
+    "espresso",
+    "coffee"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mrandreschmitz/ioBroker.lamarzocco"
+  },
+  "homepage": "https://github.com/mrandreschmitz/ioBroker.lamarzocco",
+  "bugs": {
+    "url": "https://github.com/mrandreschmitz/ioBroker.lamarzocco/issues"
+  },
+  "files": [
+    "admin/",
+    "lib/",
+    "main.js",
+    "io-package.json",
+    "README.md",
+    "CHANGELOG.md",
+    "INSTALL_DE.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "test:unit": "node --test",
+    "test:package": "mocha test-package/package-files.js --exit",
+    "test": "npm run test:unit && npm run test:package"
+  },
+  "dependencies": {
+    "@iobroker/adapter-core": "^3.3.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@iobroker/testing": "^5.3.0",
+    "eslint": "^10.8.0",
+    "mocha": "^11.7.6"
+  }
+}

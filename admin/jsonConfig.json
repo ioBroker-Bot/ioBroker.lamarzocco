@@ -1,0 +1,156 @@
+{
+  "type": "tabs",
+  "items": {
+    "account": {
+      "type": "panel",
+      "label": {
+        "en": "La Marzocco Cloud",
+        "de": "La Marzocco Cloud"
+      },
+      "items": {
+        "_intro": {
+          "type": "staticText",
+          "text": {
+            "en": "Uses the credentials from the official La Marzocco app. The machine must remain switched on at its mechanical main switch.",
+            "de": "Verwendet die Zugangsdaten der offiziellen La-Marzocco-App. Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben."
+          }
+        },
+        "username": {
+          "type": "text",
+          "label": {
+            "en": "Email / username",
+            "de": "E-Mail / Benutzername"
+          },
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "validator": "!!data.username"
+        },
+        "password": {
+          "type": "password",
+          "label": {
+            "en": "Password",
+            "de": "Passwort"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6,
+          "validator": "!!data.password"
+        },
+        "serialNumber": {
+          "type": "text",
+          "label": {
+            "en": "Serial number (optional)",
+            "de": "Seriennummer (optional)"
+          },
+          "help": {
+            "en": "Leave empty if the account contains only one machine.",
+            "de": "Leer lassen, wenn nur eine Maschine im Konto vorhanden ist."
+          },
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "pollInterval": {
+          "type": "number",
+          "label": {
+            "en": "Polling interval in seconds",
+            "de": "Abfrageintervall in Sekunden"
+          },
+          "min": 15,
+          "max": 600,
+          "step": 5,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        }
+      }
+    },
+    "macApi": {
+      "type": "panel",
+      "label": {
+        "en": "macOS menu bar shortcut",
+        "de": "Mac-Menüleisten-Kurzbefehl"
+      },
+      "items": {
+        "_httpInfo": {
+          "type": "staticText",
+          "text": {
+            "en": "Optional local HTTP endpoint for macOS Shortcuts. Use it only on a trusted home network and always configure a long token.",
+            "de": "Optionaler lokaler HTTP-Endpunkt für macOS Kurzbefehle. Nur im vertrauenswürdigen Heimnetz verwenden und zwingend ein langes Token setzen."
+          }
+        },
+        "httpEnabled": {
+          "type": "checkbox",
+          "label": {
+            "en": "Enable local HTTP control",
+            "de": "Lokale HTTP-Steuerung aktivieren"
+          },
+          "newLine": true
+        },
+        "httpBind": {
+          "type": "text",
+          "label": {
+            "en": "Bind address",
+            "de": "Bind-Adresse"
+          },
+          "help": {
+            "en": "0.0.0.0 allows access from the home network.",
+            "de": "0.0.0.0 erlaubt den Zugriff aus dem Heimnetz."
+          },
+          "hidden": "!data.httpEnabled",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "httpPort": {
+          "type": "number",
+          "label": {
+            "en": "Port",
+            "de": "Port"
+          },
+          "min": 1024,
+          "max": 65535,
+          "hidden": "!data.httpEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "apiToken": {
+          "type": "password",
+          "label": {
+            "en": "API token",
+            "de": "API-Token"
+          },
+          "help": {
+            "en": "Use at least 24 random characters.",
+            "de": "Mindestens 24 zufällige Zeichen verwenden."
+          },
+          "hidden": "!data.httpEnabled",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "validator": "!data.httpEnabled || (data.apiToken && data.apiToken.length >= 24)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,662 @@
+'use strict';
+
+const http = require('node:http');
+const crypto = require('node:crypto');
+const utils = require('@iobroker/adapter-core');
+const { LaMarzoccoClient, LaMarzoccoError } = require('./lib/lamarzocco-client');
+
+const RECONNECT_BASE_DELAY_MS = 15_000;
+const RECONNECT_MAX_DELAY_MS = 5 * 60_000;
+const SENSITIVE_DASHBOARD_KEYS = new Set([
+    'accesstoken',
+    'bleauthtoken',
+    'password',
+    'refreshtoken',
+]);
+
+function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function normalizeBoolean(value, label) {
+    if (typeof value === 'boolean') {
+        return value;
+    }
+    if (value === 1 || value === '1') {
+        return true;
+    }
+    if (value === 0 || value === '0') {
+        return false;
+    }
+    if (typeof value === 'string') {
+        const normalized = value.trim().toLowerCase();
+        if (normalized === 'true') {
+            return true;
+        }
+        if (normalized === 'false') {
+            return false;
+        }
+    }
+    throw new TypeError(`${label} erwartet einen booleschen Wert (true/false).`);
+}
+
+function redactSensitiveDashboardValues(value) {
+    if (Array.isArray(value)) {
+        return value.map((entry) => redactSensitiveDashboardValues(entry));
+    }
+    if (!isRecord(value)) {
+        return value;
+    }
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [
+        key,
+        SENSITIVE_DASHBOARD_KEYS.has(key.toLowerCase())
+            ? '[REDACTED]'
+            : redactSensitiveDashboardValues(entry),
+    ]));
+}
+
+class LaMarzoccoAdapter extends utils.Adapter {
+    constructor(options = {}) {
+        super({ ...options, name: 'lamarzocco' });
+
+        this.client = null;
+        this.serialNumber = null;
+        this.pollTimer = null;
+        this.commandRefreshTimer = null;
+        this.reconnectTimer = null;
+        this.httpServer = null;
+        this.pollInProgress = false;
+        this.pollQueued = false;
+        this.queuedPollClearError = true;
+        this.initializationInProgress = false;
+        this.statesSubscribed = false;
+        this.reconnectAttempts = 0;
+        this.errorGeneration = 0;
+        this.stopping = false;
+        this.commandQueue = Promise.resolve();
+
+        this.on('ready', this.onReady.bind(this));
+        this.on('stateChange', this.onStateChange.bind(this));
+        this.on('unload', this.onUnload.bind(this));
+    }
+
+    async onReady() {
+        try {
+            this.stopping = false;
+            await this.setStateAsync('info.connection', false, true);
+            await this.ensureObjects();
+
+            if (!this.config.username || !this.config.password) {
+                await this.setError('Bitte Benutzername und Passwort in der Adapterkonfiguration eintragen.');
+                this.log.warn('La Marzocco credentials are missing.');
+                return;
+            }
+
+            await this.initializeConnection();
+        } catch (error) {
+            await this.handleError(error, 'Initialisierung fehlgeschlagen');
+            if (this.config.username && this.config.password) {
+                this.scheduleReconnect();
+            }
+        }
+    }
+
+    async initializeConnection() {
+        if (this.stopping || this.initializationInProgress) {
+            return false;
+        }
+
+        this.initializationInProgress = true;
+        try {
+            if (!this.statesSubscribed) {
+                await this.subscribeStatesAsync('control.*');
+                await this.subscribeStatesAsync('commands.*');
+                this.statesSubscribed = true;
+            }
+
+            if (!this.client) {
+                const dataDir = utils.getAbsoluteInstanceDataDir(this);
+                this.client = new LaMarzoccoClient({
+                    username: this.config.username,
+                    password: this.config.password,
+                    dataDir,
+                    logger: this.log,
+                });
+            }
+
+            await this.client.registerClientIfNeeded();
+            await this.client.ensureAccessToken();
+            await this.discoverMachine();
+            this.reconnectAttempts = 0;
+            this.clearReconnectTimer();
+            this.schedulePolling();
+            await this.pollDashboard();
+
+            if (!this.httpServer?.listening) {
+                try {
+                    await this.startHttpApi();
+                } catch (error) {
+                    await this.handleError(error, 'HTTP-API konnte nicht gestartet werden', { setDisconnected: false });
+                }
+            }
+            return true;
+        } catch (error) {
+            try {
+                await this.handleError(error, 'Initialisierung fehlgeschlagen');
+            } finally {
+                this.scheduleReconnect();
+            }
+            return false;
+        } finally {
+            this.initializationInProgress = false;
+        }
+    }
+
+    scheduleReconnect() {
+        if (this.stopping || this.reconnectTimer) {
+            return;
+        }
+        const exponent = Math.min(this.reconnectAttempts, 5);
+        const delay = Math.min(RECONNECT_MAX_DELAY_MS, RECONNECT_BASE_DELAY_MS * (2 ** exponent));
+        this.reconnectAttempts += 1;
+        this.log.warn(`Retrying La Marzocco initialization in ${Math.round(delay / 1000)} seconds.`);
+        this.reconnectTimer = this.setTimeout(() => {
+            this.reconnectTimer = null;
+            void this.initializeConnection();
+        }, delay);
+    }
+
+    clearReconnectTimer() {
+        if (this.reconnectTimer) {
+            this.clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = null;
+        }
+    }
+
+    async ensureObjects() {
+        const definitions = [
+            ['device', 'channel', { name: { de: 'Maschine', en: 'Machine' } }],
+            ['device.serialNumber', 'state', { name: { de: 'Seriennummer', en: 'Serial number' }, type: 'string', role: 'info.serial', read: true, write: false }],
+            ['device.name', 'state', { name: { de: 'Name', en: 'Name' }, type: 'string', role: 'info.name', read: true, write: false }],
+            ['device.model', 'state', { name: { de: 'Modell', en: 'Model' }, type: 'string', role: 'info.model', read: true, write: false }],
+            ['device.cloudConnected', 'state', { name: { de: 'Über Cloud erreichbar', en: 'Reachable via cloud' }, type: 'boolean', role: 'indicator.reachable', read: true, write: false }],
+
+            ['control', 'channel', { name: { de: 'Steuerung', en: 'Control' } }],
+            ['control.power', 'state', { name: { de: 'Maschine ein/Standby', en: 'Machine on/standby' }, type: 'boolean', role: 'switch.power', read: true, write: true, def: false }],
+            ['control.steam', 'state', { name: { de: 'Dampfboiler', en: 'Steam boiler' }, type: 'boolean', role: 'switch', read: true, write: true, def: false }],
+
+            ['status', 'channel', { name: { de: 'Status', en: 'Status' } }],
+            ['status.machineMode', 'state', { name: { de: 'Betriebsmodus', en: 'Machine mode' }, type: 'string', role: 'text', read: true, write: false }],
+            ['status.machineStatus', 'state', { name: { de: 'Maschinenstatus', en: 'Machine status' }, type: 'string', role: 'text', read: true, write: false }],
+            ['status.coffeeBoilerStatus', 'state', { name: { de: 'Kaffeeboiler-Status', en: 'Coffee boiler status' }, type: 'string', role: 'text', read: true, write: false }],
+            ['status.coffeeTargetTemperature', 'state', { name: { de: 'Kaffeeboiler-Solltemperatur', en: 'Coffee boiler target temperature' }, type: 'number', role: 'value.temperature', unit: '°C', read: true, write: false }],
+            ['status.steamBoilerStatus', 'state', { name: { de: 'Dampfboiler-Status', en: 'Steam boiler status' }, type: 'string', role: 'text', read: true, write: false }],
+            ['status.steamLevel', 'state', { name: { de: 'Dampfstufe', en: 'Steam level' }, type: 'string', role: 'text', read: true, write: false }],
+            ['status.waterEmpty', 'state', { name: { de: 'Wassertank leer', en: 'Water tank empty' }, type: 'boolean', role: 'indicator.maintenance', read: true, write: false }],
+            ['status.heating', 'state', { name: { de: 'Heizt auf', en: 'Heating' }, type: 'boolean', role: 'indicator.working', read: true, write: false }],
+            ['status.ready', 'state', { name: { de: 'Bereit', en: 'Ready' }, type: 'boolean', role: 'indicator', read: true, write: false }],
+            ['status.lastUpdate', 'state', { name: { de: 'Letzte Aktualisierung', en: 'Last update' }, type: 'number', role: 'value.time', read: true, write: false }],
+            ['status.rawDashboard', 'state', { name: { de: 'Dashboard-Rohdaten (JSON)', en: 'Raw dashboard JSON' }, type: 'string', role: 'json', read: true, write: false }],
+
+            ['commands', 'channel', { name: { de: 'Befehle', en: 'Commands' } }],
+            ['commands.refresh', 'state', { name: { de: 'Status jetzt aktualisieren', en: 'Refresh now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
+
+            ['info.lastError', 'state', { name: { de: 'Letzter Fehler', en: 'Last error' }, type: 'string', role: 'text', read: true, write: false }],
+            ['info.httpApiUrl', 'state', { name: { de: 'Lokale HTTP-API-Basis-URL', en: 'Local HTTP API base URL' }, type: 'string', role: 'text.url', read: true, write: false }],
+        ];
+
+        for (const [id, type, common] of definitions) {
+            await this.extendObjectAsync(id, { type, common, native: {} });
+        }
+    }
+
+    async discoverMachine() {
+        const things = await this.client.listThings();
+        if (!Array.isArray(things) || things.length === 0) {
+            throw new Error('Im La-Marzocco-Konto wurde keine Maschine gefunden.');
+        }
+
+        const configured = String(this.config.serialNumber || '').trim();
+        const coffeeMachines = things.filter((thing) => (
+            isRecord(thing)
+            && (!thing.type || thing.type === 'CoffeeMachine')
+            && String(thing.serialNumber ?? '').trim()
+        ));
+        const selected = configured
+            ? coffeeMachines.find((thing) => String(thing.serialNumber).toLowerCase() === configured.toLowerCase())
+            : coffeeMachines[0];
+
+        if (!selected) {
+            if (configured) {
+                throw new Error(`Die konfigurierte Seriennummer ${configured} wurde im Konto nicht gefunden.`);
+            }
+            throw new Error('Im La-Marzocco-Konto wurde keine Maschine mit gültiger Seriennummer gefunden.');
+        }
+
+        const serialNumber = String(selected.serialNumber).trim();
+        const updates = [
+            this.setStateAsync('device.serialNumber', serialNumber, true),
+        ];
+        const name = String(selected.name || '').trim();
+        const model = String(selected.modelName || selected.modelCode || '').trim();
+        if (name) {
+            updates.push(this.setStateAsync('device.name', name, true));
+        }
+        if (model) {
+            updates.push(this.setStateAsync('device.model', model, true));
+        }
+        if (Object.hasOwn(selected, 'connected')) {
+            updates.push(this.setStateAsync(
+                'device.cloudConnected',
+                normalizeBoolean(selected.connected, 'device.connected'),
+                true,
+            ));
+        }
+
+        this.serialNumber = serialNumber;
+        await Promise.all(updates);
+        this.log.info(`Using ${model || 'La Marzocco'} (${serialNumber}).`);
+    }
+
+    schedulePolling() {
+        const intervalSeconds = Math.max(15, Math.min(600, Number(this.config.pollInterval) || 30));
+        if (this.pollTimer) {
+            this.clearInterval(this.pollTimer);
+        }
+        this.pollTimer = this.setInterval(() => {
+            void this.pollDashboard();
+        }, intervalSeconds * 1000);
+    }
+
+    async pollDashboard({ clearError = true, queueIfBusy = true } = {}) {
+        if (this.stopping || !this.client || !this.serialNumber) {
+            return false;
+        }
+        if (this.pollInProgress) {
+            if (queueIfBusy) {
+                this.queuedPollClearError = this.pollQueued
+                    ? this.queuedPollClearError && clearError
+                    : clearError;
+                this.pollQueued = true;
+            }
+            return false;
+        }
+
+        this.pollInProgress = true;
+        const errorGeneration = this.errorGeneration;
+        try {
+            const dashboard = await this.client.getDashboard(this.serialNumber);
+            if (this.stopping) {
+                return false;
+            }
+            await this.applyDashboard(dashboard);
+            if (this.stopping) {
+                return false;
+            }
+            await this.setStateAsync('info.connection', true, true);
+            if (clearError && this.errorGeneration === errorGeneration) {
+                await this.setStateAsync('info.lastError', '', true);
+            }
+            return true;
+        } catch (error) {
+            await this.handleError(error, 'Statusabfrage fehlgeschlagen');
+            return false;
+        } finally {
+            this.pollInProgress = false;
+            if (this.pollQueued && !this.stopping) {
+                const queuedClearError = this.queuedPollClearError;
+                this.pollQueued = false;
+                this.queuedPollClearError = true;
+                queueMicrotask(() => {
+                    void this.pollDashboard({ clearError: queuedClearError });
+                });
+            }
+        }
+    }
+
+    async applyDashboard(dashboard) {
+        if (!isRecord(dashboard) || !Array.isArray(dashboard.widgets)) {
+            throw new Error('Dashboard-Antwort enthält keine Widget-Liste.');
+        }
+
+        const widgets = new Map();
+        const dashboardWidgets = [
+            ...(Array.isArray(dashboard.invalidWidgets) ? dashboard.invalidWidgets : []),
+            ...dashboard.widgets,
+        ];
+        for (const widget of dashboardWidgets) {
+            if (isRecord(widget) && typeof widget.code === 'string' && isRecord(widget.output)) {
+                widgets.set(widget.code, widget.output);
+            }
+        }
+
+        const machine = widgets.get('CMMachineStatus');
+        const coffee = widgets.get('CMCoffeeBoiler');
+        const steamLevel = widgets.get('CMSteamBoilerLevel');
+        const steamTemperature = widgets.get('CMSteamBoilerTemperature');
+        const noWater = widgets.get('CMNoWater');
+        const missingWidgets = [];
+        if (!machine) missingWidgets.push('CMMachineStatus');
+        if (!coffee) missingWidgets.push('CMCoffeeBoiler');
+        if (!steamLevel && !steamTemperature) missingWidgets.push('CMSteamBoilerLevel/CMSteamBoilerTemperature');
+        if (missingWidgets.length > 0) {
+            throw new Error(`Dashboard-Antwort enthält nicht alle Pflicht-Widgets: ${missingWidgets.join(', ')}.`);
+        }
+
+        const steam = { ...(steamTemperature || {}), ...(steamLevel || {}) };
+        if (typeof machine.mode !== 'string' || typeof coffee.status !== 'string') {
+            throw new Error('Dashboard-Antwort enthält ungültige Maschinen- oder Kaffeeboiler-Daten.');
+        }
+
+        const power = machine.mode === 'BrewingMode';
+        const steamEnabled = normalizeBoolean(steam.enabled, 'steam.enabled');
+        const waterEmpty = noWater && Object.hasOwn(noWater, 'allarm')
+            ? normalizeBoolean(noWater.allarm, 'noWater.allarm')
+            : false;
+        const heating = coffee.status === 'HeatingUp' || (steamEnabled && steam.status === 'HeatingUp');
+        const coffeeReady = coffee.status === 'Ready';
+        const steamReady = !steamEnabled || steam.status === 'Ready';
+        const ready = power && coffeeReady && steamReady && !waterEmpty;
+
+        const updates = [
+            this.setStateAsync('control.power', power, true),
+            this.setStateAsync('control.steam', steamEnabled, true),
+            this.setStateAsync('status.machineMode', String(machine.mode || ''), true),
+            this.setStateAsync('status.machineStatus', String(machine.status || ''), true),
+            this.setStateAsync('status.coffeeBoilerStatus', String(coffee.status || ''), true),
+            this.setStateAsync('status.coffeeTargetTemperature', Number(coffee.targetTemperature) || 0, true),
+            this.setStateAsync('status.steamBoilerStatus', String(steam.status || ''), true),
+            this.setStateAsync('status.steamLevel', String(steam.targetLevel || steam.targetTemperature || ''), true),
+            this.setStateAsync('status.waterEmpty', waterEmpty, true),
+            this.setStateAsync('status.heating', heating, true),
+            this.setStateAsync('status.ready', ready, true),
+            this.setStateAsync('status.lastUpdate', Date.now(), true),
+            this.setStateAsync(
+                'status.rawDashboard',
+                JSON.stringify(redactSensitiveDashboardValues(dashboard)),
+                true,
+            ),
+        ];
+
+        const name = String(dashboard.name || '').trim();
+        const model = String(dashboard.modelName || dashboard.modelCode || '').trim();
+        if (name) {
+            updates.push(this.setStateAsync('device.name', name, true));
+        }
+        if (model) {
+            updates.push(this.setStateAsync('device.model', model, true));
+        }
+        if (Object.hasOwn(dashboard, 'connected')) {
+            updates.push(this.setStateAsync(
+                'device.cloudConnected',
+                normalizeBoolean(dashboard.connected, 'dashboard.connected'),
+                true,
+            ));
+        }
+
+        await Promise.all(updates);
+    }
+
+    async onStateChange(id, state) {
+        if (!state || state.ack || this.stopping) {
+            return;
+        }
+
+        const localId = id.startsWith(`${this.namespace}.`) ? id.slice(this.namespace.length + 1) : id;
+        try {
+            if (localId === 'commands.refresh') {
+                const requested = normalizeBoolean(state.val, localId);
+                await this.setStateAsync('commands.refresh', false, true);
+                if (!requested) {
+                    return;
+                }
+                if (!this.client || !this.serialNumber) {
+                    await this.initializeConnection();
+                    return;
+                }
+                await this.pollDashboard();
+                return;
+            }
+
+            if (!this.client || !this.serialNumber) {
+                return;
+            }
+            if (localId === 'control.power') {
+                const desired = normalizeBoolean(state.val, localId);
+                await this.executeControlCommand('power', desired);
+                return;
+            }
+            if (localId === 'control.steam') {
+                const desired = normalizeBoolean(state.val, localId);
+                await this.executeControlCommand('steam', desired);
+                return;
+            }
+        } catch (error) {
+            await this.handleError(error, `Befehl ${localId} fehlgeschlagen`, {
+                setDisconnected: !(error instanceof TypeError),
+            });
+            await this.pollDashboard({ clearError: false });
+        }
+    }
+
+    executeControlCommand(control, desired) {
+        const operation = async () => {
+            if (this.stopping || !this.client || !this.serialNumber) {
+                throw new Error('Adapter ist noch nicht bereit.');
+            }
+            if (control === 'power') {
+                await this.client.setPower(this.serialNumber, desired);
+            } else if (control === 'steam') {
+                await this.client.setSteam(this.serialNumber, desired);
+            } else {
+                throw new Error(`Unbekannte Steuerung: ${control}`);
+            }
+            await this.setStateAsync(`control.${control}`, desired, true);
+            this.scheduleCommandRefresh();
+        };
+
+        const result = this.commandQueue.then(operation, operation);
+        this.commandQueue = result.catch(() => {});
+        return result;
+    }
+
+    scheduleCommandRefresh() {
+        if (this.commandRefreshTimer) {
+            this.clearTimeout(this.commandRefreshTimer);
+        }
+        this.commandRefreshTimer = this.setTimeout(() => {
+            this.commandRefreshTimer = null;
+            void this.pollDashboard();
+        }, 2500);
+    }
+
+    async startHttpApi() {
+        if (!this.config.httpEnabled) {
+            await this.setStateAsync('info.httpApiUrl', '', true);
+            return;
+        }
+        const token = String(this.config.apiToken || '');
+        if (token.length < 24) {
+            throw new Error('HTTP-Steuerung ist aktiviert, aber das API-Token ist kürzer als 24 Zeichen.');
+        }
+
+        const bind = String(this.config.httpBind || '0.0.0.0');
+        const port = Math.max(1024, Math.min(65535, Number(this.config.httpPort) || 32123));
+
+        const server = http.createServer((request, response) => {
+            void this.handleHttpRequest(request, response);
+        });
+        this.httpServer = server;
+        server.on('error', (error) => {
+            this.log.error(`HTTP API error: ${error.message}`);
+        });
+
+        try {
+            await new Promise((resolve, reject) => {
+                server.once('error', reject);
+                server.listen(port, bind, () => {
+                    server.off('error', reject);
+                    resolve();
+                });
+            });
+        } catch (error) {
+            try {
+                server.close();
+            } catch {
+                // The server may not have reached the listening state.
+            }
+            if (this.httpServer === server) {
+                this.httpServer = null;
+            }
+            throw error;
+        }
+
+        await this.setStateAsync('info.httpApiUrl', `http://${bind}:${port}/api`, true);
+        this.log.info(`Local HTTP API listening on ${bind}:${port}.`);
+    }
+
+    async handleHttpRequest(request, response) {
+        response.setHeader('Content-Type', 'application/json; charset=utf-8');
+        response.setHeader('Cache-Control', 'no-store');
+
+        try {
+            const base = `http://${request.headers.host || 'localhost'}`;
+            const url = new URL(request.url || '/', base);
+            const suppliedToken = request.headers.authorization?.replace(/^Bearer\s+/i, '') || url.searchParams.get('token') || '';
+            const expectedToken = String(this.config.apiToken || '');
+            const suppliedBuffer = Buffer.from(suppliedToken);
+            const expectedBuffer = Buffer.from(expectedToken);
+            const authenticated = suppliedBuffer.length === expectedBuffer.length
+                && expectedBuffer.length > 0
+                && crypto.timingSafeEqual(suppliedBuffer, expectedBuffer);
+
+            if (!authenticated) {
+                response.statusCode = 401;
+                response.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
+                return;
+            }
+
+            if (!this.client || !this.serialNumber) {
+                response.statusCode = 503;
+                response.end(JSON.stringify({ ok: false, error: 'adapter_not_ready' }));
+                return;
+            }
+
+            if (url.pathname === '/api/power/on') {
+                await this.executeControlCommand('power', true);
+                response.end(JSON.stringify({ ok: true, power: true }));
+                return;
+            }
+            if (url.pathname === '/api/power/off') {
+                await this.executeControlCommand('power', false);
+                response.end(JSON.stringify({ ok: true, power: false }));
+                return;
+            }
+            if (url.pathname === '/api/steam/on') {
+                await this.executeControlCommand('steam', true);
+                response.end(JSON.stringify({ ok: true, steam: true }));
+                return;
+            }
+            if (url.pathname === '/api/steam/off') {
+                await this.executeControlCommand('steam', false);
+                response.end(JSON.stringify({ ok: true, steam: false }));
+                return;
+            }
+            if (url.pathname === '/api/status') {
+                const [power, steam, ready, heating] = await Promise.all([
+                    this.getStateAsync('control.power'),
+                    this.getStateAsync('control.steam'),
+                    this.getStateAsync('status.ready'),
+                    this.getStateAsync('status.heating'),
+                ]);
+                response.end(JSON.stringify({
+                    ok: true,
+                    serialNumber: this.serialNumber,
+                    power: power?.val === true,
+                    steam: steam?.val === true,
+                    ready: ready?.val === true,
+                    heating: heating?.val === true,
+                }));
+                return;
+            }
+
+            response.statusCode = 404;
+            response.end(JSON.stringify({ ok: false, error: 'not_found' }));
+        } catch (error) {
+            await this.handleError(error, 'HTTP-Befehl fehlgeschlagen');
+            response.statusCode = 500;
+            response.end(JSON.stringify({ ok: false, error: error.message }));
+        }
+    }
+
+    async setError(message) {
+        await this.setStateAsync('info.lastError', String(message), true);
+    }
+
+    async handleError(error, prefix, { setDisconnected = true } = {}) {
+        const details = error instanceof LaMarzoccoError && error.responseBody
+            ? ` – ${JSON.stringify(error.responseBody)}`
+            : '';
+        const message = `${prefix}: ${error?.message || String(error)}${details}`;
+        this.errorGeneration += 1;
+        this.log.error(message);
+        if (setDisconnected) {
+            await this.setStateAsync('info.connection', false, true);
+        }
+        await this.setError(message);
+    }
+
+    onUnload(callback) {
+        let callbackCalled = false;
+        const done = () => {
+            if (!callbackCalled) {
+                callbackCalled = true;
+                callback();
+            }
+        };
+        const closeHttpServer = () => {
+            const server = this.httpServer;
+            this.httpServer = null;
+            if (!server) {
+                done();
+                return;
+            }
+            try {
+                server.close(done);
+                server.closeAllConnections?.();
+            } catch {
+                done();
+            }
+        };
+
+        try {
+            this.stopping = true;
+            this.pollQueued = false;
+            this.queuedPollClearError = true;
+            if (this.pollTimer) {
+                this.clearInterval(this.pollTimer);
+                this.pollTimer = null;
+            }
+            if (this.commandRefreshTimer) {
+                this.clearTimeout(this.commandRefreshTimer);
+                this.commandRefreshTimer = null;
+            }
+            if (this.reconnectTimer) {
+                this.clearTimeout(this.reconnectTimer);
+                this.reconnectTimer = null;
+            }
+
+            Promise.resolve(this.setStateAsync('info.connection', false, true))
+                .catch(() => {})
+                .finally(closeHttpServer);
+        } catch {
+            closeHttpServer();
+        }
+    }
+}
+
+if (require.main !== module) {
+    module.exports = (options) => new LaMarzoccoAdapter(options);
+} else {
+    new LaMarzoccoAdapter();
+}
