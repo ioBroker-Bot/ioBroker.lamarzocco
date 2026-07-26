@@ -1,8 +1,92 @@
 {
   "lamarzocco": {
-    "meta": "https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main/io-package.json",
+    "name": "lamarzocco",
+    "version": "0.1.8",
+    "titleLang": {
+      "en": "La Marzocco",
+      "de": "La Marzocco"
+    },
+    "news": {
+      "0.1.8": {
+        "en": "The adapter now creates its objects before writing any state, fixing the js-controller warning about info.connection having no object.",
+        "de": "Der Adapter legt seine Objekte jetzt an, bevor er States schreibt; die js-controller-Warnung zu info.connection ohne Objekt ist damit behoben."
+      },
+      "0.1.7": {
+        "en": "Added the jsonConfig i18n declaration that Admin requires, which had made Admin reject the whole configuration schema.",
+        "de": "Fehlende i18n-Angabe in der jsonConfig ergänzt, wegen der Admin das gesamte Konfigurationsschema verworfen hatte."
+      },
+      "0.1.6": {
+        "en": "Fixed the configuration dialog crashing when the disclaimer tab was opened, caused by an invalid jsonConfig attribute.",
+        "de": "Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters behoben, verursacht durch ein ungültiges jsonConfig-Attribut."
+      },
+      "0.1.5": {
+        "en": "Recategorised as a household adapter, lowered the Admin requirement, published a reachable HTTP API address, derived the token lifetime from the cloud response, and added recovery after repeated polling failures.",
+        "de": "Als Haushaltsgerät-Adapter eingeordnet, Admin-Anforderung gesenkt, erreichbare HTTP-API-Adresse veröffentlicht, Token-Laufzeit aus der Cloud-Antwort übernommen und Wiederherstellung nach wiederholten Abfragefehlern ergänzt."
+      },
+      "0.1.4": {
+        "en": "The liability disclaimer must now be accepted in the adapter configuration before the adapter connects to the cloud or sends any command.",
+        "de": "Der Haftungsausschluss muss jetzt in der Adapterkonfiguration bestätigt werden, bevor der Adapter eine Cloud-Verbindung aufbaut oder Befehle sendet."
+      },
+      "0.1.3": {
+        "en": "Replaced the icon with an original espresso cup design, pointed the repository, readme, and external icon metadata at the project repository.",
+        "de": "Icon durch eine eigene Espressotassen-Grafik ersetzt sowie Repository-, Readme- und externe Icon-Adresse auf das Projekt-Repository gesetzt."
+      },
+      "0.1.2": {
+        "en": "Added the official La Marzocco app icon and polished the adapter description, object names, translations, and state roles.",
+        "de": "Offizielles La-Marzocco-App-Symbol ergänzt und Adapterbeschreibung, Objektnamen, Übersetzungen sowie State-Rollen überarbeitet."
+      },
+      "0.1.1": {
+        "en": "Improved package metadata and Admin localization, added a generic icon, and hardened reconnect, state, token, 401, and key persistence handling.",
+        "de": "Paketmetadaten und Admin-Lokalisierung verbessert, generisches Symbol ergänzt sowie Wiederverbindung, States, Token, 401- und Schlüssel-Persistenz gehärtet."
+      },
+      "0.1.0": {
+        "en": "Initial testable MVP for La Marzocco Home espresso machines.",
+        "de": "Erster testbarer MVP für La-Marzocco-Home-Espressomaschinen."
+      }
+    },
+    "desc": {
+      "en": "Unofficial cloud integration for monitoring and controlling La Marzocco espresso machines.",
+      "de": "Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen."
+    },
     "icon": "https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main/admin/lamarzocco.png",
+    "extIcon": "https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main/admin/lamarzocco.png",
+    "readme": "https://github.com/mrandreschmitz/ioBroker.lamarzocco/blob/main/README.md",
+    "authors": [
+      "André Schmitz"
+    ],
+    "keywords": [
+      "La Marzocco",
+      "Linea Micra",
+      "espresso",
+      "coffee"
+    ],
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free"
+    },
+    "platform": "Javascript/Node.js",
+    "enabled": false,
+    "loglevel": "info",
+    "tier": 2,
+    "mode": "daemon",
     "type": "household",
+    "compact": true,
+    "connectionType": "cloud",
+    "dataSource": "poll",
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.0.0"
+      }
+    ],
+    "meta": "https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main/io-package.json",
     "published": "2026-07-26T00:00:00.000Z",
     "versionDate": "2026-07-26T00:00:00.000Z"
   }
