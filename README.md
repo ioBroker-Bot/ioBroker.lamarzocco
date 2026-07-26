@@ -72,6 +72,12 @@ npm test           # Unit-Tests (node --test) und ioBroker-Paketprüfung (mocha)
 
 Beide Testläufe und der Lint laufen bei jedem Push über GitHub Actions gegen Node.js 20, 22 und 24. Das Adapter-Symbol wird von `tools/make-icon.py` erzeugt (benötigt Pillow); das Ergebnis liegt versioniert unter `admin/lamarzocco.png`.
 
+Nach jeder Versionsänderung in der `io-package.json` muss der Repository-Katalog neu erzeugt werden, sonst schlägt der Abgleichtest fehl:
+
+```bash
+node tools/make-repo-json.js
+```
+
 ## Entwicklungsstand
 
 Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 änderte ausschließlich Icon, Metadaten und Dokumentation, Version 0.1.4 ergänzte die Bestätigungspflicht für den Haftungsausschluss.
