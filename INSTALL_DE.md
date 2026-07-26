@@ -8,13 +8,13 @@
 
 ## Variante A: Paket auf den ioBroker-Rechner kopieren
 
-1. Die Datei `iobroker.lamarzocco-0.1.5.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
+1. Die Datei `iobroker.lamarzocco-0.1.6.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
 2. Per SSH anmelden.
 3. Ausführen:
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.1.5.tgz
+sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.1.6.tgz
 sudo -u iobroker iobroker upload lamarzocco
 sudo -u iobroker iobroker add lamarzocco
 ```

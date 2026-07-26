@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.1.6 (2026-07-26)
+
+- Fixed the Admin configuration dialog crashing with React error #31 as soon as the disclaimer tab was opened. `validatorErrorText` has to be a plain string; a `{de, en}` object made Admin reject the whole jsonConfig and then rendered the raw object.
+- Added a test that rejects translation objects in jsonConfig attributes which Admin requires to be strings.
+- Moved the explanation of the confirmation into the checkbox help text, where translations are supported.
+
 ## 0.1.5 (2026-07-26)
 
 - Recategorised the adapter from `hardware` to `household` and moved it from tier 3 to tier 2, which is where a cloud data source belongs.

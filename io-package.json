@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.1.6": {
+        "en": "Fixed the configuration dialog crashing when the disclaimer tab was opened, caused by an invalid jsonConfig attribute.",
+        "de": "Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters behoben, verursacht durch ein ungültiges jsonConfig-Attribut."
+      },
       "0.1.5": {
         "en": "Recategorised as a household adapter, lowered the Admin requirement, published a reachable HTTP API address, derived the token lifetime from the cloud response, and added recovery after repeated polling failures.",
         "de": "Als Haushaltsgerät-Adapter eingeordnet, Admin-Anforderung gesenkt, erreichbare HTTP-API-Adresse veröffentlicht, Token-Laufzeit aus der Cloud-Antwort übernommen und Wiederherstellung nach wiederholten Abfragefehlern ergänzt."

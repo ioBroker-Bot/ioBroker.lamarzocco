@@ -51,11 +51,12 @@
             "de": "Ich habe den Haftungsausschluss gelesen und nutze diesen Adapter auf eigene Gefahr"
           },
           "newLine": true,
-          "validator": "data.disclaimerAccepted === true",
-          "validatorErrorText": {
-            "en": "The disclaimer has to be accepted before the adapter can be used.",
-            "de": "Der Haftungsausschluss muss bestätigt werden, bevor der Adapter genutzt werden kann."
+          "help": {
+            "en": "Without this confirmation the configuration cannot be saved and the instance stays idle.",
+            "de": "Ohne diese Bestätigung lässt sich die Konfiguration nicht speichern und die Instanz bleibt untätig."
           },
+          "validator": "data.disclaimerAccepted === true",
+          "validatorErrorText": "Der Haftungsausschluss muss bestätigt werden. — The disclaimer must be accepted.",
           "validatorNoSaveOnError": true
         }
       }
