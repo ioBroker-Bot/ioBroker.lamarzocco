@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.1.8": {
+        "en": "The adapter now creates its objects before writing any state, fixing the js-controller warning about info.connection having no object.",
+        "de": "Der Adapter legt seine Objekte jetzt an, bevor er States schreibt; die js-controller-Warnung zu info.connection ohne Objekt ist damit behoben."
+      },
       "0.1.7": {
         "en": "Added the jsonConfig i18n declaration that Admin requires, which had made Admin reject the whole configuration schema.",
         "de": "Fehlende i18n-Angabe in der jsonConfig ergänzt, wegen der Admin das gesamte Konfigurationsschema verworfen hatte."

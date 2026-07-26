@@ -104,8 +104,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
     async onReady() {
         try {
             this.stopping = false;
-            await this.setStateAsync('info.connection', false, true);
+            // Objects first: every state write below needs its object to exist,
+            // and relying on io-package instanceObjects alone is not enough.
             await this.ensureObjects();
+            await this.setStateAsync('info.connection', false, true);
 
             if (!await this.ensureDisclaimerAccepted()) {
                 return;
@@ -224,6 +226,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
     async ensureObjects() {
         const definitions = [
+            ['info', 'channel', { name: { de: 'Information', en: 'Information' } }],
+            ['info.connection', 'state', { name: { de: 'Cloud-Verbindung', en: 'Cloud connection' }, type: 'boolean', role: 'indicator.connected', read: true, write: false, def: false }],
+
             ['device', 'channel', { name: { de: 'Maschine', en: 'Machine' } }],
             ['device.serialNumber', 'state', { name: { de: 'Seriennummer', en: 'Serial number' }, type: 'string', role: 'info.serial', read: true, write: false }],
             ['device.name', 'state', { name: { de: 'Name', en: 'Name' }, type: 'string', role: 'info.name', read: true, write: false }],

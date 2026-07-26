@@ -14,6 +14,7 @@ class MockAdapter extends EventEmitter {
         this.states = new Map();
         this.stateWrites = [];
         this.objectExtensions = [];
+        this.operations = [];
         this.subscriptions = [];
         this.intervals = [];
         this.timeouts = [];
@@ -29,6 +30,7 @@ class MockAdapter extends EventEmitter {
     async setStateAsync(id, val, ack) {
         this.states.set(id, { val, ack });
         this.stateWrites.push({ id, val, ack });
+        this.operations.push({ id, type: 'state' });
     }
 
     async getStateAsync(id) {
@@ -37,6 +39,7 @@ class MockAdapter extends EventEmitter {
 
     async extendObjectAsync(id, object) {
         this.objectExtensions.push({ id, object });
+        this.operations.push({ id, type: 'object' });
     }
 
     async subscribeStatesAsync(pattern) {
@@ -155,6 +158,41 @@ test('an unconfirmed disclaimer keeps the adapter from reaching the cloud', asyn
 
     assert.equal(clientsCreated, 0);
     assert.equal(adapter.client, null);
+});
+
+test('every state is written only after its object exists', async () => {
+    // js-controller warns about writing a state whose object is missing and
+    // announces it as a future error, so the adapter must not depend on the
+    // io-package instanceObjects having been created already.
+    const client = {
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ connected: true, modelCode: 'MICRA', name: 'Kitchen Micra', serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+    };
+    clientFactory = () => client;
+    const adapter = configuredAdapter();
+
+    await adapter.onReady();
+    await adapter.onStateChange(`${adapter.namespace}.commands.refresh`, { val: true, ack: false });
+
+    const created = new Set();
+    const violations = [];
+    for (const operation of adapter.operations) {
+        if (operation.type === 'object') {
+            created.add(operation.id);
+        } else if (!created.has(operation.id)) {
+            violations.push(operation.id);
+        }
+    }
+
+    assert.deepEqual(violations, []);
+    assert.ok(created.has('info.connection'));
+    assert.ok(adapter.stateWrites.length > 10, 'the run has to cover the regular state writes');
 });
 
 test('repeated poll failures fall back to a full re-initialization', async () => {
@@ -283,7 +321,7 @@ test('ensureObjects creates complete bilingual names and suitable UI roles', asy
 
     await adapter.ensureObjects();
 
-    assert.equal(adapter.objectExtensions.length, 24);
+    assert.equal(adapter.objectExtensions.length, 26);
     for (const { id, object } of adapter.objectExtensions) {
         assert.equal(typeof object.common.name, 'object', `${id} must have a translated name`);
         assert.ok(object.common.name.de, `${id} must have a German name`);

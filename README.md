@@ -76,7 +76,7 @@ Beide Testläufe und der Lint laufen bei jedem Push über GitHub Actions gegen N
 
 Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 änderte ausschließlich Icon, Metadaten und Dokumentation, Version 0.1.4 ergänzte die Bestätigungspflicht für den Haftungsausschluss.
 
-Version 0.1.7 ergänzt eine von Admin verlangte Pflichtangabe in der Konfigurationsbeschreibung. Version 0.1.6 behob einen Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters.
+Version 0.1.8 behebt eine js-controller-Warnung beim Start: Objekte werden jetzt vor dem ersten State-Schreiben angelegt. Version 0.1.7 ergänzte eine von Admin verlangte Pflichtangabe in der Konfigurationsbeschreibung. Version 0.1.6 behob einen Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters.
 
 Version 0.1.5 überarbeitet die Fehlerbehandlung: Der Adapter wiederholt nach fünf aufeinanderfolgenden fehlgeschlagenen Abfragen die Maschinenerkennung, übernimmt die Token-Laufzeit aus der Cloud-Antwort, veröffentlicht unter `info.httpApiUrl` eine tatsächlich erreichbare Adresse und meldet verworfene Schaltbefehle, statt sie stillschweigend zu ignorieren. Die gesendeten Cloud-Befehle selbst sind seit 0.1.2 unverändert.
 

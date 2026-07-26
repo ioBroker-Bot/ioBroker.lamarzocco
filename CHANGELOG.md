@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.1.8 (2026-07-26)
+
+- `onReady` creates all objects before the first state write. js-controller warned that `lamarzocco.0.info.connection` had no existing object and announced this as an error in future versions; `info` and `info.connection` are now part of `ensureObjects()` instead of relying on the io-package instanceObjects having been applied first.
+- A test now replays the full startup and fails if any state is written before its object exists.
+
 ## 0.1.7 (2026-07-26)
 
 - Added the `i18n` declaration that Admin requires at the root of `jsonConfig`. Without it Admin rejected the whole configuration schema; the error had been hidden behind the `validatorErrorText` cascade in 0.1.6.
