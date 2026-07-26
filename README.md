@@ -2,6 +2,16 @@
 
 Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen, insbesondere der **Linea Micra**.
 
+## Haftungsausschluss
+
+**Die Nutzung erfolgt auf eigene Gefahr.** Dieser Adapter ist ein unabhängiges, inoffizielles Projekt ohne Verbindung zu La Marzocco S.r.l. und nutzt eine nicht öffentlich dokumentierte Cloud-Schnittstelle.
+
+Der Adapter schaltet eine netzbetriebene Espressomaschine mit beheiztem Boiler ein und aus. Das kann zu Fehlfunktionen, unbeabsichtigtem Aufheizen, Sach- oder Personenschäden, zum Verlust von Gewährleistungs- und Garantieansprüchen gegenüber dem Hersteller sowie zur Sperrung des La-Marzocco-Kontos führen. Betreibe die Maschine niemals unbeaufsichtigt.
+
+Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt („as is"). Der Autor übernimmt im gesetzlich zulässigen Rahmen keine Haftung für Schäden, die aus der Nutzung entstehen; der Betrieb der Maschine liegt allein in deiner Verantwortung. Einzelheiten stehen in [LICENSE](LICENSE).
+
+Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfiguration bestätigt werden. Ohne Bestätigung bleibt die Instanz untätig: keine Anmeldung, keine Statusabfrage, keine Befehle.
+
 ## Funktionsumfang
 
 - Anmeldung an der aktuellen La-Marzocco-Cloud-API
@@ -64,7 +74,7 @@ Beide Testläufe und der Lint laufen bei jedem Push über GitHub Actions gegen N
 
 ## Entwicklungsstand
 
-Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 ändert ausschließlich Icon, Metadaten und Dokumentation, die Laufzeitlogik ist unverändert.
+Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 änderte ausschließlich Icon, Metadaten und Dokumentation. Version 0.1.4 ergänzt die Bestätigungspflicht für den Haftungsausschluss; an der Cloud- und Steuerungslogik ist seit 0.1.2 nichts verändert worden.
 
 Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
 

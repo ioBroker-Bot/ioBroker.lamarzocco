@@ -1,6 +1,65 @@
 {
   "type": "tabs",
   "items": {
+    "disclaimer": {
+      "type": "panel",
+      "label": {
+        "en": "Disclaimer",
+        "de": "Haftungsausschluss"
+      },
+      "items": {
+        "_disclaimerHeader": {
+          "type": "header",
+          "size": 2,
+          "text": {
+            "en": "Use at your own risk",
+            "de": "Nutzung auf eigene Gefahr"
+          }
+        },
+        "_disclaimerScope": {
+          "type": "staticText",
+          "text": {
+            "en": "This adapter is an independent, unofficial project. It is not affiliated with, endorsed by, or supported by La Marzocco S.r.l., and it uses a cloud interface that the manufacturer does not document publicly. That interface can change or be withdrawn at any time.",
+            "de": "Dieser Adapter ist ein unabhängiges, inoffizielles Projekt. Er steht in keiner Verbindung zu La Marzocco S.r.l., wird von dort weder unterstützt noch freigegeben und nutzt eine vom Hersteller nicht öffentlich dokumentierte Cloud-Schnittstelle. Diese kann sich jederzeit ändern oder wegfallen."
+          }
+        },
+        "_disclaimerRisk": {
+          "type": "staticText",
+          "text": {
+            "en": "The adapter switches a mains-powered espresso machine with a heated boiler on and off. Operating it can lead to malfunctions, unintended heating, damage to property or persons, loss of warranty or guarantee claims against the manufacturer, and suspension of your La Marzocco account. Never operate the machine unattended, and make sure it is set up safely.",
+            "de": "Der Adapter schaltet eine netzbetriebene Espressomaschine mit beheiztem Boiler ein und aus. Das kann zu Fehlfunktionen, unbeabsichtigtem Aufheizen, Sach- oder Personenschäden, zum Verlust von Gewährleistungs- und Garantieansprüchen gegenüber dem Hersteller sowie zur Sperrung des La-Marzocco-Kontos führen. Betreibe die Maschine niemals unbeaufsichtigt und stelle sicher, dass sie sicher aufgestellt ist."
+          }
+        },
+        "_disclaimerLiability": {
+          "type": "staticText",
+          "text": {
+            "en": "The software is provided free of charge and \"as is\", without warranty of any kind. To the extent permitted by law, the author accepts no liability for any damage arising from its use. You alone are responsible for operating your machine. Details are in the LICENSE file.",
+            "de": "Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt (\"as is\"). Der Autor übernimmt im gesetzlich zulässigen Rahmen keine Haftung für Schäden, die aus der Nutzung entstehen. Der Betrieb der Maschine liegt allein in deiner Verantwortung. Einzelheiten stehen in der Datei LICENSE."
+          }
+        },
+        "_disclaimerGate": {
+          "type": "staticText",
+          "text": {
+            "en": "Without this confirmation the instance stays idle: it does not sign in, does not poll, and does not send any command.",
+            "de": "Ohne diese Bestätigung bleibt die Instanz untätig: keine Anmeldung, keine Statusabfrage, keine Befehle."
+          }
+        },
+        "disclaimerAccepted": {
+          "type": "checkbox",
+          "label": {
+            "en": "I have read the disclaimer and use this adapter at my own risk",
+            "de": "Ich habe den Haftungsausschluss gelesen und nutze diesen Adapter auf eigene Gefahr"
+          },
+          "newLine": true,
+          "validator": "data.disclaimerAccepted === true",
+          "validatorErrorText": {
+            "en": "The disclaimer has to be accepted before the adapter can be used.",
+            "de": "Der Haftungsausschluss muss bestätigt werden, bevor der Adapter genutzt werden kann."
+          },
+          "validatorNoSaveOnError": true
+        }
+      }
+    },
     "account": {
       "type": "panel",
       "label": {

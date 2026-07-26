@@ -122,6 +122,7 @@ function validDashboard(overrides = {}) {
 function configuredAdapter(config = {}) {
     return createAdapter({
         config: {
+            disclaimerAccepted: true,
             username: 'user@example.com',
             password: 'secret',
             pollInterval: 30,
@@ -130,6 +131,42 @@ function configuredAdapter(config = {}) {
         },
     });
 }
+
+test('an unconfirmed disclaimer keeps the adapter from reaching the cloud', async () => {
+    let clientsCreated = 0;
+    clientFactory = () => {
+        clientsCreated += 1;
+        return {};
+    };
+    const adapter = configuredAdapter({ disclaimerAccepted: false });
+
+    await adapter.onReady();
+
+    assert.equal(clientsCreated, 0, 'no cloud client may be constructed');
+    assert.equal(adapter.client, null);
+    assert.equal(adapter.reconnectTimer, null, 'a blocked start must not retry in a loop');
+    assert.equal(adapter.pollTimer, null);
+    assert.equal(adapter.states.get('info.connection').val, false);
+    assert.match(adapter.states.get('info.lastError').val, /Haftungsausschluss/);
+
+    // commands.refresh is the one path that can start a connection from the
+    // outside, so it has to stay blocked as well.
+    await adapter.onStateChange(`${adapter.namespace}.commands.refresh`, { val: true, ack: false });
+
+    assert.equal(clientsCreated, 0);
+    assert.equal(adapter.client, null);
+});
+
+test('the disclaimer gate only accepts an explicit true', async () => {
+    for (const value of [undefined, null, '', 'false', 0, 'yes']) {
+        const adapter = configuredAdapter({ disclaimerAccepted: value });
+        assert.equal(adapter.isDisclaimerAccepted(), false, `${JSON.stringify(value)} must not unlock the adapter`);
+    }
+    for (const value of [true, 'true', 1, '1']) {
+        const adapter = configuredAdapter({ disclaimerAccepted: value });
+        assert.equal(adapter.isDisclaimerAccepted(), true, `${JSON.stringify(value)} should unlock the adapter`);
+    }
+});
 
 test('ensureObjects creates complete bilingual names and suitable UI roles', async () => {
     const adapter = configuredAdapter();

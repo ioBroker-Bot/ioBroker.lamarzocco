@@ -8,13 +8,13 @@
 
 ## Variante A: Paket auf den ioBroker-Rechner kopieren
 
-1. Die Datei `iobroker.lamarzocco-0.1.3.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
+1. Die Datei `iobroker.lamarzocco-0.1.4.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
 2. Per SSH anmelden.
 3. Ausführen:
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.1.3.tgz
+sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.1.4.tgz
 sudo -u iobroker iobroker upload lamarzocco
 sudo -u iobroker iobroker add lamarzocco
 ```
@@ -25,6 +25,7 @@ Bei einem Update einer vorhandenen Instanz nur `npm install` und `iobroker uploa
 
 ## Konfiguration
 
+- Im Reiter **Haftungsausschluss** den Hinweis lesen und bestätigen. Ohne diese Bestätigung lässt sich die Konfiguration nicht speichern und die Instanz baut keine Verbindung auf.
 - E-Mail/Benutzername und Passwort aus der offiziellen La-Marzocco-App eintragen.
 - Seriennummer zunächst leer lassen.
 - Intervall 30 Sekunden belassen.

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.1.4 (2026-07-26)
+
+- Added a liability disclaimer that has to be accepted in the adapter configuration. Until it is accepted the instance stays idle: no sign-in, no polling, no commands, no local HTTP API. This also applies to existing instances after an update.
+- The Admin configuration cannot be saved while the confirmation is missing.
+- Removed OpenAI from the copyright and author metadata, leaving a single party that can license the code.
+- Added the pylamarzocco attribution to the header of `lib/lamarzocco-client.js` so it travels with the file.
+
 ## 0.1.3 (2026-07-26)
 
 - Replaced the official La Marzocco app icon with an original espresso cup design that carries no third-party artwork, and added its generator script under `tools/`.

@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.1.3', () => {
+test('release metadata consistently describes version 0.1.4', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.1.3');
-    assert.equal(ioPackage.common.version, '0.1.3');
+    assert.equal(packageJson.version, '0.1.4');
+    assert.equal(ioPackage.common.version, '0.1.4');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.1.3']);
+    assert.ok(ioPackage.common.news['0.1.4']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -35,6 +35,33 @@ test('publication metadata points at the project repository', () => {
     assert.ok(packageJson.author.email, 'the npm author needs a contact address');
     assert.equal(ioPackage.common.readme, `${REPOSITORY_URL}/blob/main/README.md`);
     assert.doesNotMatch(packageJson.repository.url, /example\.invalid/);
+
+    // The copyright holder has to stay a party that can actually license the code.
+    const license = fs.readFileSync(path.join(adapterDir, 'LICENSE'), 'utf8');
+    for (const value of [packageJson.author.name, ioPackage.common.authors.join(' '), license]) {
+        assert.doesNotMatch(value, /OpenAI/);
+    }
+    assert.match(license, /Copyright \(c\) \d{4} André Schmitz/);
+});
+
+test('the disclaimer is opt-in and blocks the adapter until it is accepted', () => {
+    // Shipping "false" as the default means an update also stops an existing
+    // instance until its owner has accepted the disclaimer.
+    assert.equal(ioPackage.native.disclaimerAccepted, false);
+
+    const jsonConfig = JSON.parse(
+        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+    );
+    const checkbox = jsonConfig.items.disclaimer.items.disclaimerAccepted;
+    assert.equal(checkbox.type, 'checkbox');
+    assert.equal(checkbox.validator, 'data.disclaimerAccepted === true');
+    assert.equal(checkbox.validatorNoSaveOnError, true);
+    for (const language of ['de', 'en']) {
+        assert.ok(checkbox.label[language], `the confirmation needs a ${language} label`);
+    }
+
+    const main = fs.readFileSync(path.join(adapterDir, 'main.js'), 'utf8');
+    assert.match(main, /ensureDisclaimerAccepted/);
 });
 
 test('the icon is a self-hosted, self-made 512 px PNG', () => {
@@ -70,8 +97,10 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.1\.3/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.1\.3\.tgz/);
+    assert.match(readme, /Version 0\.1\.4/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.1\.4\.tgz/);
+    assert.match(readme, /Haftungsausschluss/);
+    assert.match(installation, /Haftungsausschluss/);
 
     // The icon must stay free of third-party artwork and the trademark
     // disclaimer must survive future documentation edits.

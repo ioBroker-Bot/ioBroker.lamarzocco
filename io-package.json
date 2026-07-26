@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.1.4": {
+        "en": "The liability disclaimer must now be accepted in the adapter configuration before the adapter connects to the cloud or sends any command.",
+        "de": "Der Haftungsausschluss muss jetzt in der Adapterkonfiguration bestätigt werden, bevor der Adapter eine Cloud-Verbindung aufbaut oder Befehle sendet."
+      },
       "0.1.3": {
         "en": "Replaced the icon with an original espresso cup design, pointed the repository, readme, and external icon metadata at the project repository.",
         "de": "Icon durch eine eigene Espressotassen-Grafik ersetzt sowie Repository-, Readme- und externe Icon-Adresse auf das Projekt-Repository gesetzt."
@@ -32,7 +36,7 @@
     "extIcon": "https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main/admin/lamarzocco.png",
     "readme": "https://github.com/mrandreschmitz/ioBroker.lamarzocco/blob/main/README.md",
     "authors": [
-      "André Schmitz / OpenAI"
+      "André Schmitz"
     ],
     "keywords": [
       "La Marzocco",
@@ -76,6 +80,7 @@
     "apiToken"
   ],
   "native": {
+    "disclaimerAccepted": false,
     "username": "",
     "password": "",
     "serialNumber": "",

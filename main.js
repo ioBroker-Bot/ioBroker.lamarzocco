@@ -7,6 +7,8 @@ const { LaMarzoccoClient, LaMarzoccoError } = require('./lib/lamarzocco-client')
 
 const RECONNECT_BASE_DELAY_MS = 15_000;
 const RECONNECT_MAX_DELAY_MS = 5 * 60_000;
+const DISCLAIMER_NOT_ACCEPTED_MESSAGE = 'Der Haftungsausschluss wurde in der Adapterkonfiguration nicht bestätigt. '
+    + 'Der Adapter verbindet sich nicht mit der La-Marzocco-Cloud und führt keine Befehle aus.';
 const SENSITIVE_DASHBOARD_KEYS = new Set([
     'accesstoken',
     'bleauthtoken',
@@ -86,6 +88,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
             await this.setStateAsync('info.connection', false, true);
             await this.ensureObjects();
 
+            if (!await this.ensureDisclaimerAccepted()) {
+                return;
+            }
+
             if (!this.config.username || !this.config.password) {
                 await this.setError('Bitte Benutzername und Passwort in der Adapterkonfiguration eintragen.');
                 this.log.warn('La Marzocco credentials are missing.');
@@ -101,8 +107,32 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
     }
 
+    isDisclaimerAccepted() {
+        try {
+            return normalizeBoolean(this.config.disclaimerAccepted, 'disclaimerAccepted');
+        } catch {
+            return false;
+        }
+    }
+
+    async ensureDisclaimerAccepted() {
+        if (this.isDisclaimerAccepted()) {
+            return true;
+        }
+        this.log.error('The liability disclaimer has not been accepted in the adapter configuration; the adapter stays idle.');
+        await this.setError(DISCLAIMER_NOT_ACCEPTED_MESSAGE);
+        await this.setStateAsync('info.connection', false, true);
+        return false;
+    }
+
     async initializeConnection() {
         if (this.stopping || this.initializationInProgress) {
+            return false;
+        }
+
+        // Every path into the cloud goes through here, so this is the single
+        // choke point that keeps an unconfirmed disclaimer from doing anything.
+        if (!await this.ensureDisclaimerAccepted()) {
             return false;
         }
 
