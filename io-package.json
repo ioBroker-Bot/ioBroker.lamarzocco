@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.1.6",
+    "version": "0.1.7",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.1.7": {
+        "en": "Added the jsonConfig i18n declaration that Admin requires, which had made Admin reject the whole configuration schema.",
+        "de": "Fehlende i18n-Angabe in der jsonConfig ergänzt, wegen der Admin das gesamte Konfigurationsschema verworfen hatte."
+      },
       "0.1.6": {
         "en": "Fixed the configuration dialog crashing when the disclaimer tab was opened, caused by an invalid jsonConfig attribute.",
         "de": "Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters behoben, verursacht durch ein ungültiges jsonConfig-Attribut."

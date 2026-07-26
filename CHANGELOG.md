@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.1.7 (2026-07-26)
+
+- Added the `i18n` declaration that Admin requires at the root of `jsonConfig`. Without it Admin rejected the whole configuration schema; the error had been hidden behind the `validatorErrorText` cascade in 0.1.6.
+- The test suite now also checks this declaration.
+
 ## 0.1.6 (2026-07-26)
 
 - Fixed the Admin configuration dialog crashing with React error #31 as soon as the disclaimer tab was opened. `validatorErrorText` has to be a plain string; a `{de, en}` object made Admin reject the whole jsonConfig and then rendered the raw object.

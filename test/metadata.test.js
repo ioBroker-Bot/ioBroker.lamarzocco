@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.1.6', () => {
+test('release metadata consistently describes version 0.1.7', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.1.6');
-    assert.equal(ioPackage.common.version, '0.1.6');
+    assert.equal(packageJson.version, '0.1.7');
+    assert.equal(ioPackage.common.version, '0.1.7');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.1.6']);
+    assert.ok(ioPackage.common.news['0.1.7']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -66,6 +66,10 @@ test('Admin config attributes that must be plain strings are not translation obj
     const jsonConfig = JSON.parse(
         fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
     );
+
+    // Admin requires the root to declare where translations come from. All
+    // texts here are inline {de, en} objects, so there are no i18n files.
+    assert.equal(jsonConfig.i18n, false);
 
     const offenders = [];
     const walk = (node, trail) => {
@@ -141,8 +145,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.1\.6/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.1\.6\.tgz/);
+    assert.match(readme, /Version 0\.1\.7/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.1\.7\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
