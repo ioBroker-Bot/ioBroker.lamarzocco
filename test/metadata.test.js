@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.1.4', () => {
+test('release metadata consistently describes version 0.1.5', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.1.4');
-    assert.equal(ioPackage.common.version, '0.1.4');
+    assert.equal(packageJson.version, '0.1.5');
+    assert.equal(ioPackage.common.version, '0.1.5');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.1.4']);
+    assert.ok(ioPackage.common.news['0.1.5']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -42,6 +42,19 @@ test('publication metadata points at the project repository', () => {
         assert.doesNotMatch(value, /OpenAI/);
     }
     assert.match(license, /Copyright \(c\) \d{4} André Schmitz/);
+});
+
+test('the adapter is categorised as the household device it drives', () => {
+    assert.equal(ioPackage.common.type, 'household');
+    assert.equal(ioPackage.common.tier, 2, 'a cloud data source belongs in tier 2');
+    assert.equal(ioPackage.common.connectionType, 'cloud');
+    assert.equal(ioPackage.common.dataSource, 'poll');
+
+    // A needlessly high Admin requirement locks out otherwise capable installations.
+    const admin = ioPackage.common.globalDependencies
+        .map((dependency) => dependency.admin)
+        .find(Boolean);
+    assert.equal(admin, '>=7.0.0');
 });
 
 test('the disclaimer is opt-in and blocks the adapter until it is accepted', () => {
@@ -97,8 +110,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.1\.4/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.1\.4\.tgz/);
+    assert.match(readme, /Version 0\.1\.5/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.1\.5\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 

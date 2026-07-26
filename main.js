@@ -2,6 +2,7 @@
 
 const http = require('node:http');
 const crypto = require('node:crypto');
+const os = require('node:os');
 const utils = require('@iobroker/adapter-core');
 const { LaMarzoccoClient, LaMarzoccoError } = require('./lib/lamarzocco-client');
 
@@ -9,6 +10,7 @@ const RECONNECT_BASE_DELAY_MS = 15_000;
 const RECONNECT_MAX_DELAY_MS = 5 * 60_000;
 const DISCLAIMER_NOT_ACCEPTED_MESSAGE = 'Der Haftungsausschluss wurde in der Adapterkonfiguration nicht bestätigt. '
     + 'Der Adapter verbindet sich nicht mit der La-Marzocco-Cloud und führt keine Befehle aus.';
+const POLL_FAILURES_BEFORE_REDISCOVERY = 5;
 const SENSITIVE_DASHBOARD_KEYS = new Set([
     'accesstoken',
     'bleauthtoken',
@@ -18,6 +20,22 @@ const SENSITIVE_DASHBOARD_KEYS = new Set([
 
 function isRecord(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function resolveApiHost(bind) {
+    // A wildcard bind is not a usable address, so publish the LAN address that
+    // a macOS shortcut can actually call.
+    if (bind && bind !== '0.0.0.0' && bind !== '::') {
+        return bind;
+    }
+    for (const addresses of Object.values(os.networkInterfaces())) {
+        for (const address of addresses || []) {
+            if (address.family === 'IPv4' && !address.internal) {
+                return address.address;
+            }
+        }
+    }
+    return os.hostname();
 }
 
 function normalizeBoolean(value, label) {
@@ -69,6 +87,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.httpServer = null;
         this.pollInProgress = false;
         this.pollQueued = false;
+        this.consecutivePollFailures = 0;
         this.queuedPollClearError = true;
         this.initializationInProgress = false;
         this.statesSubscribed = false;
@@ -324,12 +343,21 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 return false;
             }
             await this.setStateAsync('info.connection', true, true);
+            this.consecutivePollFailures = 0;
             if (clearError && this.errorGeneration === errorGeneration) {
                 await this.setStateAsync('info.lastError', '', true);
             }
             return true;
         } catch (error) {
+            this.consecutivePollFailures += 1;
             await this.handleError(error, 'Statusabfrage fehlgeschlagen');
+            // Polling alone never recovers from a stale machine selection or an
+            // expired registration, so fall back to a full re-initialization.
+            if (this.consecutivePollFailures >= POLL_FAILURES_BEFORE_REDISCOVERY && !this.stopping) {
+                this.consecutivePollFailures = 0;
+                this.log.warn(`Status polling failed ${POLL_FAILURES_BEFORE_REDISCOVERY} times in a row; running discovery again.`);
+                this.scheduleReconnect();
+            }
             return false;
         } finally {
             this.pollInProgress = false;
@@ -449,6 +477,8 @@ class LaMarzoccoAdapter extends utils.Adapter {
             }
 
             if (!this.client || !this.serialNumber) {
+                this.log.warn(`Ignoring ${localId}: there is no cloud connection yet.`);
+                await this.setError(`Befehl ${localId} verworfen: Es besteht noch keine Verbindung zur La-Marzocco-Cloud.`);
                 return;
             }
             if (localId === 'control.power') {
@@ -541,7 +571,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             throw error;
         }
 
-        await this.setStateAsync('info.httpApiUrl', `http://${bind}:${port}/api`, true);
+        await this.setStateAsync('info.httpApiUrl', `http://${resolveApiHost(bind)}:${port}/api`, true);
         this.log.info(`Local HTTP API listening on ${bind}:${port}.`);
     }
 
@@ -613,7 +643,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
             response.statusCode = 404;
             response.end(JSON.stringify({ ok: false, error: 'not_found' }));
         } catch (error) {
-            await this.handleError(error, 'HTTP-Befehl fehlgeschlagen');
+            // A failing HTTP request says nothing about the cloud connection,
+            // so it must not flag the adapter as disconnected.
+            await this.handleError(error, 'HTTP-Befehl fehlgeschlagen', { setDisconnected: false });
             response.statusCode = 500;
             response.end(JSON.stringify({ ok: false, error: error.message }));
         }

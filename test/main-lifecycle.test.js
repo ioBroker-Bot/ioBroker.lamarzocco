@@ -157,6 +157,116 @@ test('an unconfirmed disclaimer keeps the adapter from reaching the cloud', asyn
     assert.equal(adapter.client, null);
 });
 
+test('repeated poll failures fall back to a full re-initialization', async () => {
+    let dashboardCalls = 0;
+    const client = {
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            dashboardCalls += 1;
+            throw new Error('gateway timeout');
+        },
+    };
+    clientFactory = () => client;
+    const adapter = configuredAdapter();
+    await adapter.onReady();
+
+    // onReady already consumed the first failure and scheduled a reconnect.
+    adapter.clearReconnectTimer();
+    adapter.consecutivePollFailures = 0;
+    const callsBefore = dashboardCalls;
+
+    for (let attempt = 1; attempt < 5; attempt += 1) {
+        await adapter.pollDashboard();
+        assert.equal(adapter.reconnectTimer, null, `poll ${attempt} must not trigger discovery yet`);
+    }
+    await adapter.pollDashboard();
+
+    assert.equal(dashboardCalls - callsBefore, 5);
+    assert.ok(adapter.reconnectTimer, 'the fifth consecutive failure repeats discovery');
+    assert.equal(adapter.consecutivePollFailures, 0, 'the counter restarts after a retry was scheduled');
+    assert.ok(adapter.logMessages.warn.some((message) => /failed 5 times in a row/.test(message)));
+});
+
+test('a control write without a connection is reported instead of silently dropped', async () => {
+    const adapter = configuredAdapter();
+    await adapter.ensureObjects();
+
+    await adapter.onStateChange(`${adapter.namespace}.control.power`, { val: true, ack: false });
+
+    assert.equal(adapter.client, null);
+    assert.match(adapter.states.get('info.lastError').val, /keine Verbindung/);
+    assert.ok(adapter.logMessages.warn.some((message) => /control\.power/.test(message)));
+});
+
+test('an HTTP API failure does not mark the cloud connection as broken', async () => {
+    const client = {
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+        async setPower() {
+            throw new Error('command rejected');
+        },
+    };
+    clientFactory = () => client;
+    const adapter = configuredAdapter({ apiToken: 'x'.repeat(32) });
+    await adapter.onReady();
+    assert.equal(adapter.states.get('info.connection').val, true);
+
+    const response = {
+        headers: {},
+        setHeader(name, value) {
+            this.headers[name] = value;
+        },
+        end(body) {
+            this.body = body;
+        },
+    };
+    await adapter.handleHttpRequest(
+        { headers: { authorization: `Bearer ${'x'.repeat(32)}` }, url: '/api/power/on' },
+        response,
+    );
+
+    assert.equal(response.statusCode, 500);
+    assert.equal(adapter.states.get('info.connection').val, true, 'the cloud connection is still up');
+    assert.match(adapter.states.get('info.lastError').val, /command rejected/);
+});
+
+test('the published HTTP API URL is reachable instead of a wildcard address', async () => {
+    const client = {
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+    };
+    clientFactory = () => client;
+    const adapter = configuredAdapter({
+        apiToken: 'y'.repeat(32),
+        httpBind: '0.0.0.0',
+        httpEnabled: true,
+        httpPort: 0,
+    });
+
+    await adapter.onReady();
+    const url = adapter.states.get('info.httpApiUrl').val;
+    await new Promise((resolve) => adapter.onUnload(resolve));
+
+    assert.doesNotMatch(url, /0\.0\.0\.0/);
+    assert.match(url, /^http:\/\/.+\/api$/);
+});
+
 test('the disclaimer gate only accepts an explicit true', async () => {
     for (const value of [undefined, null, '', 'false', 0, 'yes']) {
         const adapter = configuredAdapter({ disclaimerAccepted: value });

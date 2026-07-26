@@ -20,6 +20,48 @@ function jsonResponse(value, status = 200) {
     });
 }
 
+function signedInClient(result) {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-token-'));
+    const client = new LaMarzoccoClient({
+        username: 'user@example.com',
+        password: 'secret',
+        dataDir,
+        fetchImpl: async () => jsonResponse(result),
+        logger: { debug() {} },
+    });
+    client.setTokens(result);
+    return client;
+}
+
+function jwt(claims) {
+    const payload = Buffer.from(JSON.stringify(claims), 'utf8').toString('base64url');
+    return `header.${payload}.signature`;
+}
+
+test('the token lifetime comes from the response instead of a fixed hour', async () => {
+    const opaque = signedInClient({ accessToken: 'access', refreshToken: 'refresh' });
+    assert.ok(Math.abs(opaque.expiresAt - (Date.now() + 60 * 60 * 1000)) < 2_000,
+        'an opaque token keeps the one hour default');
+    assert.equal(opaque.refreshMargin, 10 * 60 * 1000);
+
+    const explicit = signedInClient({ accessToken: 'access', refreshToken: 'refresh', expiresIn: 7_200 });
+    assert.ok(Math.abs(explicit.expiresAt - (Date.now() + 7_200_000)) < 2_000,
+        'expiresIn wins when the cloud reports one');
+
+    const exp = Math.floor(Date.now() / 1000) + 1_800;
+    const token = signedInClient({ accessToken: jwt({ exp }), refreshToken: 'refresh' });
+    assert.equal(token.expiresAt, exp * 1000, 'a JWT expiry is honoured');
+
+    // A token shorter than the fixed margin must not be treated as expired on
+    // arrival, which would sign in again for every request.
+    const shortLived = signedInClient({ accessToken: 'access', refreshToken: 'refresh', expiresIn: 120 });
+    assert.equal(shortLived.refreshMargin, 30_000);
+    assert.ok(Date.now() < shortLived.expiresAt - shortLived.refreshMargin);
+
+    const expired = signedInClient({ accessToken: jwt({ exp: 1 }), refreshToken: 'refresh' });
+    assert.ok(expired.expiresAt > Date.now(), 'an implausible expiry falls back to the default');
+});
+
 test('client performs registration, signed login, discovery and power command', async () => {
     const calls = [];
     const fetchImpl = async (url, options) => {

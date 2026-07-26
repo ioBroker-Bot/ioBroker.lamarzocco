@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.1.5": {
+        "en": "Recategorised as a household adapter, lowered the Admin requirement, published a reachable HTTP API address, derived the token lifetime from the cloud response, and added recovery after repeated polling failures.",
+        "de": "Als Haushaltsgerät-Adapter eingeordnet, Admin-Anforderung gesenkt, erreichbare HTTP-API-Adresse veröffentlicht, Token-Laufzeit aus der Cloud-Antwort übernommen und Wiederherstellung nach wiederholten Abfragefehlern ergänzt."
+      },
       "0.1.4": {
         "en": "The liability disclaimer must now be accepted in the adapter configuration before the adapter connects to the cloud or sends any command.",
         "de": "Der Haftungsausschluss muss jetzt in der Adapterkonfiguration bestätigt werden, bevor der Adapter eine Cloud-Verbindung aufbaut oder Befehle sendet."
@@ -51,9 +55,9 @@
     "platform": "Javascript/Node.js",
     "enabled": false,
     "loglevel": "info",
-    "tier": 3,
+    "tier": 2,
     "mode": "daemon",
-    "type": "hardware",
+    "type": "household",
     "compact": true,
     "connectionType": "cloud",
     "dataSource": "poll",
@@ -67,7 +71,7 @@
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.6.17"
+        "admin": ">=7.0.0"
       }
     ]
   },

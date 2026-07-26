@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.1.5 (2026-07-26)
+
+- Recategorised the adapter from `hardware` to `household` and moved it from tier 3 to tier 2, which is where a cloud data source belongs.
+- Lowered the Admin requirement from 7.6.17 to 7.0.0; the previous floor locked out capable installations for no reason.
+- `info.httpApiUrl` now publishes the reachable LAN address instead of the wildcard bind `0.0.0.0`, so the macOS shortcut can use it directly.
+- A failing local HTTP request no longer marks the cloud connection as broken.
+- The access token lifetime is taken from `expiresIn` or the JWT expiry instead of a hardcoded hour, with the refresh margin scaled down for short-lived tokens.
+- A control write that arrives before the cloud connection is up is now logged and reported in `info.lastError` instead of being dropped silently.
+- Five consecutive polling failures now trigger a full re-initialization including machine discovery, so a stale machine selection recovers on its own.
+- Removed the unused `getSettings()` client method.
+- Pinned patched versions of transitive development dependencies; `npm audit` reports no vulnerabilities.
+
 ## 0.1.4 (2026-07-26)
 
 - Added a liability disclaimer that has to be accepted in the adapter configuration. Until it is accepted the instance stays idle: no sign-in, no polling, no commands, no local HTTP API. This also applies to existing instances after an update.
