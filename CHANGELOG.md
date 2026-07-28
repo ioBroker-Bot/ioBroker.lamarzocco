@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.1 (2026-07-28)
+
+- Every label, help text and explanation in the configuration is now available in German, English, Italian, Spanish and French. Admin renders whichever language its own interface is set to.
+- The guide tab was expanded considerably: it now explains each writable data point and the exact effect of its values, the read-only status values, the statistics fields including the meaning of `Continuous`, and every HTTP endpoint with its response.
+- The guide is generated from a single content table by `tools/make-help-panel.js`, so the five languages cannot drift apart; a test fails when the committed panel and the generated one differ.
+- Structure instead of plain text: the guide uses headers and dividers per section and one block per paragraph, because jsonConfig renders no line breaks inside a text.
+- Added a test that fails when any Admin text lacks one of the five languages.
+
 ## 0.2.0 (2026-07-27)
 
 Added statistics support. The feature reads an **undocumented** cloud endpoint and is therefore unofficial and can break at any time.

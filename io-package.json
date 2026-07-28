@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.2.1": {
+        "en": "The whole configuration interface is now available in German, English, Italian, Spanish and French, and the guide tab was expanded with a detailed description of every value and every HTTP endpoint.",
+        "de": "Die gesamte Konfigurationsoberfläche liegt jetzt auf Deutsch, Englisch, Italienisch, Spanisch und Französisch vor, und der Anleitungs-Reiter wurde um eine ausführliche Beschreibung jedes Wertes und jedes HTTP-Endpunkts erweitert."
+      },
       "0.2.0": {
         "en": "Added statistics support for total coffee and flush counters, recent espresso extractions, extraction times, and an optional statistics trend.",
         "de": "Statistikunterstützung für Kaffee- und Flush-Gesamtzähler, letzte Espressobezüge, Extraktionszeiten und optionalen Statistikverlauf ergänzt."

@@ -8,13 +8,13 @@
 
 ## Variante A: Paket auf den ioBroker-Rechner kopieren
 
-1. Die Datei `iobroker.lamarzocco-0.2.0.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
+1. Die Datei `iobroker.lamarzocco-0.2.1.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
 2. Per SSH anmelden.
 3. Ausführen:
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.2.0.tgz
+sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.2.1.tgz
 sudo -u iobroker iobroker upload lamarzocco
 sudo -u iobroker iobroker add lamarzocco
 ```
@@ -39,7 +39,7 @@ openssl rand -hex 24
 
 ## Statistiken einrichten
 
-1. Adapter wie oben beschrieben auf 0.2.0 aktualisieren und die Instanz neu starten.
+1. Adapter wie oben beschrieben auf 0.2.1 aktualisieren und die Instanz neu starten.
 2. In der Adapterkonfiguration den Reiter **Statistiken** öffnen und **Statistiken aktivieren** ankreuzen.
 3. **Statistikintervall** zunächst bei 300 Sekunden belassen.
 4. **Zeitraum** auf 7 Tage setzen.

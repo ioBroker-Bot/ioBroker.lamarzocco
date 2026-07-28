@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.2.0', () => {
+test('release metadata consistently describes version 0.2.1', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.2.0');
-    assert.equal(ioPackage.common.version, '0.2.0');
+    assert.equal(packageJson.version, '0.2.1');
+    assert.equal(ioPackage.common.version, '0.2.1');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.2.0']);
+    assert.ok(ioPackage.common.news['0.2.1']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -145,8 +145,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.2\.0/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.2\.0\.tgz/);
+    assert.match(readme, /Version 0\.2\.1/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.2\.1\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
@@ -241,4 +241,63 @@ test('no test fixture carries credentials or secrets', () => {
     }
 
     assert.deepEqual(offenders, []);
+});
+
+const GUIDE_LANGUAGES = ['de', 'en', 'it', 'es', 'fr'];
+
+test('every Admin text exists in all five languages', () => {
+    // Admin renders each label in the language of its own interface, so a
+    // missing translation silently falls back to English for that user.
+    const jsonConfig = JSON.parse(
+        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+    );
+
+    const gaps = [];
+    const walk = (node, trail) => {
+        if (!node || typeof node !== 'object' || Array.isArray(node)) {
+            return;
+        }
+        for (const [key, value] of Object.entries(node)) {
+            const isTranslatable = ['label', 'text', 'help'].includes(key)
+                && value !== null && typeof value === 'object' && !Array.isArray(value) && !value.type;
+            if (isTranslatable) {
+                for (const language of GUIDE_LANGUAGES) {
+                    if (!value[language] || String(value[language]).trim() === '') {
+                        gaps.push(`${trail}/${key}: ${language}`);
+                    }
+                }
+            }
+            walk(value, `${trail}/${key}`);
+        }
+    };
+    walk(jsonConfig.items, '');
+
+    assert.deepEqual(gaps, []);
+});
+
+test('the guide panel is in sync with its generator', () => {
+    // Regenerate with tools/make-help-panel.js after editing the guide text.
+    const { buildHelpPanel, LANGUAGES } = require('../tools/make-help-panel');
+    const jsonConfig = JSON.parse(
+        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+    );
+
+    assert.deepEqual(jsonConfig.items.help, buildHelpPanel());
+    assert.deepEqual(LANGUAGES.map((entry) => entry.code), GUIDE_LANGUAGES);
+
+    // The switch must offer exactly the supported languages and every language
+    // must carry the same number of guide blocks.
+    const options = jsonConfig.items.help.items.helpLanguage.options.map((option) => option.value);
+    assert.deepEqual(options, GUIDE_LANGUAGES);
+
+    const counts = GUIDE_LANGUAGES.map((language) => Object.keys(jsonConfig.items.help.items)
+        .filter((key) => key.startsWith(`_${language}_`)).length);
+    assert.equal(new Set(counts).size, 1, `guide blocks differ per language: ${counts.join(', ')}`);
+    assert.ok(counts[0] > 20, 'the guide should be reasonably detailed');
+
+    // Exactly one language block is visible at a time.
+    for (const language of GUIDE_LANGUAGES) {
+        const item = jsonConfig.items.help.items[`_${language}_start_heading`];
+        assert.equal(item.hidden, `data.helpLanguage !== '${language}'`);
+    }
 });

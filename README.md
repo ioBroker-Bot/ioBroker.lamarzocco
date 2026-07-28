@@ -21,7 +21,7 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 - Status für Maschine, Kaffee- und Dampfboiler, Wasserwarnung, Aufheizen und Bereit
 - Optionale Statistiken: Gesamtzähler für Kaffee und Spülungen, letzte Espressobezüge mit Extraktionsdauer, optionaler Verlauf
 - Optionaler lokaler HTTP-Endpunkt für einen macOS-Kurzbefehl
-- Anleitungs-Reiter in der Adapterkonfiguration, umschaltbar zwischen Deutsch und Englisch
+- Anleitungs-Reiter in der Adapterkonfiguration in fünf Sprachen, umschaltbar per Auswahlfeld
 
 ## Wichtige Hinweise
 
@@ -111,6 +111,12 @@ Es wird **keine Cloud-Rohantwort** gespeichert. In die Datenpunkte gelangen auss
 
 Ein Statistikfehler beeinträchtigt weder die Maschinensteuerung noch `info.connection`. Schlägt nur ein Teil fehl, bleiben die zuletzt erfolgreichen Werte erhalten, statt mit Nullen überschrieben zu werden.
 
+## Sprachen
+
+Sämtliche Beschriftungen, Hilfetexte und Erklärungen liegen auf **Deutsch, Englisch, Italienisch, Spanisch und Französisch** vor. Welche Sprache die Konfigurationsoberfläche verwendet, bestimmt die Spracheinstellung der ioBroker-Admin-Oberfläche — die Beschriftungen der Eingabefelder folgen ihr automatisch.
+
+Der Reiter **Anleitung** hat zusätzlich ein eigenes Auswahlfeld. Damit lässt sich der Anleitungstext unabhängig von der Admin-Sprache umschalten, etwa um jemandem eine Erklärung in seiner Sprache zu zeigen. Die Feldbeschriftungen selbst kann dieses Auswahlfeld nicht ändern; dafür ist die Admin-Spracheinstellung zuständig.
+
 ## Name in ioBroker
 
 Der sichtbare Produktname lautet **La Marzocco**. Die technische Adapter-ID `lamarzocco` und der Namespace `lamarzocco.0` müssen entsprechend den ioBroker- und npm-Namensregeln kleingeschrieben bleiben.
@@ -153,7 +159,7 @@ node tools/make-repo-json.js
 
 Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 änderte ausschließlich Icon, Metadaten und Dokumentation, Version 0.1.4 ergänzte die Bestätigungspflicht für den Haftungsausschluss.
 
-Version 0.2.0 ergänzt die Statistikfunktion sowie einen Anleitungs-Reiter mit Sprachumschalter. Die Cloud- und Steuerungslogik für Power, Standby und Dampfboiler ist dabei unverändert geblieben; die Statistik läuft in eigenen Timern und kann die Maschinensteuerung nicht blockieren.
+Version 0.2.1 stellt die gesamte Konfigurationsoberfläche auf Deutsch, Englisch, Italienisch, Spanisch und Französisch bereit und erweitert den Anleitungs-Reiter deutlich. Version 0.2.0 ergänzte die Statistikfunktion sowie den Anleitungs-Reiter. Die Cloud- und Steuerungslogik für Power, Standby und Dampfboiler ist dabei unverändert geblieben; die Statistik läuft in eigenen Timern und kann die Maschinensteuerung nicht blockieren.
 
 Version 0.1.8 behebt eine js-controller-Warnung beim Start: Objekte werden jetzt vor dem ersten State-Schreiben angelegt. Version 0.1.7 ergänzte eine von Admin verlangte Pflichtangabe in der Konfigurationsbeschreibung. Version 0.1.6 behob einen Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters.
 

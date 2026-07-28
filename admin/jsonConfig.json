@@ -6,7 +6,10 @@
       "type": "panel",
       "label": {
         "en": "Disclaimer",
-        "de": "Haftungsausschluss"
+        "de": "Haftungsausschluss",
+        "it": "Esclusione di responsabilità",
+        "es": "Exención de responsabilidad",
+        "fr": "Clause de non-responsabilité"
       },
       "items": {
         "_disclaimerHeader": {
@@ -14,47 +17,68 @@
           "size": 2,
           "text": {
             "en": "Use at your own risk",
-            "de": "Nutzung auf eigene Gefahr"
+            "de": "Nutzung auf eigene Gefahr",
+            "it": "Uso a proprio rischio",
+            "es": "Uso bajo su propia responsabilidad",
+            "fr": "Utilisation à vos propres risques"
           }
         },
         "_disclaimerScope": {
           "type": "staticText",
           "text": {
             "en": "This adapter is an independent, unofficial project. It is not affiliated with, endorsed by, or supported by La Marzocco S.r.l., and it uses a cloud interface that the manufacturer does not document publicly. That interface can change or be withdrawn at any time.",
-            "de": "Dieser Adapter ist ein unabhängiges, inoffizielles Projekt. Er steht in keiner Verbindung zu La Marzocco S.r.l., wird von dort weder unterstützt noch freigegeben und nutzt eine vom Hersteller nicht öffentlich dokumentierte Cloud-Schnittstelle. Diese kann sich jederzeit ändern oder wegfallen."
+            "de": "Dieser Adapter ist ein unabhängiges, inoffizielles Projekt. Er steht in keiner Verbindung zu La Marzocco S.r.l., wird von dort weder unterstützt noch freigegeben und nutzt eine vom Hersteller nicht öffentlich dokumentierte Cloud-Schnittstelle. Diese kann sich jederzeit ändern oder wegfallen.",
+            "it": "Questo adapter è un progetto indipendente e non ufficiale. Non è collegato a La Marzocco S.r.l., non è né supportato né approvato da essa e utilizza un'interfaccia cloud non documentata pubblicamente dal produttore. Questa può cambiare o venire meno in qualsiasi momento.",
+            "es": "Este adaptador es un proyecto independiente y no oficial. No está vinculado a La Marzocco S.r.l., no cuenta con su soporte ni su aprobación y utiliza una interfaz de nube no documentada públicamente por el fabricante. Esta puede cambiar o desaparecer en cualquier momento.",
+            "fr": "Cet adaptateur est un projet indépendant et non officiel. Il n'est pas lié à La Marzocco S.r.l., n'est ni pris en charge ni approuvé par elle et utilise une interface cloud non documentée publiquement par le fabricant. Celle-ci peut changer ou disparaître à tout moment."
           }
         },
         "_disclaimerRisk": {
           "type": "staticText",
           "text": {
             "en": "The adapter switches a mains-powered espresso machine with a heated boiler on and off. Operating it can lead to malfunctions, unintended heating, damage to property or persons, loss of warranty or guarantee claims against the manufacturer, and suspension of your La Marzocco account. Never operate the machine unattended, and make sure it is set up safely.",
-            "de": "Der Adapter schaltet eine netzbetriebene Espressomaschine mit beheiztem Boiler ein und aus. Das kann zu Fehlfunktionen, unbeabsichtigtem Aufheizen, Sach- oder Personenschäden, zum Verlust von Gewährleistungs- und Garantieansprüchen gegenüber dem Hersteller sowie zur Sperrung des La-Marzocco-Kontos führen. Betreibe die Maschine niemals unbeaufsichtigt und stelle sicher, dass sie sicher aufgestellt ist."
+            "de": "Der Adapter schaltet eine netzbetriebene Espressomaschine mit beheiztem Boiler ein und aus. Das kann zu Fehlfunktionen, unbeabsichtigtem Aufheizen, Sach- oder Personenschäden, zum Verlust von Gewährleistungs- und Garantieansprüchen gegenüber dem Hersteller sowie zur Sperrung des La-Marzocco-Kontos führen. Betreibe die Maschine niemals unbeaufsichtigt und stelle sicher, dass sie sicher aufgestellt ist.",
+            "it": "L'adapter accende e spegne una macchina per espresso alimentata dalla rete elettrica con caldaia riscaldata. Ciò può causare malfunzionamenti, riscaldamento involontario, danni a cose o persone, la perdita dei diritti di garanzia nei confronti del produttore e il blocco dell'account La Marzocco. Non utilizzare mai la macchina senza sorveglianza e assicurarsi che sia collocata in modo sicuro.",
+            "es": "El adaptador enciende y apaga una máquina de espresso conectada a la red con caldera calentada. Esto puede provocar fallos, calentamiento involuntario, daños materiales o personales, la pérdida de derechos de garantía frente al fabricante y el bloqueo de la cuenta de La Marzocco. Nunca haga funcionar la máquina sin vigilancia y asegúrese de que esté colocada de forma segura.",
+            "fr": "L'adaptateur allume et éteint une machine à espresso alimentée par le secteur avec chaudière chauffée. Cela peut entraîner des dysfonctionnements, une chauffe involontaire, des dommages matériels ou corporels, la perte des droits de garantie envers le fabricant ainsi que le blocage du compte La Marzocco. N'utilisez jamais la machine sans surveillance et assurez-vous qu'elle est installée en sécurité."
           }
         },
         "_disclaimerLiability": {
           "type": "staticText",
           "text": {
             "en": "The software is provided free of charge and \"as is\", without warranty of any kind. To the extent permitted by law, the author accepts no liability for any damage arising from its use. You alone are responsible for operating your machine. Details are in the LICENSE file.",
-            "de": "Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt (\"as is\"). Der Autor übernimmt im gesetzlich zulässigen Rahmen keine Haftung für Schäden, die aus der Nutzung entstehen. Der Betrieb der Maschine liegt allein in deiner Verantwortung. Einzelheiten stehen in der Datei LICENSE."
+            "de": "Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt (\"as is\"). Der Autor übernimmt im gesetzlich zulässigen Rahmen keine Haftung für Schäden, die aus der Nutzung entstehen. Der Betrieb der Maschine liegt allein in deiner Verantwortung. Einzelheiten stehen in der Datei LICENSE.",
+            "it": "Il software è fornito gratuitamente e senza alcuna garanzia (\"as is\"). Nei limiti consentiti dalla legge l'autore non si assume alcuna responsabilità per danni derivanti dall'uso. Il funzionamento della macchina è di tua esclusiva responsabilità. I dettagli sono nel file LICENSE.",
+            "es": "El software se proporciona gratuitamente y sin garantía alguna (\"as is\"). En la medida permitida por la ley, el autor no asume responsabilidad por daños derivados del uso. El funcionamiento de la máquina es responsabilidad exclusiva suya. Los detalles están en el archivo LICENSE.",
+            "fr": "Le logiciel est fourni gratuitement et sans aucune garantie (\"as is\"). Dans les limites permises par la loi, l'auteur n'assume aucune responsabilité pour les dommages résultant de l'utilisation. Le fonctionnement de la machine relève de votre seule responsabilité. Les détails figurent dans le fichier LICENSE."
           }
         },
         "_disclaimerGate": {
           "type": "staticText",
           "text": {
             "en": "Without this confirmation the instance stays idle: it does not sign in, does not poll, and does not send any command.",
-            "de": "Ohne diese Bestätigung bleibt die Instanz untätig: keine Anmeldung, keine Statusabfrage, keine Befehle."
+            "de": "Ohne diese Bestätigung bleibt die Instanz untätig: keine Anmeldung, keine Statusabfrage, keine Befehle.",
+            "it": "Senza questa conferma l'istanza resta inattiva: nessun accesso, nessuna interrogazione di stato, nessun comando.",
+            "es": "Sin esta confirmación la instancia permanece inactiva: sin inicio de sesión, sin consulta de estado, sin comandos.",
+            "fr": "Sans cette confirmation, l'instance reste inactive : pas de connexion, pas d'interrogation d'état, pas de commande."
           }
         },
         "disclaimerAccepted": {
           "type": "checkbox",
           "label": {
             "en": "I have read the disclaimer and use this adapter at my own risk",
-            "de": "Ich habe den Haftungsausschluss gelesen und nutze diesen Adapter auf eigene Gefahr"
+            "de": "Ich habe den Haftungsausschluss gelesen und nutze diesen Adapter auf eigene Gefahr",
+            "it": "Ho letto l'esclusione di responsabilità e utilizzo questo adapter a mio rischio",
+            "es": "He leído la exención de responsabilidad y uso este adaptador bajo mi propia responsabilidad",
+            "fr": "J'ai lu la clause de non-responsabilité et j'utilise cet adaptateur à mes propres risques"
           },
           "newLine": true,
           "help": {
             "en": "Without this confirmation the configuration cannot be saved and the instance stays idle.",
-            "de": "Ohne diese Bestätigung lässt sich die Konfiguration nicht speichern und die Instanz bleibt untätig."
+            "de": "Ohne diese Bestätigung lässt sich die Konfiguration nicht speichern und die Instanz bleibt untätig.",
+            "it": "Senza questa conferma la configurazione non può essere salvata e l'istanza resta inattiva.",
+            "es": "Sin esta confirmación no se puede guardar la configuración y la instancia permanece inactiva.",
+            "fr": "Sans cette confirmation, la configuration ne peut pas être enregistrée et l'instance reste inactive."
           },
           "validator": "data.disclaimerAccepted === true",
           "validatorErrorText": "Der Haftungsausschluss muss bestätigt werden. — The disclaimer must be accepted.",
@@ -66,21 +90,30 @@
       "type": "panel",
       "label": {
         "en": "La Marzocco Cloud",
-        "de": "La Marzocco Cloud"
+        "de": "La Marzocco Cloud",
+        "it": "La Marzocco Cloud",
+        "es": "La Marzocco Cloud",
+        "fr": "La Marzocco Cloud"
       },
       "items": {
         "_intro": {
           "type": "staticText",
           "text": {
             "en": "Uses the credentials from the official La Marzocco app. The machine must remain switched on at its mechanical main switch.",
-            "de": "Verwendet die Zugangsdaten der offiziellen La-Marzocco-App. Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben."
+            "de": "Verwendet die Zugangsdaten der offiziellen La-Marzocco-App. Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben.",
+            "it": "Utilizza le credenziali dell'app ufficiale La Marzocco. La macchina deve restare accesa tramite l'interruttore principale meccanico.",
+            "es": "Utiliza las credenciales de la app oficial de La Marzocco. La máquina debe permanecer encendida en su interruptor principal mecánico.",
+            "fr": "Utilise les identifiants de l'application officielle La Marzocco. La machine doit rester allumée via son interrupteur principal mécanique."
           }
         },
         "username": {
           "type": "text",
           "label": {
             "en": "Email / username",
-            "de": "E-Mail / Benutzername"
+            "de": "E-Mail / Benutzername",
+            "it": "E-mail / nome utente",
+            "es": "Correo electrónico / usuario",
+            "fr": "E-mail / nom d'utilisateur"
           },
           "newLine": true,
           "xs": 12,
@@ -94,7 +127,10 @@
           "type": "password",
           "label": {
             "en": "Password",
-            "de": "Passwort"
+            "de": "Passwort",
+            "it": "Password",
+            "es": "Contraseña",
+            "fr": "Mot de passe"
           },
           "xs": 12,
           "sm": 12,
@@ -107,11 +143,17 @@
           "type": "text",
           "label": {
             "en": "Serial number (optional)",
-            "de": "Seriennummer (optional)"
+            "de": "Seriennummer (optional)",
+            "it": "Numero di serie (opzionale)",
+            "es": "Número de serie (opcional)",
+            "fr": "Numéro de série (facultatif)"
           },
           "help": {
             "en": "Leave empty if the account contains only one machine.",
-            "de": "Leer lassen, wenn nur eine Maschine im Konto vorhanden ist."
+            "de": "Leer lassen, wenn nur eine Maschine im Konto vorhanden ist.",
+            "it": "Lasciare vuoto se l'account contiene una sola macchina.",
+            "es": "Déjelo vacío si la cuenta solo tiene una máquina.",
+            "fr": "Laissez vide si le compte ne contient qu'une seule machine."
           },
           "newLine": true,
           "xs": 12,
@@ -124,7 +166,10 @@
           "type": "number",
           "label": {
             "en": "Polling interval in seconds",
-            "de": "Abfrageintervall in Sekunden"
+            "de": "Abfrageintervall in Sekunden",
+            "it": "Intervallo di interrogazione in secondi",
+            "es": "Intervalo de consulta en segundos",
+            "fr": "Intervalle d'interrogation en secondes"
           },
           "min": 15,
           "max": 600,
@@ -140,19 +185,43 @@
     "help": {
       "type": "panel",
       "label": {
+        "de": "Anleitung",
         "en": "Guide",
-        "de": "Anleitung"
+        "it": "Guida",
+        "es": "Guía",
+        "fr": "Guide"
       },
       "items": {
         "helpLanguage": {
           "type": "select",
           "label": {
+            "de": "Sprache dieser Anleitung",
             "en": "Language of this guide",
-            "de": "Sprache dieser Anleitung"
+            "it": "Lingua di questa guida",
+            "es": "Idioma de esta guía",
+            "fr": "Langue de ce guide"
           },
           "options": [
-            { "label": "Deutsch", "value": "de" },
-            { "label": "English", "value": "en" }
+            {
+              "label": "Deutsch",
+              "value": "de"
+            },
+            {
+              "label": "English",
+              "value": "en"
+            },
+            {
+              "label": "Italiano",
+              "value": "it"
+            },
+            {
+              "label": "Español",
+              "value": "es"
+            },
+            {
+              "label": "Français",
+              "value": "fr"
+            }
           ],
           "newLine": true,
           "xs": 12,
@@ -161,146 +230,1299 @@
           "lg": 3,
           "xl": 3
         },
-
-        "_deSetupHeader": {
+        "_de_start_heading": {
           "type": "header",
-          "size": 2,
-          "text": "1. Einrichtung in vier Schritten",
-          "hidden": "data.helpLanguage === 'en'",
+          "size": 3,
+          "text": "1. Erste Einrichtung",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deSetup": {
+        "_de_start_p0": {
           "type": "staticText",
-          "text": "1) Reiter Haftungsausschluss lesen und bestätigen — ohne Haken bleibt die Instanz untätig. 2) Reiter La Marzocco Cloud: E-Mail und Passwort der offiziellen App eintragen, Seriennummer nur bei mehreren Maschinen. 3) Speichern; die Instanz startet neu und meldet sich an. 4) Unter Objekte prüfen, ob info.connection auf true steht.",
-          "hidden": "data.helpLanguage === 'en'",
+          "text": "Schritt 1: Im Reiter Haftungsausschluss den Hinweis lesen und bestätigen. Ohne diesen Haken lässt sich die Konfiguration nicht speichern und die Instanz bleibt untätig — keine Anmeldung, keine Abfrage, keine Befehle.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deControlHeader": {
+        "_de_start_p1": {
+          "type": "staticText",
+          "text": "Schritt 2: Im Reiter La Marzocco Cloud die E-Mail-Adresse und das Passwort der offiziellen La-Marzocco-App eintragen. Die Seriennummer bleibt leer, solange nur eine Maschine im Konto ist. Das Abfrageintervall von 30 Sekunden ist ein guter Startwert.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_start_p2": {
+          "type": "staticText",
+          "text": "Schritt 3: Speichern und schließen. Die Instanz startet neu und meldet sich an der Cloud an. Prüfen Sie anschließend unter Objekte, ob lamarzocco.0.info.connection auf true steht. Bleibt der Wert false, steht der Grund im Klartext in info.lastError.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_start_p3": {
+          "type": "staticText",
+          "text": "Wichtig: Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben. Ist sie dort ausgeschaltet, ist sie auch über die Cloud nicht erreichbar — der Adapter kann sie dann nicht wecken.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_control_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_control_heading": {
           "type": "header",
-          "size": 2,
-          "text": "2. Steuern und Ablesen",
-          "hidden": "data.helpLanguage === 'en'",
+          "size": 3,
+          "text": "2. Schalten: welcher Wert bewirkt was",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deControl": {
+        "_de_control_p0": {
           "type": "staticText",
-          "text": "Beschreibbar sind nur zwei Datenpunkte: control.power schaltet zwischen Betrieb und Standby, control.steam schaltet den Dampfboiler. Alles unter status. ist reine Anzeige: status.ready meldet Brühbereitschaft, status.heating das Aufheizen, status.waterEmpty den leeren Tank, status.coffeeTargetTemperature die Solltemperatur. commands.refresh holt den Status sofort, statt auf das Abfrageintervall zu warten. Wichtig: Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben, sonst ist sie über die Cloud nicht erreichbar.",
-          "hidden": "data.helpLanguage === 'en'",
+          "text": "Nur zwei Datenpunkte sind beschreibbar. control.power auf true schaltet die Maschine in den Betrieb (die Cloud erhält den Modus BrewingMode), auf false schickt sie in den Standby. control.steam auf true schaltet den Dampfboiler ein, auf false aus.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deStatsHeader": {
+        "_de_control_p1": {
+          "type": "staticText",
+          "text": "Nach dem Schreiben bestätigt der Adapter den Wert und fragt rund zweieinhalb Sekunden später den echten Zustand bei der Maschine ab. Weicht dieser ab, gewinnt die Maschine — der Datenpunkt wird korrigiert.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_control_p2": {
+          "type": "staticText",
+          "text": "Alles unterhalb von status. ist reine Anzeige und nicht beschreibbar. status.ready wird true, sobald gebrüht werden kann. status.heating zeigt das Aufheizen. status.waterEmpty meldet den leeren Tank. status.machineStatus enthält den Rohwert der Maschine, etwa PoweredOn, Brewing oder StandBy. status.coffeeTargetTemperature nennt die Solltemperatur des Kaffeeboilers in Grad Celsius.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_control_p3": {
+          "type": "staticText",
+          "text": "commands.refresh auf true holt den Status sofort, statt auf das Abfrageintervall zu warten. Der Datenpunkt springt danach automatisch auf false zurück — das ist ein Taster, kein Schalter.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_statistics_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_statistics_heading": {
           "type": "header",
-          "size": 2,
-          "text": "3. Statistiken",
-          "hidden": "data.helpLanguage === 'en'",
+          "size": 3,
+          "text": "3. Statistiken verstehen",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deStats": {
+        "_de_statistics_p0": {
           "type": "staticText",
-          "text": "Standardmäßig aus, damit keine zusätzlichen Cloud-Anfragen ungefragt entstehen. Nach dem Aktivieren liefern statistics.totalCoffee und statistics.totalFlush die Gesamtzähler, statistics.lastEspresso den neuesten Bezug mit Extraktionsdauer in Sekunden. Die letzten Bezüge liegen zusätzlich einzeln unter statistics.recent.espresso01 bis espressoNN, wobei espresso01 immer der neueste ist. Zeitpunkte gibt es doppelt: time als Millisekunden für Rechnungen, timeIso als lesbaren Text. doseMode und doseIndex geben den Dosiermodus wieder; Continuous bedeutet, dass der Bezug manuell per Taste gestartet und gestoppt wurde, statt eine programmierte Dosis zu verwenden.",
-          "hidden": "data.helpLanguage === 'en'",
+          "text": "Die Statistik ist ab Werk ausgeschaltet, damit ein Update nicht ungefragt zusätzliche Cloud-Anfragen erzeugt. Einschalten im Reiter Statistiken. Das Intervall von 300 Sekunden sollte nicht ohne Not verkürzt werden: Es handelt sich um eine nicht dokumentierte Schnittstelle, die jederzeit ein Anfragelimit durchsetzen kann.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deStatsUse": {
+        "_de_statistics_p1": {
           "type": "staticText",
-          "text": "Intervall zunächst bei 300 Sekunden belassen; kürzer belastet die Cloud unnötig und kann zu Sperren führen. statistics.available zeigt an, ob Zähler und letzte Bezüge geladen wurden; ein Statistikfehler beeinflusst weder die Maschinensteuerung noch info.connection. Über commands.refreshStatistics lässt sich jederzeit manuell aktualisieren. Nach einem Bezug wird ohnehin automatisch etwa zwölf Sekunden später nachgeladen.",
-          "hidden": "data.helpLanguage === 'en'",
+          "text": "statistics.totalCoffee und statistics.totalFlush sind die Gesamtzähler über die Lebensdauer der Maschine und entsprechen den Werten in der offiziellen App. statistics.lastEspresso enthält den neuesten Bezug, darunter extractionSeconds als Extraktionsdauer in Sekunden.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deMacHeader": {
+        "_de_statistics_p2": {
+          "type": "staticText",
+          "text": "Die letzten Bezüge liegen zusätzlich einzeln unter statistics.recent.espresso01 bis espresso20, je nach eingestellter Anzahl. espresso01 ist immer der neueste. Nicht belegte Plätze stehen auf valid = false und sind geleert, damit dort keine veralteten Werte stehen bleiben.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_statistics_p3": {
+          "type": "staticText",
+          "text": "Jeder Zeitpunkt liegt doppelt vor: time als Unix-Zeitstempel in Millisekunden für Berechnungen und Skripte, timeIso als lesbare Zeichenkette nach ISO 8601. doseMode und doseIndex geben den Dosiermodus wieder. Der Wert Continuous bedeutet, dass der Bezug manuell per Taste gestartet und gestoppt wurde, statt eine programmierte Dosis abzurufen.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_statistics_p4": {
+          "type": "staticText",
+          "text": "statistics.available ist nur true, wenn Zähler und letzte Bezüge geladen wurden. Schlägt ein Teil fehl, bleiben dessen letzte gute Werte stehen, statt mit Nullen überschrieben zu werden — der Grund steht in statistics.lastError. Ein Statistikfehler beeinflusst weder die Maschinensteuerung noch info.connection.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_statistics_p5": {
+          "type": "staticText",
+          "text": "commands.refreshStatistics auf true aktualisiert sofort. Nach einem Espressobezug lädt der Adapter ohnehin automatisch rund zwölf Sekunden nach Ende des Bezugs nach. Es wird keine Cloud-Rohantwort gespeichert — in die Datenpunkte gelangen ausschließlich die hier beschriebenen Felder.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_mac_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_mac_heading": {
           "type": "header",
-          "size": 2,
-          "text": "4. Mac-Kurzbefehl einrichten",
-          "hidden": "data.helpLanguage === 'en'",
+          "size": 3,
+          "text": "4. Mac-Kurzbefehl: Idee und Einrichtung",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deMac": {
+        "_de_mac_p0": {
           "type": "staticText",
-          "text": "Gedacht ist das so: Der Adapter öffnet im Heimnetz einen kleinen HTTP-Endpunkt, den die Kurzbefehle-App des Mac aufrufen kann. Damit schaltest du die Maschine per Tastendruck ein, ohne ioBroker zu öffnen. Im Reiter Mac-Menüleisten-Kurzbefehl aktivieren, Bind-Adresse 0.0.0.0 belassen und ein Token mit mindestens 24 Zeichen setzen, zum Beispiel erzeugt mit: openssl rand -hex 24",
-          "hidden": "data.helpLanguage === 'en'",
+          "text": "Die Idee: Der Adapter öffnet im Heimnetz einen kleinen HTTP-Endpunkt. Die Kurzbefehle-App des Mac ruft eine Adresse davon auf, und die Maschine schaltet — ohne dass ioBroker geöffnet werden muss. Ein Kurzbefehl lässt sich auf eine Taste legen, ins Dock stellen oder über Spotlight starten.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deMacSteps": {
+        "_de_mac_p1": {
           "type": "staticText",
-          "text": "Die fertige Adresse steht danach im Datenpunkt info.httpApiUrl. In der Kurzbefehle-App einen neuen Kurzbefehl anlegen, die Aktion Inhalte von URL abrufen einfügen, als URL http://IOBROKER-IP:32123/api/power/on eintragen, Methode GET wählen und unter Header den Schlüssel Authorization mit dem Wert Bearer DEIN_TOKEN ergänzen. Das Token gehört in den Header und nicht in die URL, weil URLs in Protokollen auftauchen. Verfügbare Pfade: /api/power/on, /api/power/off, /api/steam/on, /api/steam/off und /api/status. Für Standby den Kurzbefehl duplizieren und power/on durch power/off ersetzen.",
-          "hidden": "data.helpLanguage === 'en'",
+          "text": "Einrichtung im Reiter Mac-Menüleisten-Kurzbefehl: Haken bei Lokale HTTP-Steuerung setzen, Bind-Adresse auf 0.0.0.0 belassen (nur so ist der Endpunkt aus dem Heimnetz erreichbar) und ein Token mit mindestens 24 Zeichen eintragen. Ein geeignetes Token erzeugt auf dem Mac der Befehl: openssl rand -hex 24",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_deSecurity": {
+        "_de_mac_p2": {
           "type": "staticText",
-          "text": "Sicherheitshinweis: Diese Verbindung läuft bewusst ohne Verschlüsselung und gehört ausschließlich ins vertrauenswürdige Heimnetz. Gib den Port niemals im Router nach außen frei.",
-          "hidden": "data.helpLanguage === 'en'",
+          "text": "Nach dem Speichern steht die fertige Basis-Adresse im Datenpunkt info.httpApiUrl, zum Beispiel http://192.168.1.50:32123/api — der Adapter setzt dort die tatsächlich erreichbare Adresse ein, nicht 0.0.0.0.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-
-        "_enSetupHeader": {
+        "_de_endpoints_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_endpoints_heading": {
           "type": "header",
-          "size": 2,
-          "text": "1. Setup in four steps",
-          "hidden": "data.helpLanguage !== 'en'",
+          "size": 3,
+          "text": "5. Die fünf Adressen und ihre Wirkung",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_enSetup": {
+        "_de_endpoints_p0": {
           "type": "staticText",
-          "text": "1) Read and accept the Disclaimer tab — without the tick the instance stays idle. 2) On the La Marzocco Cloud tab enter the e-mail and password of the official app; the serial number is only needed when the account holds several machines. 3) Save; the instance restarts and signs in. 4) Check under Objects that info.connection is true.",
-          "hidden": "data.helpLanguage !== 'en'",
+          "text": "Einschalten — /api/power/on — setzt die Maschine in den Betrieb, entspricht control.power = true. Antwort: {\"ok\":true,\"power\":true}",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_enControlHeader": {
+        "_de_endpoints_p1": {
+          "type": "staticText",
+          "text": "Standby — /api/power/off — schickt die Maschine in den Standby, entspricht control.power = false. Antwort: {\"ok\":true,\"power\":false}",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_endpoints_p2": {
+          "type": "staticText",
+          "text": "Dampf ein — /api/steam/on — schaltet den Dampfboiler ein, entspricht control.steam = true. Dampf aus — /api/steam/off — schaltet ihn wieder aus.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_endpoints_p3": {
+          "type": "staticText",
+          "text": "Abfrage — /api/status — schaltet nichts, sondern liefert den Zustand: {\"ok\":true,\"serialNumber\":\"...\",\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. Damit lässt sich im Kurzbefehl zum Beispiel eine Mitteilung anzeigen, ob die Maschine schon bereit ist.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_endpoints_p4": {
+          "type": "staticText",
+          "text": "Alle Adressen werden mit der Methode GET aufgerufen. Ohne gültiges Token antwortet der Endpunkt mit dem Code 401 und dem Inhalt {\"ok\":false,\"error\":\"unauthorized\"}. Ist der Adapter noch nicht mit der Cloud verbunden, kommt 503 mit adapter_not_ready.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_shortcut_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_shortcut_heading": {
           "type": "header",
-          "size": 2,
-          "text": "2. Controlling and reading",
-          "hidden": "data.helpLanguage !== 'en'",
+          "size": 3,
+          "text": "6. Kurzbefehl Schritt für Schritt",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_enControl": {
+        "_de_shortcut_p0": {
           "type": "staticText",
-          "text": "Only two data points are writable: control.power switches between operation and standby, control.steam switches the steam boiler. Everything below status. is read-only: status.ready reports brew readiness, status.heating the warm-up, status.waterEmpty an empty tank, status.coffeeTargetTemperature the target temperature. commands.refresh fetches the status immediately instead of waiting for the polling interval. Important: the machine must stay switched on at its mechanical main switch, otherwise the cloud cannot reach it.",
-          "hidden": "data.helpLanguage !== 'en'",
+          "text": "Kurzbefehle-App öffnen, mit Befehl-N einen neuen Kurzbefehl anlegen und ihm oben einen Namen geben, zum Beispiel Micra an.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_enStatsHeader": {
+        "_de_shortcut_p1": {
+          "type": "staticText",
+          "text": "Die Aktion Inhalte von URL abrufen aus der Liste rechts in den Ablauf ziehen. Als URL die Basis-Adresse aus info.httpApiUrl gefolgt vom gewünschten Pfad eintragen, zum Beispiel http://192.168.1.50:32123/api/power/on",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_shortcut_p2": {
+          "type": "staticText",
+          "text": "Die Aktion über den Pfeil aufklappen, als Methode GET wählen und unter Header einen Eintrag anlegen: Schlüssel Authorization, Wert Bearer gefolgt von einem Leerzeichen und dem Token. Achten Sie auf die genaue Schreibweise von Authorization — ein Tippfehler führt zu 401.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_shortcut_p3": {
+          "type": "staticText",
+          "text": "Das Token gehört in den Header und nicht als ?token=... in die Adresse. URLs tauchen in Protokollen und Verläufen auf, Header nicht. Beide Wege funktionieren, der Header ist der sicherere.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_shortcut_p4": {
+          "type": "staticText",
+          "text": "Zum Prüfen den Wiedergabe-Knopf oben rechts drücken. Erscheint {\"ok\":true,\"power\":true}, ist alles richtig. Für Standby den Kurzbefehl duplizieren, umbenennen und in der Adresse power/on durch power/off ersetzen.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_shortcut_p5": {
+          "type": "staticText",
+          "text": "Im Informationsbereich rechts lässt sich der Kurzbefehl unter Als Schnellaktion verwenden bereitstellen, in Spotlight anzeigen oder über Ausführen mit auf eine Tastenkombination legen. Ein Symbol in der Menüleiste bietet macOS für Kurzbefehle nicht mehr an; Dock, Spotlight oder eine Taste sind die verbleibenden Wege.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_security_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_security_heading": {
           "type": "header",
-          "size": 2,
-          "text": "3. Statistics",
-          "hidden": "data.helpLanguage !== 'en'",
+          "size": 3,
+          "text": "7. Sicherheit und Grenzen",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_enStats": {
+        "_de_security_p0": {
           "type": "staticText",
-          "text": "Disabled by default so no extra cloud requests appear unasked. Once enabled, statistics.totalCoffee and statistics.totalFlush hold the lifetime counters and statistics.lastEspresso the newest extraction including its duration in seconds. Recent extractions are also available individually under statistics.recent.espresso01 to espressoNN, where espresso01 is always the newest. Timestamps come twice: time in milliseconds for calculations, timeIso as readable text. doseMode and doseIndex describe the dosing mode; Continuous means the shot was started and stopped manually instead of using a programmed dose.",
-          "hidden": "data.helpLanguage !== 'en'",
+          "text": "Die lokale HTTP-Steuerung läuft bewusst ohne Verschlüsselung und gehört ausschließlich in ein vertrauenswürdiges Heimnetz. Geben Sie den Port niemals im Router nach außen frei. Wer das Token kennt, kann die Maschine schalten.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_enStatsUse": {
+        "_de_security_p1": {
           "type": "staticText",
-          "text": "Keep the interval at 300 seconds at first; shorter intervals load the cloud needlessly and may trigger rate limiting. statistics.available shows whether counters and recent extractions were loaded; a statistics failure affects neither machine control nor info.connection. Use commands.refreshStatistics to update manually at any time. After an extraction the adapter reloads automatically about twelve seconds later anyway.",
-          "hidden": "data.helpLanguage !== 'en'",
+          "text": "Dieser Adapter ist ein inoffizielles Projekt ohne Verbindung zu La Marzocco und nutzt eine nicht öffentlich dokumentierte Cloud-Schnittstelle. Änderungen daran können den Adapter jederzeit beeinträchtigen. Der Betrieb der Maschine liegt allein in Ihrer Verantwortung.",
+          "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
-        "_enMacHeader": {
+        "_en_start_heading": {
           "type": "header",
-          "size": 2,
-          "text": "4. Setting up the Mac shortcut",
+          "size": 3,
+          "text": "1. First-time setup",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
-        "_enMac": {
+        "_en_start_p0": {
           "type": "staticText",
-          "text": "The idea is this: the adapter opens a small HTTP endpoint on the home network that the macOS Shortcuts app can call. That lets you switch the machine on with a keystroke without opening ioBroker. Enable it on the macOS menu bar shortcut tab, keep the bind address 0.0.0.0 and set a token of at least 24 characters, for example generated with: openssl rand -hex 24",
+          "text": "Step 1: read and accept the notice on the Disclaimer tab. Without that tick the configuration cannot be saved and the instance stays idle — no sign-in, no polling, no commands.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
-        "_enMacSteps": {
+        "_en_start_p1": {
           "type": "staticText",
-          "text": "The resulting address then appears in the data point info.httpApiUrl. In the Shortcuts app create a new shortcut, add the Get Contents of URL action, enter http://IOBROKER-IP:32123/api/power/on as the URL, choose method GET and add a header with key Authorization and value Bearer YOUR_TOKEN. The token belongs in the header rather than the URL because URLs end up in logs. Available paths: /api/power/on, /api/power/off, /api/steam/on, /api/steam/off and /api/status. For standby duplicate the shortcut and replace power/on with power/off.",
+          "text": "Step 2: on the La Marzocco Cloud tab enter the e-mail address and password of the official La Marzocco app. Leave the serial number empty as long as the account holds a single machine. The 30 second polling interval is a good starting value.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
-        "_enSecurity": {
+        "_en_start_p2": {
           "type": "staticText",
-          "text": "Security note: this connection deliberately runs without encryption and belongs on a trusted home network only. Never forward the port through your router.",
+          "text": "Step 3: save and close. The instance restarts and signs in to the cloud. Then check under Objects whether lamarzocco.0.info.connection is true. If it stays false, the reason is spelled out in info.lastError.",
           "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_start_p3": {
+          "type": "staticText",
+          "text": "Important: the machine must stay switched on at its mechanical main switch. If it is off there, the cloud cannot reach it either, and the adapter cannot wake it.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "2. Switching: which value does what",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_p0": {
+          "type": "staticText",
+          "text": "Only two data points are writable. Setting control.power to true switches the machine into operation (the cloud receives the mode BrewingMode), false sends it to standby. Setting control.steam to true switches the steam boiler on, false switches it off.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_p1": {
+          "type": "staticText",
+          "text": "After a write the adapter acknowledges the value and re-reads the real state from the machine roughly two and a half seconds later. If they differ, the machine wins and the data point is corrected.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_p2": {
+          "type": "staticText",
+          "text": "Everything below status. is read-only. status.ready becomes true as soon as brewing is possible. status.heating shows the warm-up. status.waterEmpty reports an empty tank. status.machineStatus carries the raw machine value such as PoweredOn, Brewing or StandBy. status.coffeeTargetTemperature gives the coffee boiler target temperature in degrees Celsius.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_p3": {
+          "type": "staticText",
+          "text": "Setting commands.refresh to true fetches the status immediately instead of waiting for the polling interval. The data point falls back to false on its own — it is a button, not a switch.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_statistics_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_statistics_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "3. Understanding the statistics",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_statistics_p0": {
+          "type": "staticText",
+          "text": "Statistics are off by default so an update does not create extra cloud requests unasked. Switch them on in the Statistics tab. Do not shorten the 300 second interval without need: this is an undocumented interface that may enforce rate limiting at any time.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_statistics_p1": {
+          "type": "staticText",
+          "text": "statistics.totalCoffee and statistics.totalFlush are the lifetime counters of the machine and match the values in the official app. statistics.lastEspresso holds the newest extraction, including extractionSeconds as the extraction time in seconds.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_statistics_p2": {
+          "type": "staticText",
+          "text": "Recent extractions are additionally available one by one under statistics.recent.espresso01 to espresso20, depending on the configured count. espresso01 is always the newest. Unused slots carry valid = false and are emptied so no stale values remain.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_statistics_p3": {
+          "type": "staticText",
+          "text": "Every timestamp is provided twice: time as a Unix timestamp in milliseconds for calculations and scripts, timeIso as a readable ISO 8601 string. doseMode and doseIndex describe the dosing mode. The value Continuous means the shot was started and stopped manually by button instead of using a programmed dose.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_statistics_p4": {
+          "type": "staticText",
+          "text": "statistics.available is only true when both counters and recent extractions were loaded. If one part fails, its last good values are kept instead of being overwritten with zeroes — the reason appears in statistics.lastError. A statistics failure affects neither machine control nor info.connection.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_statistics_p5": {
+          "type": "staticText",
+          "text": "Setting commands.refreshStatistics to true updates immediately. After an extraction the adapter reloads automatically about twelve seconds after it ends anyway. No raw cloud response is stored — only the fields described here ever reach a data point.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_mac_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_mac_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "4. Mac shortcut: idea and setup",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_mac_p0": {
+          "type": "staticText",
+          "text": "The idea: the adapter opens a small HTTP endpoint on the home network. The macOS Shortcuts app calls one of its addresses and the machine switches — without opening ioBroker. A shortcut can be bound to a key, placed in the Dock or started via Spotlight.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_mac_p1": {
+          "type": "staticText",
+          "text": "Setup on the macOS menu bar shortcut tab: tick Enable local HTTP control, keep the bind address at 0.0.0.0 (only then is the endpoint reachable from the home network) and enter a token of at least 24 characters. A suitable token is produced on the Mac by: openssl rand -hex 24",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_mac_p2": {
+          "type": "staticText",
+          "text": "After saving, the ready-made base address appears in the data point info.httpApiUrl, for example http://192.168.1.50:32123/api — the adapter fills in the actually reachable address there, not 0.0.0.0.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "5. The five addresses and what they do",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_p0": {
+          "type": "staticText",
+          "text": "Switch on — /api/power/on — puts the machine into operation, equals control.power = true. Response: {\"ok\":true,\"power\":true}",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_p1": {
+          "type": "staticText",
+          "text": "Standby — /api/power/off — sends the machine to standby, equals control.power = false. Response: {\"ok\":true,\"power\":false}",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_p2": {
+          "type": "staticText",
+          "text": "Steam on — /api/steam/on — switches the steam boiler on, equals control.steam = true. Steam off — /api/steam/off — switches it off again.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_p3": {
+          "type": "staticText",
+          "text": "Query — /api/status — switches nothing and returns the state instead: {\"ok\":true,\"serialNumber\":\"...\",\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. A shortcut can use this to show a notification about whether the machine is ready yet.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_p4": {
+          "type": "staticText",
+          "text": "All addresses are called with the GET method. Without a valid token the endpoint answers with code 401 and the body {\"ok\":false,\"error\":\"unauthorized\"}. If the adapter is not connected to the cloud yet, 503 with adapter_not_ready is returned.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_shortcut_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_shortcut_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "6. Building the shortcut step by step",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_shortcut_p0": {
+          "type": "staticText",
+          "text": "Open the Shortcuts app, create a new shortcut with Command-N and give it a name at the top, for example Micra on.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_shortcut_p1": {
+          "type": "staticText",
+          "text": "Drag the action Get Contents of URL from the list on the right into the flow. As the URL enter the base address from info.httpApiUrl followed by the desired path, for example http://192.168.1.50:32123/api/power/on",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_shortcut_p2": {
+          "type": "staticText",
+          "text": "Expand the action via the arrow, choose GET as the method and add a header entry: key Authorization, value Bearer followed by a space and the token. Mind the exact spelling of Authorization — a typo results in 401.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_shortcut_p3": {
+          "type": "staticText",
+          "text": "The token belongs in the header rather than in the address as ?token=... URLs appear in logs and histories, headers do not. Both ways work; the header is the safer one.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_shortcut_p4": {
+          "type": "staticText",
+          "text": "To test, press the play button in the top right. If {\"ok\":true,\"power\":true} appears, everything is correct. For standby duplicate the shortcut, rename it and replace power/on with power/off in the address.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_shortcut_p5": {
+          "type": "staticText",
+          "text": "In the info pane on the right the shortcut can be offered as a Quick Action, shown in Spotlight or bound to a key combination via Run with. macOS no longer offers a menu bar icon for shortcuts; the Dock, Spotlight or a key are the remaining routes.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_security_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_security_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "7. Security and limits",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_security_p0": {
+          "type": "staticText",
+          "text": "The local HTTP control deliberately runs without encryption and belongs on a trusted home network only. Never forward the port through your router. Anyone who knows the token can switch the machine.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_security_p1": {
+          "type": "staticText",
+          "text": "This adapter is an unofficial project without any connection to La Marzocco and uses an undocumented cloud interface. Changes to it can affect the adapter at any time. Operating the machine is solely your responsibility.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_it_start_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "1. Prima configurazione",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_start_p0": {
+          "type": "staticText",
+          "text": "Passo 1: leggere e accettare l'avviso nella scheda Esclusione di responsabilità. Senza questa spunta la configurazione non può essere salvata e l'istanza resta inattiva — nessun accesso, nessuna interrogazione, nessun comando.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_start_p1": {
+          "type": "staticText",
+          "text": "Passo 2: nella scheda La Marzocco Cloud inserire l'indirizzo e-mail e la password dell'app ufficiale La Marzocco. Lasciare vuoto il numero di serie finché l'account contiene una sola macchina. L'intervallo di 30 secondi è un buon valore iniziale.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_start_p2": {
+          "type": "staticText",
+          "text": "Passo 3: salvare e chiudere. L'istanza si riavvia e accede al cloud. Verificare quindi in Oggetti se lamarzocco.0.info.connection è true. Se resta false, il motivo è indicato in chiaro in info.lastError.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_start_p3": {
+          "type": "staticText",
+          "text": "Importante: la macchina deve restare accesa tramite l'interruttore principale meccanico. Se è spenta lì, non è raggiungibile nemmeno dal cloud e l'adapter non può riattivarla.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "2. Comandi: quale valore fa cosa",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_p0": {
+          "type": "staticText",
+          "text": "Solo due punti dati sono scrivibili. control.power su true accende la macchina (il cloud riceve la modalità BrewingMode), su false la mette in standby. control.steam su true accende la caldaia vapore, su false la spegne.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_p1": {
+          "type": "staticText",
+          "text": "Dopo la scrittura l'adapter conferma il valore e rilegge lo stato reale dalla macchina circa due secondi e mezzo dopo. In caso di differenza prevale la macchina e il punto dati viene corretto.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_p2": {
+          "type": "staticText",
+          "text": "Tutto ciò che sta sotto status. è di sola lettura. status.ready diventa true appena è possibile erogare. status.heating indica il riscaldamento. status.waterEmpty segnala il serbatoio vuoto. status.machineStatus contiene il valore grezzo della macchina, ad esempio PoweredOn, Brewing o StandBy. status.coffeeTargetTemperature indica la temperatura target della caldaia caffè in gradi Celsius.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_p3": {
+          "type": "staticText",
+          "text": "commands.refresh su true recupera subito lo stato senza attendere l'intervallo. Il punto dati torna automaticamente a false: è un pulsante, non un interruttore.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_statistics_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_statistics_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "3. Capire le statistiche",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_statistics_p0": {
+          "type": "staticText",
+          "text": "Le statistiche sono disattivate per impostazione predefinita, così un aggiornamento non genera richieste cloud aggiuntive senza chiedere. Attivarle nella scheda Statistiche. Non ridurre l'intervallo di 300 secondi senza necessità: si tratta di un'interfaccia non documentata che può imporre limiti di frequenza in qualsiasi momento.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_statistics_p1": {
+          "type": "staticText",
+          "text": "statistics.totalCoffee e statistics.totalFlush sono i contatori totali della macchina e corrispondono ai valori dell'app ufficiale. statistics.lastEspresso contiene l'erogazione più recente, con extractionSeconds come durata di estrazione in secondi.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_statistics_p2": {
+          "type": "staticText",
+          "text": "Le ultime erogazioni sono disponibili anche singolarmente sotto statistics.recent.espresso01 fino a espresso20, secondo il numero configurato. espresso01 è sempre la più recente. Le posizioni non occupate hanno valid = false e vengono svuotate, così non restano valori obsoleti.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_statistics_p3": {
+          "type": "staticText",
+          "text": "Ogni istante è fornito due volte: time come timestamp Unix in millisecondi per calcoli e script, timeIso come stringa leggibile ISO 8601. doseMode e doseIndex indicano la modalità di dosaggio. Il valore Continuous significa che l'erogazione è stata avviata e fermata manualmente con il tasto, senza usare una dose programmata.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_statistics_p4": {
+          "type": "staticText",
+          "text": "statistics.available è true solo se sono stati caricati sia i contatori sia le ultime erogazioni. Se una parte fallisce, i suoi ultimi valori validi restano invece di essere sovrascritti con zeri: il motivo appare in statistics.lastError. Un errore statistico non influisce né sul controllo della macchina né su info.connection.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_statistics_p5": {
+          "type": "staticText",
+          "text": "commands.refreshStatistics su true aggiorna subito. Dopo un'erogazione l'adapter ricarica comunque automaticamente circa dodici secondi dopo la fine. Nessuna risposta grezza del cloud viene salvata: nei punti dati finiscono solo i campi descritti qui.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_mac_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_mac_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "4. Comando rapido su Mac: idea e configurazione",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_mac_p0": {
+          "type": "staticText",
+          "text": "L'idea: l'adapter apre un piccolo endpoint HTTP nella rete domestica. L'app Comandi rapidi del Mac richiama uno dei suoi indirizzi e la macchina commuta, senza dover aprire ioBroker. Un comando rapido può essere assegnato a un tasto, messo nel Dock o avviato da Spotlight.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_mac_p1": {
+          "type": "staticText",
+          "text": "Configurazione nella scheda Comando rapido barra menu Mac: spuntare Attiva controllo HTTP locale, lasciare l'indirizzo di bind su 0.0.0.0 (solo così l'endpoint è raggiungibile dalla rete domestica) e inserire un token di almeno 24 caratteri. Un token adatto si genera sul Mac con: openssl rand -hex 24",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_mac_p2": {
+          "type": "staticText",
+          "text": "Dopo il salvataggio l'indirizzo base pronto compare nel punto dati info.httpApiUrl, ad esempio http://192.168.1.50:32123/api: l'adapter vi inserisce l'indirizzo effettivamente raggiungibile, non 0.0.0.0.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "5. I cinque indirizzi e il loro effetto",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_p0": {
+          "type": "staticText",
+          "text": "Accensione — /api/power/on — mette la macchina in funzione, equivale a control.power = true. Risposta: {\"ok\":true,\"power\":true}",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_p1": {
+          "type": "staticText",
+          "text": "Standby — /api/power/off — mette la macchina in standby, equivale a control.power = false. Risposta: {\"ok\":true,\"power\":false}",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_p2": {
+          "type": "staticText",
+          "text": "Vapore acceso — /api/steam/on — accende la caldaia vapore, equivale a control.steam = true. Vapore spento — /api/steam/off — la spegne.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_p3": {
+          "type": "staticText",
+          "text": "Interrogazione — /api/status — non commuta nulla ma restituisce lo stato: {\"ok\":true,\"serialNumber\":\"...\",\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. Un comando rapido può usarlo per mostrare una notifica sullo stato di pronto della macchina.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_p4": {
+          "type": "staticText",
+          "text": "Tutti gli indirizzi si richiamano con il metodo GET. Senza un token valido l'endpoint risponde con il codice 401 e il contenuto {\"ok\":false,\"error\":\"unauthorized\"}. Se l'adapter non è ancora connesso al cloud, restituisce 503 con adapter_not_ready.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_shortcut_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_shortcut_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "6. Comando rapido passo per passo",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_shortcut_p0": {
+          "type": "staticText",
+          "text": "Aprire l'app Comandi rapidi, creare un nuovo comando con Comando-N e assegnargli in alto un nome, ad esempio Micra accesa.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_shortcut_p1": {
+          "type": "staticText",
+          "text": "Trascinare l'azione Ottieni contenuto dall'URL dall'elenco a destra nel flusso. Come URL inserire l'indirizzo base da info.httpApiUrl seguito dal percorso desiderato, ad esempio http://192.168.1.50:32123/api/power/on",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_shortcut_p2": {
+          "type": "staticText",
+          "text": "Espandere l'azione con la freccia, scegliere GET come metodo e aggiungere un'intestazione: chiave Authorization, valore Bearer seguito da uno spazio e dal token. Attenzione alla grafia esatta di Authorization: un errore di battitura produce 401.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_shortcut_p3": {
+          "type": "staticText",
+          "text": "Il token va nell'intestazione e non nell'indirizzo come ?token=... Gli URL compaiono nei log e nelle cronologie, le intestazioni no. Entrambe le vie funzionano, l'intestazione è la più sicura.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_shortcut_p4": {
+          "type": "staticText",
+          "text": "Per verificare, premere il pulsante di riproduzione in alto a destra. Se compare {\"ok\":true,\"power\":true} è tutto corretto. Per lo standby duplicare il comando, rinominarlo e sostituire power/on con power/off nell'indirizzo.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_shortcut_p5": {
+          "type": "staticText",
+          "text": "Nel pannello informazioni a destra il comando può essere offerto come Azione rapida, mostrato in Spotlight o associato a una combinazione di tasti tramite Esegui con. macOS non offre più un'icona nella barra dei menu per i comandi rapidi; restano Dock, Spotlight o un tasto.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_security_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_security_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "7. Sicurezza e limiti",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_security_p0": {
+          "type": "staticText",
+          "text": "Il controllo HTTP locale funziona volutamente senza cifratura e va usato solo in una rete domestica affidabile. Non aprire mai la porta sul router verso l'esterno. Chi conosce il token può comandare la macchina.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_security_p1": {
+          "type": "staticText",
+          "text": "Questo adapter è un progetto non ufficiale senza alcun legame con La Marzocco e utilizza un'interfaccia cloud non documentata pubblicamente. Sue modifiche possono compromettere l'adapter in qualsiasi momento. Il funzionamento della macchina è di vostra esclusiva responsabilità.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_es_start_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "1. Configuración inicial",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_start_p0": {
+          "type": "staticText",
+          "text": "Paso 1: lea y acepte el aviso en la pestaña Exención de responsabilidad. Sin esa marca no se puede guardar la configuración y la instancia permanece inactiva: sin inicio de sesión, sin consultas, sin comandos.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_start_p1": {
+          "type": "staticText",
+          "text": "Paso 2: en la pestaña La Marzocco Cloud introduzca el correo electrónico y la contraseña de la app oficial de La Marzocco. Deje vacío el número de serie mientras la cuenta tenga una sola máquina. El intervalo de 30 segundos es un buen valor inicial.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_start_p2": {
+          "type": "staticText",
+          "text": "Paso 3: guarde y cierre. La instancia se reinicia e inicia sesión en la nube. Compruebe después en Objetos si lamarzocco.0.info.connection está en true. Si permanece en false, el motivo aparece en texto claro en info.lastError.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_start_p3": {
+          "type": "staticText",
+          "text": "Importante: la máquina debe permanecer encendida en su interruptor principal mecánico. Si está apagada allí, tampoco es accesible a través de la nube y el adaptador no puede despertarla.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "2. Control: qué valor hace qué",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_p0": {
+          "type": "staticText",
+          "text": "Solo dos puntos de datos son escribibles. control.power en true pone la máquina en funcionamiento (la nube recibe el modo BrewingMode), en false la envía a standby. control.steam en true enciende la caldera de vapor, en false la apaga.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_p1": {
+          "type": "staticText",
+          "text": "Tras la escritura, el adaptador confirma el valor y vuelve a leer el estado real de la máquina unos dos segundos y medio después. Si difieren, gana la máquina y el punto de datos se corrige.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_p2": {
+          "type": "staticText",
+          "text": "Todo lo que está bajo status. es de solo lectura. status.ready pasa a true en cuanto se puede extraer. status.heating muestra el calentamiento. status.waterEmpty avisa del depósito vacío. status.machineStatus contiene el valor bruto de la máquina, por ejemplo PoweredOn, Brewing o StandBy. status.coffeeTargetTemperature indica la temperatura objetivo de la caldera de café en grados Celsius.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_p3": {
+          "type": "staticText",
+          "text": "commands.refresh en true obtiene el estado de inmediato en lugar de esperar al intervalo. El punto de datos vuelve solo a false: es un botón, no un interruptor.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_statistics_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_statistics_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "3. Entender las estadísticas",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_statistics_p0": {
+          "type": "staticText",
+          "text": "Las estadísticas están desactivadas de fábrica para que una actualización no genere peticiones adicionales a la nube sin preguntar. Actívelas en la pestaña Estadísticas. No acorte el intervalo de 300 segundos sin necesidad: es una interfaz no documentada que puede aplicar límites de peticiones en cualquier momento.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_statistics_p1": {
+          "type": "staticText",
+          "text": "statistics.totalCoffee y statistics.totalFlush son los contadores totales de la máquina y coinciden con los valores de la app oficial. statistics.lastEspresso contiene la extracción más reciente, con extractionSeconds como duración en segundos.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_statistics_p2": {
+          "type": "staticText",
+          "text": "Las últimas extracciones están además disponibles individualmente bajo statistics.recent.espresso01 hasta espresso20, según la cantidad configurada. espresso01 es siempre la más reciente. Las posiciones sin usar tienen valid = false y se vacían para que no queden valores obsoletos.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_statistics_p3": {
+          "type": "staticText",
+          "text": "Cada instante se ofrece dos veces: time como marca de tiempo Unix en milisegundos para cálculos y scripts, timeIso como cadena legible ISO 8601. doseMode y doseIndex describen el modo de dosificación. El valor Continuous significa que la extracción se inició y detuvo manualmente con el botón en lugar de usar una dosis programada.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_statistics_p4": {
+          "type": "staticText",
+          "text": "statistics.available solo es true cuando se cargaron tanto los contadores como las últimas extracciones. Si una parte falla, se conservan sus últimos valores válidos en lugar de sobrescribirlos con ceros: el motivo aparece en statistics.lastError. Un fallo de estadísticas no afecta ni al control de la máquina ni a info.connection.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_statistics_p5": {
+          "type": "staticText",
+          "text": "commands.refreshStatistics en true actualiza de inmediato. Tras una extracción el adaptador recarga automáticamente unos doce segundos después de terminar. No se guarda ninguna respuesta bruta de la nube: a los puntos de datos solo llegan los campos aquí descritos.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_mac_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_mac_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "4. Atajo de Mac: idea y configuración",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_mac_p0": {
+          "type": "staticText",
+          "text": "La idea: el adaptador abre un pequeño punto final HTTP en la red doméstica. La app Atajos del Mac llama a una de sus direcciones y la máquina conmuta, sin abrir ioBroker. Un atajo puede asignarse a una tecla, colocarse en el Dock o iniciarse con Spotlight.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_mac_p1": {
+          "type": "staticText",
+          "text": "Configuración en la pestaña Atajo de barra de menús de Mac: marque Activar control HTTP local, deje la dirección de enlace en 0.0.0.0 (solo así el punto final es accesible desde la red doméstica) e introduzca un token de al menos 24 caracteres. Un token adecuado se genera en el Mac con: openssl rand -hex 24",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_mac_p2": {
+          "type": "staticText",
+          "text": "Tras guardar, la dirección base lista aparece en el punto de datos info.httpApiUrl, por ejemplo http://192.168.1.50:32123/api: el adaptador coloca allí la dirección realmente accesible, no 0.0.0.0.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "5. Las cinco direcciones y su efecto",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_p0": {
+          "type": "staticText",
+          "text": "Encender — /api/power/on — pone la máquina en funcionamiento, equivale a control.power = true. Respuesta: {\"ok\":true,\"power\":true}",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_p1": {
+          "type": "staticText",
+          "text": "Standby — /api/power/off — envía la máquina a standby, equivale a control.power = false. Respuesta: {\"ok\":true,\"power\":false}",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_p2": {
+          "type": "staticText",
+          "text": "Vapor encendido — /api/steam/on — enciende la caldera de vapor, equivale a control.steam = true. Vapor apagado — /api/steam/off — la apaga.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_p3": {
+          "type": "staticText",
+          "text": "Consulta — /api/status — no conmuta nada, sino que devuelve el estado: {\"ok\":true,\"serialNumber\":\"...\",\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. Un atajo puede usarlo para mostrar una notificación sobre si la máquina ya está lista.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_p4": {
+          "type": "staticText",
+          "text": "Todas las direcciones se llaman con el método GET. Sin un token válido el punto final responde con el código 401 y el contenido {\"ok\":false,\"error\":\"unauthorized\"}. Si el adaptador aún no está conectado a la nube, devuelve 503 con adapter_not_ready.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_shortcut_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_shortcut_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "6. El atajo paso a paso",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_shortcut_p0": {
+          "type": "staticText",
+          "text": "Abra la app Atajos, cree un atajo nuevo con Comando-N y asígnele un nombre arriba, por ejemplo Micra encendida.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_shortcut_p1": {
+          "type": "staticText",
+          "text": "Arrastre la acción Obtener contenido de URL desde la lista de la derecha al flujo. Como URL introduzca la dirección base de info.httpApiUrl seguida de la ruta deseada, por ejemplo http://192.168.1.50:32123/api/power/on",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_shortcut_p2": {
+          "type": "staticText",
+          "text": "Despliegue la acción con la flecha, elija GET como método y añada una cabecera: clave Authorization, valor Bearer seguido de un espacio y el token. Cuide la ortografía exacta de Authorization: una errata provoca 401.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_shortcut_p3": {
+          "type": "staticText",
+          "text": "El token va en la cabecera y no en la dirección como ?token=... Las URL aparecen en registros e historiales, las cabeceras no. Ambas vías funcionan; la cabecera es la más segura.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_shortcut_p4": {
+          "type": "staticText",
+          "text": "Para comprobarlo, pulse el botón de reproducción arriba a la derecha. Si aparece {\"ok\":true,\"power\":true}, todo es correcto. Para standby duplique el atajo, renómbrelo y sustituya power/on por power/off en la dirección.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_shortcut_p5": {
+          "type": "staticText",
+          "text": "En el panel de información de la derecha el atajo puede ofrecerse como Acción rápida, mostrarse en Spotlight o asignarse a una combinación de teclas mediante Ejecutar con. macOS ya no ofrece un icono en la barra de menús para los atajos; quedan el Dock, Spotlight o una tecla.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_security_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_security_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "7. Seguridad y límites",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_security_p0": {
+          "type": "staticText",
+          "text": "El control HTTP local funciona deliberadamente sin cifrado y solo debe usarse en una red doméstica de confianza. Nunca abra el puerto hacia el exterior en el router. Quien conozca el token puede controlar la máquina.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_security_p1": {
+          "type": "staticText",
+          "text": "Este adaptador es un proyecto no oficial sin relación con La Marzocco y utiliza una interfaz de nube no documentada públicamente. Sus cambios pueden afectar al adaptador en cualquier momento. El funcionamiento de la máquina es responsabilidad exclusiva suya.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_fr_start_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "1. Première configuration",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_start_p0": {
+          "type": "staticText",
+          "text": "Étape 1 : lisez et acceptez l'avis dans l'onglet Clause de non-responsabilité. Sans cette case cochée, la configuration ne peut pas être enregistrée et l'instance reste inactive — pas de connexion, pas d'interrogation, pas de commande.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_start_p1": {
+          "type": "staticText",
+          "text": "Étape 2 : dans l'onglet La Marzocco Cloud, saisissez l'adresse e-mail et le mot de passe de l'application officielle La Marzocco. Laissez le numéro de série vide tant que le compte ne contient qu'une machine. L'intervalle de 30 secondes est une bonne valeur de départ.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_start_p2": {
+          "type": "staticText",
+          "text": "Étape 3 : enregistrez et fermez. L'instance redémarre et se connecte au cloud. Vérifiez ensuite sous Objets si lamarzocco.0.info.connection vaut true. Si la valeur reste false, la raison figure en clair dans info.lastError.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_start_p3": {
+          "type": "staticText",
+          "text": "Important : la machine doit rester allumée via son interrupteur principal mécanique. Si elle est éteinte à cet endroit, le cloud ne peut pas l'atteindre et l'adaptateur ne peut pas la réveiller.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "2. Commandes : quelle valeur fait quoi",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_p0": {
+          "type": "staticText",
+          "text": "Seuls deux points de données sont accessibles en écriture. control.power à true met la machine en marche (le cloud reçoit le mode BrewingMode), à false la met en veille. control.steam à true allume la chaudière vapeur, à false l'éteint.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_p1": {
+          "type": "staticText",
+          "text": "Après une écriture, l'adaptateur confirme la valeur puis relit l'état réel de la machine environ deux secondes et demie plus tard. En cas d'écart, la machine l'emporte et le point de données est corrigé.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_p2": {
+          "type": "staticText",
+          "text": "Tout ce qui se trouve sous status. est en lecture seule. status.ready passe à true dès que l'extraction est possible. status.heating indique la chauffe. status.waterEmpty signale le réservoir vide. status.machineStatus contient la valeur brute de la machine, par exemple PoweredOn, Brewing ou StandBy. status.coffeeTargetTemperature donne la température cible de la chaudière café en degrés Celsius.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_p3": {
+          "type": "staticText",
+          "text": "commands.refresh à true récupère l'état immédiatement au lieu d'attendre l'intervalle. Le point de données revient seul à false : c'est un bouton, pas un interrupteur.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_statistics_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_statistics_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "3. Comprendre les statistiques",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_statistics_p0": {
+          "type": "staticText",
+          "text": "Les statistiques sont désactivées par défaut afin qu'une mise à jour ne génère pas de requêtes cloud supplémentaires sans demander. Activez-les dans l'onglet Statistiques. Ne raccourcissez pas l'intervalle de 300 secondes sans nécessité : il s'agit d'une interface non documentée pouvant imposer une limitation à tout moment.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_statistics_p1": {
+          "type": "staticText",
+          "text": "statistics.totalCoffee et statistics.totalFlush sont les compteurs totaux de la machine et correspondent aux valeurs de l'application officielle. statistics.lastEspresso contient l'extraction la plus récente, avec extractionSeconds comme durée d'extraction en secondes.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_statistics_p2": {
+          "type": "staticText",
+          "text": "Les dernières extractions sont également disponibles une par une sous statistics.recent.espresso01 à espresso20, selon le nombre configuré. espresso01 est toujours la plus récente. Les emplacements inutilisés portent valid = false et sont vidés afin qu'aucune valeur obsolète ne subsiste.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_statistics_p3": {
+          "type": "staticText",
+          "text": "Chaque horodatage est fourni deux fois : time comme horodatage Unix en millisecondes pour les calculs et les scripts, timeIso comme chaîne lisible ISO 8601. doseMode et doseIndex décrivent le mode de dosage. La valeur Continuous signifie que l'extraction a été démarrée et arrêtée manuellement au bouton au lieu d'utiliser une dose programmée.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_statistics_p4": {
+          "type": "staticText",
+          "text": "statistics.available n'est true que si les compteurs et les dernières extractions ont été chargés. Si une partie échoue, ses dernières valeurs valides sont conservées au lieu d'être écrasées par des zéros — la raison figure dans statistics.lastError. Une erreur de statistiques n'affecte ni la commande de la machine ni info.connection.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_statistics_p5": {
+          "type": "staticText",
+          "text": "commands.refreshStatistics à true met à jour immédiatement. Après une extraction, l'adaptateur recharge de toute façon automatiquement environ douze secondes après la fin. Aucune réponse brute du cloud n'est stockée — seuls les champs décrits ici parviennent aux points de données.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_mac_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_mac_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "4. Raccourci Mac : principe et configuration",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_mac_p0": {
+          "type": "staticText",
+          "text": "Le principe : l'adaptateur ouvre un petit point de terminaison HTTP sur le réseau domestique. L'application Raccourcis du Mac appelle l'une de ses adresses et la machine commute, sans ouvrir ioBroker. Un raccourci peut être associé à une touche, placé dans le Dock ou lancé via Spotlight.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_mac_p1": {
+          "type": "staticText",
+          "text": "Configuration dans l'onglet Raccourci de barre de menus Mac : cochez Activer le contrôle HTTP local, conservez l'adresse de liaison 0.0.0.0 (c'est la seule façon de rendre le point de terminaison accessible depuis le réseau domestique) et saisissez un jeton d'au moins 24 caractères. Un jeton approprié se génère sur le Mac avec : openssl rand -hex 24",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_mac_p2": {
+          "type": "staticText",
+          "text": "Après enregistrement, l'adresse de base prête à l'emploi apparaît dans le point de données info.httpApiUrl, par exemple http://192.168.1.50:32123/api — l'adaptateur y inscrit l'adresse réellement joignable, pas 0.0.0.0.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "5. Les cinq adresses et leur effet",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_p0": {
+          "type": "staticText",
+          "text": "Allumer — /api/power/on — met la machine en marche, équivaut à control.power = true. Réponse : {\"ok\":true,\"power\":true}",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_p1": {
+          "type": "staticText",
+          "text": "Veille — /api/power/off — met la machine en veille, équivaut à control.power = false. Réponse : {\"ok\":true,\"power\":false}",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_p2": {
+          "type": "staticText",
+          "text": "Vapeur activée — /api/steam/on — allume la chaudière vapeur, équivaut à control.steam = true. Vapeur désactivée — /api/steam/off — l'éteint.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_p3": {
+          "type": "staticText",
+          "text": "Interrogation — /api/status — ne commute rien mais renvoie l'état : {\"ok\":true,\"serialNumber\":\"...\",\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. Un raccourci peut s'en servir pour afficher une notification indiquant si la machine est prête.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_p4": {
+          "type": "staticText",
+          "text": "Toutes les adresses s'appellent avec la méthode GET. Sans jeton valide, le point de terminaison répond avec le code 401 et le contenu {\"ok\":false,\"error\":\"unauthorized\"}. Si l'adaptateur n'est pas encore connecté au cloud, il renvoie 503 avec adapter_not_ready.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_shortcut_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_shortcut_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "6. Le raccourci pas à pas",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_shortcut_p0": {
+          "type": "staticText",
+          "text": "Ouvrez l'application Raccourcis, créez un nouveau raccourci avec Commande-N et donnez-lui un nom en haut, par exemple Micra allumée.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_shortcut_p1": {
+          "type": "staticText",
+          "text": "Faites glisser l'action Obtenir le contenu de l'URL depuis la liste de droite vers le flux. Comme URL, saisissez l'adresse de base issue de info.httpApiUrl suivie du chemin souhaité, par exemple http://192.168.1.50:32123/api/power/on",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_shortcut_p2": {
+          "type": "staticText",
+          "text": "Développez l'action via la flèche, choisissez GET comme méthode et ajoutez un en-tête : clé Authorization, valeur Bearer suivie d'un espace et du jeton. Attention à l'orthographe exacte d'Authorization — une faute de frappe entraîne un 401.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_shortcut_p3": {
+          "type": "staticText",
+          "text": "Le jeton doit figurer dans l'en-tête et non dans l'adresse sous la forme ?token=... Les URL apparaissent dans les journaux et les historiques, pas les en-têtes. Les deux méthodes fonctionnent ; l'en-tête est la plus sûre.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_shortcut_p4": {
+          "type": "staticText",
+          "text": "Pour tester, appuyez sur le bouton de lecture en haut à droite. Si {\"ok\":true,\"power\":true} s'affiche, tout est correct. Pour la veille, dupliquez le raccourci, renommez-le et remplacez power/on par power/off dans l'adresse.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_shortcut_p5": {
+          "type": "staticText",
+          "text": "Dans le volet d'informations à droite, le raccourci peut être proposé comme Action rapide, affiché dans Spotlight ou associé à une combinaison de touches via Exécuter avec. macOS ne propose plus d'icône de barre de menus pour les raccourcis ; il reste le Dock, Spotlight ou une touche.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_security_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_security_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "7. Sécurité et limites",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_security_p0": {
+          "type": "staticText",
+          "text": "La commande HTTP locale fonctionne délibérément sans chiffrement et n'a sa place que sur un réseau domestique de confiance. N'ouvrez jamais le port sur votre routeur vers l'extérieur. Quiconque connaît le jeton peut commander la machine.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_security_p1": {
+          "type": "staticText",
+          "text": "Cet adaptateur est un projet non officiel sans lien avec La Marzocco et utilise une interface cloud non documentée publiquement. Ses modifications peuvent affecter l'adaptateur à tout moment. L'utilisation de la machine relève de votre seule responsabilité.",
+          "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         }
       }
@@ -309,21 +1531,30 @@
       "type": "panel",
       "label": {
         "en": "Statistics",
-        "de": "Statistiken"
+        "de": "Statistiken",
+        "it": "Statistiche",
+        "es": "Estadísticas",
+        "fr": "Statistiques"
       },
       "items": {
         "_statisticsInfo": {
           "type": "staticText",
           "text": {
             "en": "Reads coffee and flush counters, recent extractions and an optional trend from an undocumented cloud endpoint. Disabled by default so an update does not create additional cloud requests unasked.",
-            "de": "Liest Kaffee- und Spülzähler, die letzten Bezüge sowie optional einen Verlauf über eine nicht dokumentierte Cloud-Schnittstelle. Standardmäßig deaktiviert, damit ein Update nicht ungefragt zusätzliche Cloud-Anfragen erzeugt."
+            "de": "Liest Kaffee- und Spülzähler, die letzten Bezüge sowie optional einen Verlauf über eine nicht dokumentierte Cloud-Schnittstelle. Standardmäßig deaktiviert, damit ein Update nicht ungefragt zusätzliche Cloud-Anfragen erzeugt.",
+            "it": "Legge i contatori di caffè e risciacqui, le ultime erogazioni e facoltativamente un andamento tramite un'interfaccia cloud non documentata. Disattivato per impostazione predefinita, così un aggiornamento non genera richieste cloud aggiuntive senza chiedere.",
+            "es": "Lee los contadores de café y enjuagues, las últimas extracciones y opcionalmente un histórico a través de una interfaz de nube no documentada. Desactivado por defecto para que una actualización no genere peticiones adicionales sin preguntar.",
+            "fr": "Lit les compteurs de cafés et de rinçages, les dernières extractions et éventuellement un historique via une interface cloud non documentée. Désactivé par défaut afin qu'une mise à jour ne génère pas de requêtes supplémentaires sans demander."
           }
         },
         "statisticsEnabled": {
           "type": "checkbox",
           "label": {
             "en": "Enable statistics",
-            "de": "Statistiken aktivieren"
+            "de": "Statistiken aktivieren",
+            "it": "Attiva le statistiche",
+            "es": "Activar estadísticas",
+            "fr": "Activer les statistiques"
           },
           "newLine": true
         },
@@ -331,7 +1562,10 @@
           "type": "number",
           "label": {
             "en": "Statistics interval in seconds",
-            "de": "Statistikintervall in Sekunden"
+            "de": "Statistikintervall in Sekunden",
+            "it": "Intervallo statistiche in secondi",
+            "es": "Intervalo de estadísticas en segundos",
+            "fr": "Intervalle des statistiques en secondes"
           },
           "min": 60,
           "max": 3600,
@@ -348,7 +1582,10 @@
           "type": "number",
           "label": {
             "en": "Period in days",
-            "de": "Zeitraum in Tagen"
+            "de": "Zeitraum in Tagen",
+            "it": "Periodo in giorni",
+            "es": "Periodo en días",
+            "fr": "Période en jours"
           },
           "min": 1,
           "max": 30,
@@ -363,7 +1600,10 @@
           "type": "number",
           "label": {
             "en": "Maximum recent extractions",
-            "de": "Maximale Anzahl letzter Bezüge"
+            "de": "Maximale Anzahl letzter Bezüge",
+            "it": "Numero massimo di erogazioni recenti",
+            "es": "Número máximo de extracciones recientes",
+            "fr": "Nombre maximal d'extractions récentes"
           },
           "min": 1,
           "max": 20,
@@ -379,7 +1619,10 @@
           "type": "checkbox",
           "label": {
             "en": "Also read the statistics trend",
-            "de": "Statistikverlauf zusätzlich abrufen"
+            "de": "Statistikverlauf zusätzlich abrufen",
+            "it": "Recupera anche l'andamento statistico",
+            "es": "Obtener también el histórico estadístico",
+            "fr": "Récupérer aussi l'historique statistique"
           },
           "hidden": "!data.statisticsEnabled",
           "newLine": true
@@ -388,11 +1631,17 @@
           "type": "text",
           "label": {
             "en": "Time zone",
-            "de": "Zeitzone"
+            "de": "Zeitzone",
+            "it": "Fuso orario",
+            "es": "Zona horaria",
+            "fr": "Fuseau horaire"
           },
           "help": {
             "en": "Optional IANA time zone, for example Europe/Berlin. Leave empty for automatic detection; invalid values fall back to UTC.",
-            "de": "Optionale IANA-Zeitzone, zum Beispiel Europe/Berlin. Leer bedeutet automatische Erkennung; bei ungültiger Eingabe wird UTC verwendet."
+            "de": "Optionale IANA-Zeitzone, zum Beispiel Europe/Berlin. Leer bedeutet automatische Erkennung; bei ungültiger Eingabe wird UTC verwendet.",
+            "it": "Fuso orario IANA facoltativo, ad esempio Europe/Berlin. Vuoto significa rilevamento automatico; con un valore non valido viene usato UTC.",
+            "es": "Zona horaria IANA opcional, por ejemplo Europe/Berlin. Vacío significa detección automática; con un valor no válido se usa UTC.",
+            "fr": "Fuseau horaire IANA facultatif, par exemple Europe/Berlin. Vide signifie détection automatique ; une valeur invalide entraîne l'utilisation d'UTC."
           },
           "hidden": "!data.statisticsEnabled || !data.statisticsTrendEnabled",
           "newLine": true,
@@ -408,21 +1657,30 @@
       "type": "panel",
       "label": {
         "en": "macOS menu bar shortcut",
-        "de": "Mac-Menüleisten-Kurzbefehl"
+        "de": "Mac-Menüleisten-Kurzbefehl",
+        "it": "Comando rapido per Mac",
+        "es": "Atajo para Mac",
+        "fr": "Raccourci pour Mac"
       },
       "items": {
         "_httpInfo": {
           "type": "staticText",
           "text": {
             "en": "Optional local HTTP endpoint for macOS Shortcuts. Use it only on a trusted home network and always configure a long token.",
-            "de": "Optionaler lokaler HTTP-Endpunkt für macOS Kurzbefehle. Nur im vertrauenswürdigen Heimnetz verwenden und zwingend ein langes Token setzen."
+            "de": "Optionaler lokaler HTTP-Endpunkt für macOS Kurzbefehle. Nur im vertrauenswürdigen Heimnetz verwenden und zwingend ein langes Token setzen.",
+            "it": "Endpoint HTTP locale facoltativo per i Comandi rapidi di macOS. Usare solo in una rete domestica affidabile e impostare obbligatoriamente un token lungo.",
+            "es": "Punto final HTTP local opcional para los Atajos de macOS. Úselo solo en una red doméstica de confianza y establezca obligatoriamente un token largo.",
+            "fr": "Point de terminaison HTTP local facultatif pour les Raccourcis macOS. À utiliser uniquement sur un réseau domestique de confiance et avec un jeton long obligatoire."
           }
         },
         "httpEnabled": {
           "type": "checkbox",
           "label": {
             "en": "Enable local HTTP control",
-            "de": "Lokale HTTP-Steuerung aktivieren"
+            "de": "Lokale HTTP-Steuerung aktivieren",
+            "it": "Attiva il controllo HTTP locale",
+            "es": "Activar control HTTP local",
+            "fr": "Activer le contrôle HTTP local"
           },
           "newLine": true
         },
@@ -430,11 +1688,17 @@
           "type": "text",
           "label": {
             "en": "Bind address",
-            "de": "Bind-Adresse"
+            "de": "Bind-Adresse",
+            "it": "Indirizzo di bind",
+            "es": "Dirección de enlace",
+            "fr": "Adresse de liaison"
           },
           "help": {
             "en": "0.0.0.0 allows access from the home network.",
-            "de": "0.0.0.0 erlaubt den Zugriff aus dem Heimnetz."
+            "de": "0.0.0.0 erlaubt den Zugriff aus dem Heimnetz.",
+            "it": "0.0.0.0 consente l'accesso dalla rete domestica.",
+            "es": "0.0.0.0 permite el acceso desde la red doméstica.",
+            "fr": "0.0.0.0 autorise l'accès depuis le réseau domestique."
           },
           "hidden": "!data.httpEnabled",
           "newLine": true,
@@ -448,7 +1712,10 @@
           "type": "number",
           "label": {
             "en": "Port",
-            "de": "Port"
+            "de": "Port",
+            "it": "Porta",
+            "es": "Puerto",
+            "fr": "Port"
           },
           "min": 1024,
           "max": 65535,
@@ -463,11 +1730,17 @@
           "type": "password",
           "label": {
             "en": "API token",
-            "de": "API-Token"
+            "de": "API-Token",
+            "it": "Token API",
+            "es": "Token de API",
+            "fr": "Jeton d'API"
           },
           "help": {
             "en": "Use at least 24 random characters.",
-            "de": "Mindestens 24 zufällige Zeichen verwenden."
+            "de": "Mindestens 24 zufällige Zeichen verwenden.",
+            "it": "Usare almeno 24 caratteri casuali.",
+            "es": "Use al menos 24 caracteres aleatorios.",
+            "fr": "Utilisez au moins 24 caractères aléatoires."
           },
           "hidden": "!data.httpEnabled",
           "newLine": true,
