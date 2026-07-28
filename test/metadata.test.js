@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.2.1', () => {
+test('release metadata consistently describes version 0.2.2', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.2.1');
-    assert.equal(ioPackage.common.version, '0.2.1');
+    assert.equal(packageJson.version, '0.2.2');
+    assert.equal(ioPackage.common.version, '0.2.2');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.2.1']);
+    assert.ok(ioPackage.common.news['0.2.2']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -145,8 +145,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.2\.1/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.2\.1\.tgz/);
+    assert.match(readme, /Version 0\.2\.2/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.2\.2\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
@@ -295,9 +295,13 @@ test('the guide panel is in sync with its generator', () => {
     assert.equal(new Set(counts).size, 1, `guide blocks differ per language: ${counts.join(', ')}`);
     assert.ok(counts[0] > 20, 'the guide should be reasonably detailed');
 
-    // Exactly one language block is visible at a time.
+    // Exactly one language block is visible at a time. Deriving the section id
+    // keeps this working when sections are renamed.
+    const { SECTIONS } = require('../tools/make-help-panel');
+    const firstSection = SECTIONS[0].id;
     for (const language of GUIDE_LANGUAGES) {
-        const item = jsonConfig.items.help.items[`_${language}_start_heading`];
+        const item = jsonConfig.items.help.items[`_${language}_${firstSection}_heading`];
+        assert.ok(item, `the guide is missing the opening section for ${language}`);
         assert.equal(item.hidden, `data.helpLanguage !== '${language}'`);
     }
 });

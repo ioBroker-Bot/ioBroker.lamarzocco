@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.2 (2026-07-28)
+
+- Rewrote the guide for readers who have never opened the Shortcuts app. It now has eleven short sections instead of dense paragraphs, with one numbered step per block.
+- Added a fully worked example that walks through building the "Micra on" shortcut in twelve steps, using concrete placeholder values for the address and the token, and naming the two mistakes that actually break it: a missing space after `Bearer` and a misspelled `Authorization`.
+- Added a section explaining where to find the base address in ioBroker, and that the API token cannot be read back because it is stored encrypted.
+- Added a troubleshooting section that maps each error response to its cause, including the case of a changed IP address.
+- Corrected Spanish special characters that had been typed with the wrong diacritics.
+
 ## 0.2.1 (2026-07-28)
 
 - Every label, help text and explanation in the configuration is now available in German, English, Italian, Spanish and French. Admin renders whichever language its own interface is set to.

@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.2.2": {
+        "en": "Rewrote the guide for beginners: short numbered steps, a fully worked example for the Mac shortcut with concrete values, and a troubleshooting section.",
+        "de": "Anleitung für Einsteiger neu geschrieben: kurze nummerierte Schritte, ein vollständig durchgerechnetes Beispiel für den Mac-Kurzbefehl mit konkreten Werten sowie ein Abschnitt zur Fehlersuche."
+      },
       "0.2.1": {
         "en": "The whole configuration interface is now available in German, English, Italian, Spanish and French, and the guide tab was expanded with a detailed description of every value and every HTTP endpoint.",
         "de": "Die gesamte Konfigurationsoberfläche liegt jetzt auf Deutsch, Englisch, Italienisch, Spanisch und Französisch vor, und der Anleitungs-Reiter wurde um eine ausführliche Beschreibung jedes Wertes und jedes HTTP-Endpunkts erweitert."
