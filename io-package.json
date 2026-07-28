@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.2.2",
+    "version": "0.3.0",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.3.0": {
+        "en": "Added espresso and cappuccino modes with an automatic steam restore on standby, plus push notifications with the extraction time via Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord or Matrix.",
+        "de": "Espresso- und Cappuccino-Modus mit automatischer Dampf-Rückstellung beim Standby ergänzt sowie Push-Nachrichten mit der Extraktionsdauer über Telegram, Pushover, Gotify, Signal, WhatsApp, E-Mail, Discord oder Matrix."
+      },
       "0.2.2": {
         "en": "Rewrote the guide for beginners: short numbered steps, a fully worked example for the Mac shortcut with concrete values, and a troubleshooting section.",
         "de": "Anleitung für Einsteiger neu geschrieben: kurze nummerierte Schritte, ein vollständig durchgerechnetes Beispiel für den Mac-Kurzbefehl mit konkreten Werten sowie ein Abschnitt zur Fehlersuche."
@@ -123,7 +127,14 @@
     "statisticsMaxEntries": 10,
     "statisticsTrendEnabled": false,
     "statisticsTimezone": "",
-    "helpLanguage": "de"
+    "helpLanguage": "de",
+    "espressoRestoreSteam": true,
+    "notificationsEnabled": false,
+    "notificationService": "telegram",
+    "notificationInstance": "telegram.0",
+    "notificationRecipient": "",
+    "notificationTitle": "La Marzocco",
+    "notificationTemplate": "Espresso fertig: {seconds} s um {time} Uhr"
   },
   "objects": [],
   "instanceObjects": [

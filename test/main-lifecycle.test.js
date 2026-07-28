@@ -15,6 +15,8 @@ class MockAdapter extends EventEmitter {
         this.stateWrites = [];
         this.objectExtensions = [];
         this.objects = new Map();
+        this.sentMessages = [];
+        this.sendToShouldFail = false;
         this.operations = [];
         this.subscriptions = [];
         this.intervals = [];
@@ -46,6 +48,14 @@ class MockAdapter extends EventEmitter {
 
     async getObjectAsync(id) {
         return this.objects.get(id) || null;
+    }
+
+    async sendToAsync(instance, commandOrMessage, message) {
+        this.sentMessages.push({ instance, commandOrMessage, message });
+        if (this.sendToShouldFail) {
+            throw new Error('messenger offline');
+        }
+        return { result: 'ok' };
     }
 
     async subscribeStatesAsync(pattern) {
@@ -329,7 +339,7 @@ test('ensureObjects creates complete bilingual names and suitable UI roles', asy
 
     // 26 base objects plus the statistics tree; indexed slots only exist
     // when statistics are enabled, which they are not in this fixture.
-    assert.equal(adapter.objectExtensions.length, 53);
+    assert.equal(adapter.objectExtensions.length, 60);
     for (const { id, object } of adapter.objectExtensions) {
         assert.equal(typeof object.common.name, 'object', `${id} must have a translated name`);
         assert.ok(object.common.name.de, `${id} must have a German name`);
@@ -600,6 +610,7 @@ test('/api/status only reports states whose value is the boolean true', async ()
         ready: false,
         serialNumber: 'MR123456',
         steam: true,
+        steamRestorePending: false,
     });
 });
 
@@ -1078,4 +1089,240 @@ test('statistics errors never expose the serial number or a response body', asyn
     assert.doesNotMatch(lastError, /MR123456/);
     assert.doesNotMatch(lastError, /must-not-leak/);
     assert.match(lastError, /<serial>/);
+});
+
+// ---------------------------------------------------------------------------
+// Modes and notifications (0.3.0)
+// ---------------------------------------------------------------------------
+
+function modeClient(overrides = {}) {
+    const commands = [];
+    const client = {
+        commands,
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+        async setPower(serial, enabled) {
+            commands.push({ command: 'power', enabled });
+        },
+        async setSteam(serial, enabled) {
+            commands.push({ command: 'steam', enabled });
+        },
+        ...overrides,
+    };
+    clientFactory = () => client;
+    return client;
+}
+
+function standbyDashboard() {
+    return validDashboard({
+        widgets: [
+            { code: 'CMMachineStatus', output: { mode: 'StandBy', status: 'StandBy' } },
+            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'StandBy', targetTemperature: 93 } },
+            { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'StandBy', targetLevel: 'Level2' } },
+        ],
+    });
+}
+
+test('espresso mode switches on without steam and arms the restore', async () => {
+    const client = modeClient();
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    await adapter.onStateChange(`${adapter.namespace}.commands.modeEspresso`, { val: true, ack: false });
+
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: false },
+    ], 'power first, then steam off');
+    assert.equal(adapter.steamRestorePending, true);
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
+    const button = adapter.stateWrites.filter((entry) => entry.id === 'commands.modeEspresso').pop();
+    assert.deepEqual(button, { id: 'commands.modeEspresso', val: false, ack: true });
+});
+
+test('cappuccino mode switches on with steam and disarms the restore', async () => {
+    const client = modeClient();
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    await adapter.onStateChange(`${adapter.namespace}.commands.modeEspresso`, { val: true, ack: false });
+    client.commands.length = 0;
+
+    await adapter.onStateChange(`${adapter.namespace}.commands.modeCappuccino`, { val: true, ack: false });
+
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: true },
+    ]);
+    assert.equal(adapter.steamRestorePending, false, 'cappuccino cancels a pending restore');
+});
+
+test('the steam boiler comes back on when the machine reaches standby', async () => {
+    const client = modeClient();
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    await adapter.onStateChange(`${adapter.namespace}.commands.modeEspresso`, { val: true, ack: false });
+    client.commands.length = 0;
+
+    // Still running: nothing happens yet.
+    await adapter.applyDashboard(validDashboard());
+    assert.deepEqual(client.commands, []);
+    assert.equal(adapter.steamRestorePending, true);
+
+    await adapter.applyDashboard(standbyDashboard());
+
+    assert.deepEqual(client.commands, [{ command: 'steam', enabled: true }]);
+    assert.equal(adapter.steamRestorePending, false, 'the restore only fires once');
+    assert.equal(adapter.states.get('control.steamRestorePending').val, false);
+
+    // A second standby must not switch steam again.
+    await adapter.applyDashboard(validDashboard());
+    await adapter.applyDashboard(standbyDashboard());
+    assert.equal(client.commands.length, 1);
+});
+
+test('without a pending espresso session standby changes nothing', async () => {
+    const client = modeClient();
+    const adapter = configuredAdapter();
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    await adapter.applyDashboard(standbyDashboard());
+
+    assert.deepEqual(client.commands, []);
+});
+
+test('the restore option can be switched off', async () => {
+    const client = modeClient();
+    const adapter = configuredAdapter({ espressoRestoreSteam: false });
+    await adapter.onReady();
+
+    await adapter.onStateChange(`${adapter.namespace}.commands.modeEspresso`, { val: true, ack: false });
+    assert.equal(adapter.steamRestorePending, false);
+
+    client.commands.length = 0;
+    await adapter.applyDashboard(standbyDashboard());
+    assert.deepEqual(client.commands, [], 'steam stays off across standby');
+});
+
+test('a pending restore survives an adapter restart', async () => {
+    modeClient();
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    await adapter.onStateChange(`${adapter.namespace}.commands.modeEspresso`, { val: true, ack: false });
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
+
+    // A fresh adapter reads the persisted flag back.
+    const restarted = configuredAdapter({ espressoRestoreSteam: true });
+    restarted.states.set('control.steamRestorePending', { val: true, ack: true });
+    await restarted.restorePersistedFlags();
+    assert.equal(restarted.steamRestorePending, true);
+});
+
+test('the mode endpoints are reachable over the HTTP API', async () => {
+    const client = modeClient();
+    const token = 'z'.repeat(32);
+    const adapter = configuredAdapter({ apiToken: token, espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    const response = {
+        headers: {},
+        setHeader(name, value) {
+            this.headers[name] = value;
+        },
+        end(body) {
+            this.body = body;
+        },
+    };
+    await adapter.handleHttpRequest(
+        { headers: { authorization: `Bearer ${token}` }, url: '/api/mode/espresso' },
+        response,
+    );
+
+    assert.deepEqual(JSON.parse(response.body), { ok: true, mode: 'espresso', power: true, steam: false });
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: false },
+    ]);
+    assert.equal(adapter.steamRestorePending, true);
+});
+
+test('a new extraction triggers exactly one push message', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({
+        notificationsEnabled: true,
+        notificationService: 'telegram',
+        notificationInstance: 'telegram.0',
+        notificationRecipient: 'andre',
+        notificationTemplate: 'Espresso: {seconds} s',
+    });
+
+    // First run only remembers the position, it must not announce old shots.
+    await adapter.onReady();
+    assert.deepEqual(adapter.sentMessages, [], 'no message for an extraction that already existed');
+    assert.equal(adapter.states.get('notifications.lastNotified').val, STATS_TIME);
+
+    // A newer extraction arrives.
+    clientFactory().getLastCoffee = async () => ({
+        lastCoffees: [
+            { time: STATS_TIME + 600_000, extractionSeconds: 31.4, doseMode: 'Continuous', doseIndex: 'Continuous' },
+        ],
+    });
+    await adapter.refreshStatistics({ reason: 'manual' });
+
+    assert.equal(adapter.sentMessages.length, 1);
+    assert.deepEqual(adapter.sentMessages[0], {
+        instance: 'telegram.0',
+        commandOrMessage: { text: 'Espresso: 31.4 s', user: 'andre' },
+        message: undefined,
+    });
+    assert.equal(adapter.states.get('notifications.lastMessage').val, 'Espresso: 31.4 s');
+
+    // The same extraction must not be announced twice.
+    await adapter.refreshStatistics({ reason: 'manual' });
+    assert.equal(adapter.sentMessages.length, 1);
+});
+
+test('disabled notifications send nothing', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({ notificationsEnabled: false });
+    await adapter.onReady();
+
+    clientFactory().getLastCoffee = async () => ({
+        lastCoffees: [
+            { time: STATS_TIME + 600_000, extractionSeconds: 31, doseMode: 'Continuous', doseIndex: 'Continuous' },
+        ],
+    });
+    await adapter.refreshStatistics({ reason: 'manual' });
+
+    assert.deepEqual(adapter.sentMessages, []);
+});
+
+test('a messenger failure is reported but breaks nothing else', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({
+        notificationsEnabled: true,
+        notificationInstance: 'telegram.0',
+    });
+    await adapter.onReady();
+    adapter.sendToShouldFail = true;
+
+    clientFactory().getLastCoffee = async () => ({
+        lastCoffees: [
+            { time: STATS_TIME + 600_000, extractionSeconds: 31, doseMode: 'Continuous', doseIndex: 'Continuous' },
+        ],
+    });
+    await adapter.refreshStatistics({ reason: 'manual' });
+
+    assert.match(adapter.states.get('notifications.lastError').val, /messenger offline/);
+    assert.equal(adapter.states.get('statistics.available').val, true, 'statistics still succeeded');
+    assert.equal(adapter.states.get('info.connection').val, true, 'the cloud connection is untouched');
+    assert.equal(adapter.states.get('statistics.recent.count').val, 1, 'the extraction was still stored');
 });

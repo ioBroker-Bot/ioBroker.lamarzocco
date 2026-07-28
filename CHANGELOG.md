@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.0 (2026-07-28)
+
+- Added an espresso and a cappuccino mode, available both as data points (`commands.modeEspresso`, `commands.modeCappuccino`) and as HTTP endpoints (`/api/mode/espresso`, `/api/mode/cappuccino`). Each switches power and steam in one call.
+- Espresso mode is a single session: as soon as the machine reaches standby, the adapter switches the steam boiler back on, so the next start is the usual cappuccino setup. The pending restore is visible in `control.steamRestorePending` and survives an adapter restart.
+- The restore can be switched off with the new `espressoRestoreSteam` option.
+- Added push notifications carrying the extraction time after every shot, with a dedicated configuration tab. Supported are Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord and Matrix, plus a generic mode; the payload shape per service lives in the new `lib/notifications.js` and is covered by tests.
+- The message text is a template with placeholders for the extraction time, clock time, full date, counters, dose mode and machine name. Unknown placeholders stay visible instead of vanishing silently.
+- Notifications are off by default, require statistics to be enabled, never announce an extraction twice, and a messenger failure affects neither the machine nor the statistics.
+- `/api/status` additionally reports `steamRestorePending`.
+
 ## 0.2.2 (2026-07-28)
 
 - Rewrote the guide for readers who have never opened the Shortcuts app. It now has eleven short sections instead of dense paragraphs, with one numbered step per block.

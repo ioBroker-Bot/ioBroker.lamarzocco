@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.2.2', () => {
+test('release metadata consistently describes version 0.3.0', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.2.2');
-    assert.equal(ioPackage.common.version, '0.2.2');
+    assert.equal(packageJson.version, '0.3.0');
+    assert.equal(ioPackage.common.version, '0.3.0');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.2.2']);
+    assert.ok(ioPackage.common.news['0.3.0']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -145,8 +145,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.2\.2/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.2\.2\.tgz/);
+    assert.match(readme, /Version 0\.3\.0/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.3\.0\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
@@ -304,4 +304,29 @@ test('the guide panel is in sync with its generator', () => {
         assert.ok(item, `the guide is missing the opening section for ${language}`);
         assert.equal(item.hidden, `data.helpLanguage !== '${language}'`);
     }
+});
+
+test('the mode and notification defaults are safe out of the box', () => {
+    // Notifications stay off after an update; the steam restore is the helpful
+    // default because cappuccino is the normal state.
+    assert.equal(ioPackage.native.notificationsEnabled, false);
+    assert.equal(ioPackage.native.espressoRestoreSteam, true);
+    assert.equal(ioPackage.native.notificationService, 'telegram');
+    assert.equal(ioPackage.native.notificationInstance, 'telegram.0');
+    assert.equal(ioPackage.native.notificationRecipient, '');
+    assert.match(ioPackage.native.notificationTemplate, /\{seconds\}/);
+
+    const jsonConfig = JSON.parse(
+        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+    );
+    const panel = jsonConfig.items.notifications;
+    assert.equal(panel.type, 'panel');
+    for (const key of ['notificationService', 'notificationInstance', 'notificationRecipient', 'notificationTemplate']) {
+        assert.match(panel.items[key].hidden, /!data\.notificationsEnabled/, `${key} must stay hidden while disabled`);
+    }
+
+    // Every service the parser knows has to be selectable in Admin.
+    const { supportedServices } = require('../lib/notifications');
+    const offered = panel.items.notificationService.options.map((option) => option.value);
+    assert.deepEqual(offered.sort(), supportedServices().sort());
 });

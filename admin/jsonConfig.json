@@ -179,6 +179,24 @@
           "md": 6,
           "lg": 6,
           "xl": 6
+        },
+        "espressoRestoreSteam": {
+          "type": "checkbox",
+          "label": {
+            "de": "Dampf nach Espresso-Modus beim Standby wieder einschalten",
+            "en": "Restore steam after espresso mode when the machine reaches standby",
+            "it": "Riattiva il vapore dopo la modalità espresso quando la macchina va in standby",
+            "es": "Reactivar el vapor tras el modo espresso cuando la máquina pasa a standby",
+            "fr": "Réactiver la vapeur après le mode espresso lorsque la machine passe en veille"
+          },
+          "help": {
+            "de": "Der Espresso-Modus gilt dann nur für eine Sitzung. Cappuccino mit Dampf bleibt dein Normalzustand.",
+            "en": "Espresso mode then applies to a single session only. Cappuccino with steam stays your normal state.",
+            "it": "La modalità espresso vale così per una sola sessione. Cappuccino con vapore resta lo stato normale.",
+            "es": "El modo espresso se aplica así a una sola sesión. Cappuccino con vapor sigue siendo su estado normal.",
+            "fr": "Le mode espresso ne vaut alors que pour une seule session. Cappuccino avec vapeur reste votre état normal."
+          },
+          "newLine": true
         }
       }
     },
@@ -381,6 +399,54 @@
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
+        "_de_modes_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_modes_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Espresso ohne Dampf, danach wieder normal",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_modes_p0": {
+          "type": "staticText",
+          "text": "Meistens läuft die Maschine mit Dampf, weil du Cappuccino machst. Manchmal willst du nur einen Espresso und der Dampfboiler soll aus bleiben. Genau dafür gibt es zwei Modi.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_modes_p1": {
+          "type": "staticText",
+          "text": "Cappuccino-Modus: Maschine an, Dampfboiler an. Das ist dein Normalzustand. Datenpunkt commands.modeCappuccino oder Adresse /api/mode/cappuccino.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_modes_p2": {
+          "type": "staticText",
+          "text": "Espresso-Modus: Maschine an, Dampfboiler aus. Datenpunkt commands.modeEspresso oder Adresse /api/mode/espresso.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_modes_p3": {
+          "type": "staticText",
+          "text": "Der Espresso-Modus gilt nur für diese eine Sitzung. Sobald die Maschine in den Standby geht — egal ob von Hand, über die App oder automatisch — schaltet der Adapter den Dampfboiler von selbst wieder ein. Beim nächsten Start ist also wieder alles wie gewohnt, ohne dass du daran denken musst.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_modes_p4": {
+          "type": "staticText",
+          "text": "Ob eine solche Rückstellung aussteht, siehst du am Datenpunkt control.steamRestorePending. Er überlebt auch einen Neustart des Adapters. Abschalten lässt sich das Verhalten im Reiter „La Marzocco Cloud\" mit dem Haken „Dampf nach Espresso-Modus beim Standby wieder einschalten\".",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_modes_p5": {
+          "type": "staticText",
+          "text": "Für den Mac legst du dir am besten zwei Kurzbefehle an: einen auf /api/mode/cappuccino und einen auf /api/mode/espresso. Beide ersetzen die bisherigen zwei Aktionen durch eine einzige.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
         "_de_statistics_divider": {
           "type": "divider",
           "hidden": "data.helpLanguage !== 'de'",
@@ -420,6 +486,72 @@
         "_de_statistics_p4": {
           "type": "staticText",
           "text": "Das Intervall von 300 Sekunden solltest du so lassen. Häufigere Abfragen belasten den Hersteller-Server unnötig. Nach jedem Espresso lädt der Adapter ohnehin automatisch nach.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Push-Nachricht nach jedem Espresso",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p0": {
+          "type": "staticText",
+          "text": "Der Adapter kann dir nach jedem Bezug eine Nachricht aufs Handy schicken, mit der Extraktionsdauer in Sekunden. Du musst die La-Marzocco-App dafür nicht öffnen.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p1": {
+          "type": "staticText",
+          "text": "Voraussetzung: Die Statistiken müssen aktiviert sein, denn von dort kommen die Daten. Ohne Statistik gibt es keine Bezugsdauer und damit auch keine Nachricht.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p2": {
+          "type": "staticText",
+          "text": "Zweite Voraussetzung: In ioBroker muss bereits ein Nachrichten-Adapter eingerichtet und funktionsfähig sein, zum Beispiel Telegram. Der La-Marzocco-Adapter verschickt nicht selbst, er übergibt die Nachricht an diesen Adapter.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p3": {
+          "type": "staticText",
+          "text": "Unterstützt werden Telegram, Pushover, Gotify, Signal, WhatsApp, E-Mail, Discord und Matrix. Für alles andere gibt es den Eintrag „Andere\", der einen einfachen Text übergibt.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p4": {
+          "type": "staticText",
+          "text": "Einrichtung: Reiter „Benachrichtigungen\" öffnen, Haken setzen, Dienst auswählen und die Ziel-Instanz eintragen — bei Telegram üblicherweise telegram.0. Die Instanz findest du in ioBroker in der Instanzliste.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p5": {
+          "type": "staticText",
+          "text": "Das Feld „Empfänger\" bleibt bei Telegram meist leer, dann geht die Nachricht an alle dort registrierten Nutzer. Bei Signal und WhatsApp gehört dort die Telefonnummer hinein, bei E-Mail die Adresse, bei Discord die Kanal-ID.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p6": {
+          "type": "staticText",
+          "text": "Den Text bestimmst du selbst. Voreingestellt ist: Espresso fertig: {seconds} s um {time} Uhr. In geschweiften Klammern stehen Platzhalter, die der Adapter ersetzt: {seconds} Extraktionsdauer, {time} Uhrzeit, {timeIso} volles Datum, {totalCoffee} und {totalFlush} die Gesamtzähler, {doseMode} der Dosiermodus, {machine} der Name der Maschine.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p7": {
+          "type": "staticText",
+          "text": "Wichtig zum Zeitpunkt: Die Nachricht kommt nicht in der Sekunde, in der du die Tasse wegstellst. Der Adapter lädt die Statistik etwa zwölf Sekunden nach Ende des Bezugs nach — so lange dauert es also mindestens.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p8": {
+          "type": "staticText",
+          "text": "Nach einem Neustart des Adapters wird der bereits bekannte letzte Bezug nicht erneut gemeldet. Ob und wann zuletzt gesendet wurde, steht in notifications.lastNotified und notifications.lastMessage; Probleme mit dem Messenger landen in notifications.lastError und beeinträchtigen weder Maschine noch Statistik.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
@@ -647,11 +779,23 @@
         },
         "_de_endpoints_p3": {
           "type": "staticText",
-          "text": "/api/steam/on schaltet den Dampfboiler ein, /api/steam/off schaltet ihn wieder aus.",
+          "text": "/api/mode/cappuccino schaltet ein mit Dampf. Antwort: {\"ok\":true,\"mode\":\"cappuccino\",\"power\":true,\"steam\":true}",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_endpoints_p4": {
+          "type": "staticText",
+          "text": "/api/mode/espresso schaltet ein ohne Dampf und stellt den Dampf beim nächsten Standby automatisch zurück. Antwort: {\"ok\":true,\"mode\":\"espresso\",\"power\":true,\"steam\":false}",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_endpoints_p5": {
+          "type": "staticText",
+          "text": "/api/steam/on schaltet den Dampfboiler ein, /api/steam/off schaltet ihn wieder aus.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_endpoints_p6": {
           "type": "staticText",
           "text": "/api/status schaltet nichts, sondern meldet nur den Zustand: {\"ok\":true,\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. Damit kannst du dir im Kurzbefehl anzeigen lassen, ob die Maschine schon bereit ist.",
           "hidden": "data.helpLanguage !== 'de'",
@@ -868,6 +1012,54 @@
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
+        "_en_modes_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_modes_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Espresso without steam, then back to normal",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_modes_p0": {
+          "type": "staticText",
+          "text": "Most of the time the machine runs with steam because you make cappuccino. Sometimes you only want an espresso and the steam boiler should stay off. That is what the two modes are for.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_modes_p1": {
+          "type": "staticText",
+          "text": "Cappuccino mode: machine on, steam boiler on. That is your normal state. Data point commands.modeCappuccino or address /api/mode/cappuccino.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_modes_p2": {
+          "type": "staticText",
+          "text": "Espresso mode: machine on, steam boiler off. Data point commands.modeEspresso or address /api/mode/espresso.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_modes_p3": {
+          "type": "staticText",
+          "text": "Espresso mode applies to that one session only. As soon as the machine goes to standby — by hand, via the app or automatically — the adapter switches the steam boiler back on by itself. The next start is therefore back to normal without you having to remember anything.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_modes_p4": {
+          "type": "staticText",
+          "text": "Whether such a restore is pending shows in the data point control.steamRestorePending. It survives an adapter restart too. The behaviour can be switched off on the \"La Marzocco Cloud\" tab with the tick \"Restore steam after espresso mode\".",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_modes_p5": {
+          "type": "staticText",
+          "text": "On the Mac it is best to create two shortcuts: one pointing at /api/mode/cappuccino and one at /api/mode/espresso. Each replaces the previous two actions with a single one.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
         "_en_statistics_divider": {
           "type": "divider",
           "hidden": "data.helpLanguage !== 'en'",
@@ -907,6 +1099,72 @@
         "_en_statistics_p4": {
           "type": "staticText",
           "text": "Leave the interval at 300 seconds. More frequent polling puts needless load on the manufacturer server. After every espresso the adapter reloads automatically anyway.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Push message after every espresso",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p0": {
+          "type": "staticText",
+          "text": "The adapter can send a message to your phone after every extraction, including the extraction time in seconds. You do not have to open the La Marzocco app for that.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p1": {
+          "type": "staticText",
+          "text": "Requirement: statistics have to be enabled, because that is where the data comes from. Without statistics there is no extraction time and therefore no message.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p2": {
+          "type": "staticText",
+          "text": "Second requirement: a messenger adapter has to be set up and working in ioBroker already, for example Telegram. The La Marzocco adapter does not send by itself, it hands the message to that adapter.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p3": {
+          "type": "staticText",
+          "text": "Supported are Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord and Matrix. For anything else there is the \"Other\" entry, which passes a plain text.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p4": {
+          "type": "staticText",
+          "text": "Setup: open the \"Notifications\" tab, tick the box, choose the service and enter the target instance — for Telegram usually telegram.0. You find the instance in the ioBroker instance list.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p5": {
+          "type": "staticText",
+          "text": "The \"Recipient\" field usually stays empty for Telegram, so the message goes to all users registered there. For Signal and WhatsApp it takes the phone number, for e-mail the address, for Discord the channel ID.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p6": {
+          "type": "staticText",
+          "text": "You define the text yourself. The default is: Espresso fertig: {seconds} s um {time} Uhr. Placeholders in curly braces are replaced by the adapter: {seconds} extraction time, {time} clock time, {timeIso} full date, {totalCoffee} and {totalFlush} the counters, {doseMode} the dose mode, {machine} the machine name.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p7": {
+          "type": "staticText",
+          "text": "Important about timing: the message does not arrive the second you put the cup down. The adapter reloads the statistics about twelve seconds after the extraction ends, so that is the minimum delay.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p8": {
+          "type": "staticText",
+          "text": "After an adapter restart the already known last extraction is not announced again. Whether and when something was last sent is in notifications.lastNotified and notifications.lastMessage; messenger problems end up in notifications.lastError and affect neither the machine nor the statistics.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
@@ -1134,11 +1392,23 @@
         },
         "_en_endpoints_p3": {
           "type": "staticText",
-          "text": "/api/steam/on switches the steam boiler on, /api/steam/off switches it off again.",
+          "text": "/api/mode/cappuccino switches on with steam. Response: {\"ok\":true,\"mode\":\"cappuccino\",\"power\":true,\"steam\":true}",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_endpoints_p4": {
+          "type": "staticText",
+          "text": "/api/mode/espresso switches on without steam and restores steam automatically at the next standby. Response: {\"ok\":true,\"mode\":\"espresso\",\"power\":true,\"steam\":false}",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_p5": {
+          "type": "staticText",
+          "text": "/api/steam/on switches the steam boiler on, /api/steam/off switches it off again.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_endpoints_p6": {
           "type": "staticText",
           "text": "/api/status switches nothing and only reports the state: {\"ok\":true,\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. A shortcut can use it to show you whether the machine is ready yet.",
           "hidden": "data.helpLanguage !== 'en'",
@@ -1355,6 +1625,54 @@
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
+        "_it_modes_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_modes_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Espresso senza vapore, poi di nuovo normale",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_modes_p0": {
+          "type": "staticText",
+          "text": "Di solito la macchina lavora con il vapore perché fai cappuccino. A volte vuoi solo un espresso e la caldaia vapore deve restare spenta. Le due modalità servono esattamente a questo.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_modes_p1": {
+          "type": "staticText",
+          "text": "Modalità cappuccino: macchina accesa, caldaia vapore accesa. È il tuo stato normale. Punto dati commands.modeCappuccino o indirizzo /api/mode/cappuccino.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_modes_p2": {
+          "type": "staticText",
+          "text": "Modalità espresso: macchina accesa, caldaia vapore spenta. Punto dati commands.modeEspresso o indirizzo /api/mode/espresso.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_modes_p3": {
+          "type": "staticText",
+          "text": "La modalità espresso vale solo per quella sessione. Appena la macchina va in standby — a mano, dall'app o automaticamente — l'adapter riaccende da solo la caldaia vapore. Al prossimo avvio tutto è di nuovo come sempre, senza doverci pensare.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_modes_p4": {
+          "type": "staticText",
+          "text": "Se un ripristino è in sospeso lo vedi nel punto dati control.steamRestorePending. Sopravvive anche a un riavvio dell'adapter. Il comportamento si disattiva nella scheda \"La Marzocco Cloud\" con la spunta \"Riattiva il vapore dopo la modalità espresso\".",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_modes_p5": {
+          "type": "staticText",
+          "text": "Sul Mac conviene creare due comandi rapidi: uno su /api/mode/cappuccino e uno su /api/mode/espresso. Ciascuno sostituisce le due azioni precedenti con una sola.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
         "_it_statistics_divider": {
           "type": "divider",
           "hidden": "data.helpLanguage !== 'it'",
@@ -1394,6 +1712,72 @@
         "_it_statistics_p4": {
           "type": "staticText",
           "text": "Lascia l'intervallo a 300 secondi. Interrogazioni più frequenti caricano inutilmente il server del produttore. Dopo ogni espresso l'adapter ricarica comunque in automatico.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Notifica push dopo ogni espresso",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p0": {
+          "type": "staticText",
+          "text": "L'adapter può inviarti un messaggio sul telefono dopo ogni erogazione, con la durata di estrazione in secondi. Non devi aprire l'app La Marzocco.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p1": {
+          "type": "staticText",
+          "text": "Requisito: le statistiche devono essere attive, perché i dati provengono da lì. Senza statistiche non c'è durata e quindi nessun messaggio.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p2": {
+          "type": "staticText",
+          "text": "Secondo requisito: in ioBroker deve già essere configurato e funzionante un adapter di messaggistica, ad esempio Telegram. L'adapter La Marzocco non invia da solo, passa il messaggio a quell'adapter.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p3": {
+          "type": "staticText",
+          "text": "Sono supportati Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord e Matrix. Per il resto c'è la voce \"Altro\", che passa un testo semplice.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p4": {
+          "type": "staticText",
+          "text": "Configurazione: aprire la scheda \"Notifiche\", mettere la spunta, scegliere il servizio e inserire l'istanza di destinazione, per Telegram di solito telegram.0. Trovi l'istanza nell'elenco istanze di ioBroker.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p5": {
+          "type": "staticText",
+          "text": "Il campo \"Destinatario\" per Telegram di solito resta vuoto, così il messaggio va a tutti gli utenti registrati. Per Signal e WhatsApp inserisci il numero di telefono, per l'e-mail l'indirizzo, per Discord l'ID del canale.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p6": {
+          "type": "staticText",
+          "text": "Il testo lo decidi tu. Predefinito: Espresso fertig: {seconds} s um {time} Uhr. Tra parentesi graffe ci sono i segnaposto che l'adapter sostituisce: {seconds} durata, {time} ora, {timeIso} data completa, {totalCoffee} e {totalFlush} i contatori, {doseMode} la modalità, {machine} il nome della macchina.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p7": {
+          "type": "staticText",
+          "text": "Importante sui tempi: il messaggio non arriva nell'istante in cui posi la tazza. L'adapter ricarica le statistiche circa dodici secondi dopo la fine dell'erogazione, quindi tanto è il ritardo minimo.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p8": {
+          "type": "staticText",
+          "text": "Dopo un riavvio dell'adapter l'ultima erogazione già nota non viene annunciata di nuovo. Se e quando è stato inviato l'ultimo messaggio lo trovi in notifications.lastNotified e notifications.lastMessage; i problemi del messenger finiscono in notifications.lastError e non influiscono né sulla macchina né sulle statistiche.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
@@ -1621,11 +2005,23 @@
         },
         "_it_endpoints_p3": {
           "type": "staticText",
-          "text": "/api/steam/on accende la caldaia vapore, /api/steam/off la spegne.",
+          "text": "/api/mode/cappuccino accende con vapore. Risposta: {\"ok\":true,\"mode\":\"cappuccino\",\"power\":true,\"steam\":true}",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_endpoints_p4": {
+          "type": "staticText",
+          "text": "/api/mode/espresso accende senza vapore e ripristina il vapore al prossimo standby. Risposta: {\"ok\":true,\"mode\":\"espresso\",\"power\":true,\"steam\":false}",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_p5": {
+          "type": "staticText",
+          "text": "/api/steam/on accende la caldaia vapore, /api/steam/off la spegne.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_endpoints_p6": {
           "type": "staticText",
           "text": "/api/status non comanda nulla, riporta solo lo stato: {\"ok\":true,\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. Un comando può usarlo per mostrarti se la macchina è già pronta.",
           "hidden": "data.helpLanguage !== 'it'",
@@ -1842,6 +2238,54 @@
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
+        "_es_modes_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_modes_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Espresso sin vapor y luego normal de nuevo",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_modes_p0": {
+          "type": "staticText",
+          "text": "La mayoría de las veces la máquina funciona con vapor porque prepara cappuccino. A veces solo quiere un espresso y la caldera de vapor debe permanecer apagada. Para eso están los dos modos.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_modes_p1": {
+          "type": "staticText",
+          "text": "Modo cappuccino: máquina encendida, caldera de vapor encendida. Es su estado normal. Punto de datos commands.modeCappuccino o dirección /api/mode/cappuccino.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_modes_p2": {
+          "type": "staticText",
+          "text": "Modo espresso: máquina encendida, caldera de vapor apagada. Punto de datos commands.modeEspresso o dirección /api/mode/espresso.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_modes_p3": {
+          "type": "staticText",
+          "text": "El modo espresso se aplica solo a esa sesión. En cuanto la máquina pasa a standby —a mano, desde la app o automáticamente— el adaptador vuelve a encender la caldera de vapor por sí mismo. El siguiente arranque es normal de nuevo sin que tenga que acordarse.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_modes_p4": {
+          "type": "staticText",
+          "text": "Si hay una restauración pendiente lo ve en el punto de datos control.steamRestorePending. Sobrevive incluso a un reinicio del adaptador. El comportamiento se desactiva en la pestaña \"La Marzocco Cloud\" con la casilla \"Reactivar el vapor tras el modo espresso\".",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_modes_p5": {
+          "type": "staticText",
+          "text": "En el Mac lo mejor es crear dos atajos: uno a /api/mode/cappuccino y otro a /api/mode/espresso. Cada uno sustituye las dos acciones anteriores por una sola.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
         "_es_statistics_divider": {
           "type": "divider",
           "hidden": "data.helpLanguage !== 'es'",
@@ -1881,6 +2325,72 @@
         "_es_statistics_p4": {
           "type": "staticText",
           "text": "Deje el intervalo en 300 segundos. Consultas más frecuentes cargan innecesariamente el servidor del fabricante. Tras cada espresso el adaptador recarga automáticamente de todos modos.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Notificación push tras cada espresso",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p0": {
+          "type": "staticText",
+          "text": "El adaptador puede enviarle un mensaje al móvil tras cada extracción, con la duración en segundos. No necesita abrir la app de La Marzocco.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p1": {
+          "type": "staticText",
+          "text": "Requisito: las estadísticas deben estar activadas, porque de ahí vienen los datos. Sin estadísticas no hay duración y por tanto no hay mensaje.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p2": {
+          "type": "staticText",
+          "text": "Segundo requisito: en ioBroker ya debe haber un adaptador de mensajería configurado y en funcionamiento, por ejemplo Telegram. El adaptador La Marzocco no envía por sí mismo, entrega el mensaje a ese adaptador.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p3": {
+          "type": "staticText",
+          "text": "Se admiten Telegram, Pushover, Gotify, Signal, WhatsApp, correo electrónico, Discord y Matrix. Para lo demás está la entrada \"Otro\", que pasa un texto simple.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p4": {
+          "type": "staticText",
+          "text": "Configuración: abra la pestaña \"Notificaciones\", marque la casilla, elija el servicio e introduzca la instancia de destino, para Telegram normalmente telegram.0. Encuentra la instancia en la lista de instancias de ioBroker.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p5": {
+          "type": "staticText",
+          "text": "El campo \"Destinatario\" suele quedar vacío en Telegram, así el mensaje va a todos los usuarios registrados. Para Signal y WhatsApp se pone el número de teléfono, para el correo la dirección, para Discord el ID del canal.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p6": {
+          "type": "staticText",
+          "text": "El texto lo define usted. Por defecto: Espresso fertig: {seconds} s um {time} Uhr. Entre llaves van los marcadores que el adaptador sustituye: {seconds} duración, {time} hora, {timeIso} fecha completa, {totalCoffee} y {totalFlush} los contadores, {doseMode} el modo, {machine} el nombre de la máquina.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p7": {
+          "type": "staticText",
+          "text": "Importante sobre el momento: el mensaje no llega en el segundo en que deja la taza. El adaptador recarga las estadísticas unos doce segundos después del final de la extracción, ese es el retraso mínimo.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p8": {
+          "type": "staticText",
+          "text": "Tras reiniciar el adaptador, la última extracción ya conocida no se anuncia de nuevo. Si y cuándo se envió lo último está en notifications.lastNotified y notifications.lastMessage; los problemas del mensajero acaban en notifications.lastError y no afectan ni a la máquina ni a las estadísticas.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
@@ -2108,11 +2618,23 @@
         },
         "_es_endpoints_p3": {
           "type": "staticText",
-          "text": "/api/steam/on enciende la caldera de vapor, /api/steam/off la apaga.",
+          "text": "/api/mode/cappuccino enciende con vapor. Respuesta: {\"ok\":true,\"mode\":\"cappuccino\",\"power\":true,\"steam\":true}",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_endpoints_p4": {
+          "type": "staticText",
+          "text": "/api/mode/espresso enciende sin vapor y restaura el vapor en el siguiente standby. Respuesta: {\"ok\":true,\"mode\":\"espresso\",\"power\":true,\"steam\":false}",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_p5": {
+          "type": "staticText",
+          "text": "/api/steam/on enciende la caldera de vapor, /api/steam/off la apaga.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_endpoints_p6": {
           "type": "staticText",
           "text": "/api/status no conmuta nada, solo informa del estado: {\"ok\":true,\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. Un atajo puede usarlo para mostrarle si la máquina ya está lista.",
           "hidden": "data.helpLanguage !== 'es'",
@@ -2329,6 +2851,54 @@
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
+        "_fr_modes_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_modes_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Espresso sans vapeur, puis retour à la normale",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_modes_p0": {
+          "type": "staticText",
+          "text": "La plupart du temps, la machine fonctionne avec la vapeur parce que vous faites un cappuccino. Parfois, vous ne voulez qu'un espresso et la chaudière vapeur doit rester éteinte. C'est à cela que servent les deux modes.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_modes_p1": {
+          "type": "staticText",
+          "text": "Mode cappuccino : machine allumée, chaudière vapeur allumée. C'est votre état normal. Point de données commands.modeCappuccino ou adresse /api/mode/cappuccino.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_modes_p2": {
+          "type": "staticText",
+          "text": "Mode espresso : machine allumée, chaudière vapeur éteinte. Point de données commands.modeEspresso ou adresse /api/mode/espresso.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_modes_p3": {
+          "type": "staticText",
+          "text": "Le mode espresso ne vaut que pour cette session. Dès que la machine passe en veille — à la main, via l'application ou automatiquement — l'adaptateur rallume lui-même la chaudière vapeur. Le prochain démarrage est donc de nouveau normal sans que vous ayez à y penser.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_modes_p4": {
+          "type": "staticText",
+          "text": "Un rétablissement en attente apparaît dans le point de données control.steamRestorePending. Il survit aussi à un redémarrage de l'adaptateur. Le comportement se désactive dans l'onglet « La Marzocco Cloud » via la case « Réactiver la vapeur après le mode espresso ».",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_modes_p5": {
+          "type": "staticText",
+          "text": "Sur le Mac, créez de préférence deux raccourcis : un vers /api/mode/cappuccino et un vers /api/mode/espresso. Chacun remplace les deux actions précédentes par une seule.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
         "_fr_statistics_divider": {
           "type": "divider",
           "hidden": "data.helpLanguage !== 'fr'",
@@ -2368,6 +2938,72 @@
         "_fr_statistics_p4": {
           "type": "staticText",
           "text": "Laissez l'intervalle à 300 secondes. Des interrogations plus fréquentes chargent inutilement le serveur du fabricant. Après chaque espresso, l'adaptateur recharge de toute façon automatiquement.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_divider": {
+          "type": "divider",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_heading": {
+          "type": "header",
+          "size": 3,
+          "text": "Notification push après chaque espresso",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p0": {
+          "type": "staticText",
+          "text": "L'adaptateur peut vous envoyer un message sur votre téléphone après chaque extraction, avec la durée en secondes. Vous n'avez pas besoin d'ouvrir l'application La Marzocco.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p1": {
+          "type": "staticText",
+          "text": "Condition : les statistiques doivent être activées, car les données en proviennent. Sans statistiques, pas de durée et donc pas de message.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p2": {
+          "type": "staticText",
+          "text": "Deuxième condition : un adaptateur de messagerie doit déjà être configuré et fonctionnel dans ioBroker, par exemple Telegram. L'adaptateur La Marzocco n'envoie pas lui-même, il transmet le message à cet adaptateur.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p3": {
+          "type": "staticText",
+          "text": "Sont pris en charge Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord et Matrix. Pour le reste, l'entrée « Autre » transmet un texte simple.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p4": {
+          "type": "staticText",
+          "text": "Configuration : ouvrez l'onglet « Notifications », cochez la case, choisissez le service et saisissez l'instance cible — pour Telegram généralement telegram.0. Vous trouvez l'instance dans la liste des instances d'ioBroker.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p5": {
+          "type": "staticText",
+          "text": "Le champ « Destinataire » reste généralement vide pour Telegram, le message part alors à tous les utilisateurs enregistrés. Pour Signal et WhatsApp, indiquez le numéro de téléphone, pour l'e-mail l'adresse, pour Discord l'identifiant du canal.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p6": {
+          "type": "staticText",
+          "text": "Vous définissez le texte vous-même. Par défaut : Espresso fertig: {seconds} s um {time} Uhr. Entre accolades figurent les espaces réservés que l'adaptateur remplace : {seconds} durée, {time} heure, {timeIso} date complète, {totalCoffee} et {totalFlush} les compteurs, {doseMode} le mode, {machine} le nom de la machine.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p7": {
+          "type": "staticText",
+          "text": "Important sur le délai : le message n'arrive pas à la seconde où vous posez la tasse. L'adaptateur recharge les statistiques environ douze secondes après la fin de l'extraction, c'est donc le délai minimal.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p8": {
+          "type": "staticText",
+          "text": "Après un redémarrage de l'adaptateur, la dernière extraction déjà connue n'est pas annoncée à nouveau. Si et quand le dernier envoi a eu lieu figure dans notifications.lastNotified et notifications.lastMessage ; les problèmes du messager aboutissent dans notifications.lastError et n'affectent ni la machine ni les statistiques.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
@@ -2595,11 +3231,23 @@
         },
         "_fr_endpoints_p3": {
           "type": "staticText",
-          "text": "/api/steam/on allume la chaudière vapeur, /api/steam/off l'éteint.",
+          "text": "/api/mode/cappuccino allume avec vapeur. Réponse : {\"ok\":true,\"mode\":\"cappuccino\",\"power\":true,\"steam\":true}",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_endpoints_p4": {
+          "type": "staticText",
+          "text": "/api/mode/espresso allume sans vapeur et rétablit la vapeur à la prochaine veille. Réponse : {\"ok\":true,\"mode\":\"espresso\",\"power\":true,\"steam\":false}",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_p5": {
+          "type": "staticText",
+          "text": "/api/steam/on allume la chaudière vapeur, /api/steam/off l'éteint.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_endpoints_p6": {
           "type": "staticText",
           "text": "/api/status ne commande rien et signale seulement l'état : {\"ok\":true,\"power\":true,\"ready\":false,\"heating\":true,\"steam\":true}. Un raccourci peut s'en servir pour vous indiquer si la machine est prête.",
           "hidden": "data.helpLanguage !== 'fr'",
@@ -2790,6 +3438,181 @@
           "md": 6,
           "lg": 6,
           "xl": 6
+        }
+      }
+    },
+    "notifications": {
+      "type": "panel",
+      "label": {
+        "de": "Benachrichtigungen",
+        "en": "Notifications",
+        "it": "Notifiche",
+        "es": "Notificaciones",
+        "fr": "Notifications"
+      },
+      "items": {
+        "_notifyInfo": {
+          "type": "staticText",
+          "text": {
+            "de": "Sendet nach jedem Espressobezug eine Push-Nachricht mit der Extraktionsdauer. Setzt voraus, dass die Statistiken aktiviert sind, denn von dort stammen die Daten.",
+            "en": "Sends a push message with the extraction time after every espresso. Requires statistics to be enabled, because that is where the data comes from.",
+            "it": "Invia una notifica push con la durata di estrazione dopo ogni espresso. Richiede statistiche attive, perché i dati provengono da lì.",
+            "es": "Envía una notificación push con la duración de extracción tras cada espresso. Requiere que las estadísticas estén activadas, porque de ahí vienen los datos.",
+            "fr": "Envoie une notification push avec la durée d'extraction après chaque espresso. Nécessite que les statistiques soient activées, car les données en proviennent."
+          }
+        },
+        "notificationsEnabled": {
+          "type": "checkbox",
+          "newLine": true,
+          "label": {
+            "de": "Benachrichtigungen aktivieren",
+            "en": "Enable notifications",
+            "it": "Attiva le notifiche",
+            "es": "Activar notificaciones",
+            "fr": "Activer les notifications"
+          }
+        },
+        "notificationService": {
+          "type": "select",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 3,
+          "xl": 3,
+          "hidden": "!data.notificationsEnabled",
+          "label": {
+            "de": "Dienst",
+            "en": "Service",
+            "it": "Servizio",
+            "es": "Servicio",
+            "fr": "Service"
+          },
+          "options": [
+            {
+              "label": "Telegram",
+              "value": "telegram"
+            },
+            {
+              "label": "Pushover",
+              "value": "pushover"
+            },
+            {
+              "label": "Gotify",
+              "value": "gotify"
+            },
+            {
+              "label": "Signal",
+              "value": "signal-cmb"
+            },
+            {
+              "label": "WhatsApp",
+              "value": "whatsapp-cmb"
+            },
+            {
+              "label": "E-Mail",
+              "value": "email"
+            },
+            {
+              "label": "Discord",
+              "value": "discord"
+            },
+            {
+              "label": "Matrix",
+              "value": "matrix"
+            },
+            {
+              "label": "Andere / Other",
+              "value": "custom"
+            }
+          ]
+        },
+        "notificationInstance": {
+          "type": "text",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 3,
+          "xl": 3,
+          "hidden": "!data.notificationsEnabled",
+          "label": {
+            "de": "Ziel-Instanz",
+            "en": "Target instance",
+            "it": "Istanza di destinazione",
+            "es": "Instancia de destino",
+            "fr": "Instance cible"
+          },
+          "help": {
+            "de": "Die Instanz des Nachrichten-Adapters, zum Beispiel telegram.0 oder pushover.0.",
+            "en": "The instance of the messenger adapter, for example telegram.0 or pushover.0.",
+            "it": "L'istanza dell'adapter di messaggistica, ad esempio telegram.0 o pushover.0.",
+            "es": "La instancia del adaptador de mensajería, por ejemplo telegram.0 o pushover.0.",
+            "fr": "L'instance de l'adaptateur de messagerie, par exemple telegram.0 ou pushover.0."
+          }
+        },
+        "notificationRecipient": {
+          "type": "text",
+          "newLine": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 3,
+          "xl": 3,
+          "hidden": "!data.notificationsEnabled",
+          "label": {
+            "de": "Empfänger (optional)",
+            "en": "Recipient (optional)",
+            "it": "Destinatario (opzionale)",
+            "es": "Destinatario (opcional)",
+            "fr": "Destinataire (facultatif)"
+          },
+          "help": {
+            "de": "Je nach Dienst ein Benutzername, eine Telefonnummer, eine E-Mail-Adresse oder eine Kanal-ID. Leer lassen, wenn der Adapter das Ziel selbst kennt.",
+            "en": "Depending on the service a user name, phone number, e-mail address or channel ID. Leave empty when the adapter already knows the target.",
+            "it": "A seconda del servizio: nome utente, numero di telefono, indirizzo e-mail o ID canale. Lasciare vuoto se l'adapter conosce già la destinazione.",
+            "es": "Según el servicio: un nombre de usuario, un número de teléfono, un correo o un ID de canal. Déjelo vacío si el adaptador ya conoce el destino.",
+            "fr": "Selon le service : un nom d'utilisateur, un numéro de téléphone, une adresse e-mail ou un identifiant de canal. Laissez vide si l'adaptateur connaît déjà la cible."
+          }
+        },
+        "notificationTitle": {
+          "type": "text",
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 3,
+          "xl": 3,
+          "hidden": "!data.notificationsEnabled",
+          "label": {
+            "de": "Titel",
+            "en": "Title",
+            "it": "Titolo",
+            "es": "Título",
+            "fr": "Titre"
+          }
+        },
+        "notificationTemplate": {
+          "type": "text",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 6,
+          "xl": 6,
+          "hidden": "!data.notificationsEnabled",
+          "label": {
+            "de": "Nachrichtentext",
+            "en": "Message text",
+            "it": "Testo del messaggio",
+            "es": "Texto del mensaje",
+            "fr": "Texte du message"
+          },
+          "help": {
+            "de": "Platzhalter: {seconds} Extraktionsdauer, {time} Uhrzeit, {timeIso} volles Datum, {totalCoffee} Gesamtzahl Kaffees, {totalFlush} Spülungen, {doseMode} Dosiermodus, {machine} Maschinenname.",
+            "en": "Placeholders: {seconds} extraction time, {time} clock time, {timeIso} full date, {totalCoffee} total coffees, {totalFlush} flushes, {doseMode} dose mode, {machine} machine name.",
+            "it": "Segnaposto: {seconds} durata, {time} ora, {timeIso} data completa, {totalCoffee} totale caffè, {totalFlush} risciacqui, {doseMode} modalità dose, {machine} nome macchina.",
+            "es": "Marcadores: {seconds} duración, {time} hora, {timeIso} fecha completa, {totalCoffee} total de cafés, {totalFlush} enjuagues, {doseMode} modo de dosis, {machine} nombre de la máquina.",
+            "fr": "Espaces réservés : {seconds} durée, {time} heure, {timeIso} date complète, {totalCoffee} total cafés, {totalFlush} rinçages, {doseMode} mode de dose, {machine} nom de la machine."
+          }
         }
       }
     },

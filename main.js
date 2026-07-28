@@ -11,6 +11,7 @@ const {
     parseLastCoffees,
     resolveStatisticsTimezone,
 } = require('./lib/statistics');
+const { buildMessage, buildNotification } = require('./lib/notifications');
 
 const RECONNECT_BASE_DELAY_MS = 15_000;
 const RECONNECT_MAX_DELAY_MS = 5 * 60_000;
@@ -123,6 +124,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.statisticsSlotCount = 0;
         this.lastStatisticsErrorText = null;
         this.lastMachineStatus = null;
+        this.steamRestorePending = false;
+        this.lastPowerState = null;
+        this.lastNotifiedExtraction = null;
 
         this.on('ready', this.onReady.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
@@ -138,6 +142,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             await this.setStateAsync('info.connection', false, true);
             await this.setStateAsync('statistics.recent.slotCount', this.statisticsSlotCount, true);
             await this.blankObsoleteEspressoSlots();
+            await this.restorePersistedFlags();
 
             if (!await this.ensureDisclaimerAccepted()) {
                 return;
@@ -156,6 +161,18 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 this.scheduleReconnect();
             }
         }
+    }
+
+    async restorePersistedFlags() {
+        // Both survive a restart, so a pending steam restore is not lost and a
+        // known extraction is not announced a second time.
+        const pending = await this.getStateAsync('control.steamRestorePending');
+        this.steamRestorePending = pending?.val === true;
+
+        const notified = await this.getStateAsync('notifications.lastNotified');
+        this.lastNotifiedExtraction = typeof notified?.val === 'number' && notified.val > 0
+            ? notified.val
+            : null;
     }
 
     readBooleanConfig(key) {
@@ -315,6 +332,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             ['control', 'channel', { name: { de: 'Steuerung', en: 'Control' } }],
             ['control.power', 'state', { name: { de: 'Maschine ein/Standby', en: 'Machine on/standby' }, type: 'boolean', role: 'switch.power', read: true, write: true, def: false }],
             ['control.steam', 'state', { name: { de: 'Dampfboiler', en: 'Steam boiler' }, type: 'boolean', role: 'switch', read: true, write: true, def: false }],
+            ['control.steamRestorePending', 'state', { name: { de: 'Dampf wird beim Standby reaktiviert', en: 'Steam will be restored on standby' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
 
             ['status', 'channel', { name: { de: 'Status', en: 'Status' } }],
             ['status.machineMode', 'state', { name: { de: 'Betriebsmodus', en: 'Machine mode' }, type: 'string', role: 'text', read: true, write: false }],
@@ -332,9 +350,16 @@ class LaMarzoccoAdapter extends utils.Adapter {
             ['commands', 'channel', { name: { de: 'Befehle', en: 'Commands' } }],
             ['commands.refresh', 'state', { name: { de: 'Status jetzt aktualisieren', en: 'Refresh now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
             ['commands.refreshStatistics', 'state', { name: { de: 'Statistiken jetzt aktualisieren', en: 'Refresh statistics now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
+            ['commands.modeEspresso', 'state', { name: { de: 'Modus Espresso (ohne Dampf)', en: 'Espresso mode (no steam)' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
+            ['commands.modeCappuccino', 'state', { name: { de: 'Modus Cappuccino (mit Dampf)', en: 'Cappuccino mode (with steam)' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
 
             ['info.lastError', 'state', { name: { de: 'Letzter Fehler', en: 'Last error' }, type: 'string', role: 'text', read: true, write: false }],
             ['info.httpApiUrl', 'state', { name: { de: 'Lokale HTTP-API-Basis-URL', en: 'Local HTTP API base URL' }, type: 'string', role: 'text.url', read: true, write: false }],
+
+            ['notifications', 'channel', { name: { de: 'Benachrichtigungen', en: 'Notifications' } }],
+            ['notifications.lastNotified', 'state', { name: { de: 'Zuletzt gemeldeter Bezug', en: 'Last announced extraction' }, type: 'number', role: 'value.time', read: true, write: false }],
+            ['notifications.lastMessage', 'state', { name: { de: 'Zuletzt gesendete Nachricht', en: 'Last message sent' }, type: 'string', role: 'text', read: true, write: false }],
+            ['notifications.lastError', 'state', { name: { de: 'Letzter Benachrichtigungsfehler', en: 'Last notification error' }, type: 'string', role: 'text', read: true, write: false }],
 
             ['statistics', 'channel', { name: { de: 'Statistiken', en: 'Statistics' } }],
             ['statistics.available', 'state', { name: { de: 'Statistiken verfügbar', en: 'Statistics available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
@@ -558,6 +583,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
         this.lastMachineStatus = machineStatus;
 
+        // Leaving operation for standby is what ends a one-off espresso session.
+        const wentToStandby = this.lastPowerState === true && power === false;
+        this.lastPowerState = power;
+        if (wentToStandby) {
+            await this.restoreSteamAfterStandby();
+        }
+
         const updates = [
             this.setStateAsync('control.power', power, true),
             this.setStateAsync('control.steam', steamEnabled, true),
@@ -595,6 +627,41 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         await Promise.all(updates);
+    }
+
+    async activateMode(mode) {
+        // Cappuccino is the normal state, espresso is a one-off: the steam
+        // boiler comes back on by itself once the machine reaches standby.
+        const withSteam = mode === 'cappuccino';
+        await this.executeControlCommand('power', true);
+        await this.executeControlCommand('steam', withSteam);
+
+        const restore = !withSteam && this.readBooleanConfig('espressoRestoreSteam');
+        await this.setSteamRestorePending(restore);
+        this.log.info(`Mode ${mode} activated${restore ? '; steam will be restored on standby' : ''}.`);
+    }
+
+    async setSteamRestorePending(pending) {
+        this.steamRestorePending = pending === true;
+        // Persisted as a state so the pending restore survives an adapter restart.
+        await this.setStateAsync('control.steamRestorePending', this.steamRestorePending, true);
+    }
+
+    async restoreSteamAfterStandby() {
+        if (!this.steamRestorePending) {
+            return false;
+        }
+        await this.setSteamRestorePending(false);
+        try {
+            await this.executeControlCommand('steam', true);
+            this.log.info('Machine reached standby; the steam boiler was switched back on.');
+            return true;
+        } catch (error) {
+            await this.handleError(error, 'Dampfboiler konnte nach dem Standby nicht wieder aktiviert werden', {
+                setDisconnected: false,
+            });
+            return false;
+        }
     }
 
     scheduleStatisticsPolling() {
@@ -777,6 +844,64 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
         if (recent !== null) {
             await this.applyRecentEspressos(recent);
+            await this.notifyAboutNewExtraction(recent[0] || null, counter);
+        }
+    }
+
+    async notifyAboutNewExtraction(newest, counter) {
+        if (!newest || !this.readBooleanConfig('notificationsEnabled')) {
+            return false;
+        }
+
+        // The first run after a restart only remembers where we are, so an old
+        // extraction is never announced again.
+        if (this.lastNotifiedExtraction === null) {
+            this.lastNotifiedExtraction = newest.time;
+            await this.setStateAsync('notifications.lastNotified', newest.time, true);
+            return false;
+        }
+        if (newest.time <= this.lastNotifiedExtraction) {
+            return false;
+        }
+
+        const machineState = await this.getStateAsync('device.name');
+        const text = buildMessage(this.config.notificationTemplate, {
+            extractionSeconds: newest.extractionSeconds,
+            time: newest.time,
+            timeIso: newest.timeIso,
+            doseMode: newest.doseMode,
+            doseIndex: newest.doseIndex,
+            totalCoffee: counter?.totalCoffee,
+            totalFlush: counter?.totalFlush,
+            machine: typeof machineState?.val === 'string' ? machineState.val : '',
+        });
+
+        try {
+            const { instance, command, message } = buildNotification({
+                service: String(this.config.notificationService || 'telegram'),
+                instance: this.config.notificationInstance,
+                recipient: this.config.notificationRecipient,
+                title: this.config.notificationTitle,
+                text,
+            });
+            if (command) {
+                await this.sendToAsync(instance, command, message);
+            } else {
+                await this.sendToAsync(instance, message);
+            }
+            this.lastNotifiedExtraction = newest.time;
+            await Promise.all([
+                this.setStateAsync('notifications.lastNotified', newest.time, true),
+                this.setStateAsync('notifications.lastMessage', text, true),
+                this.setStateAsync('notifications.lastError', '', true),
+            ]);
+            return true;
+        } catch (error) {
+            // A messenger problem must not affect the machine or the statistics.
+            const reason = this.statisticsErrorText(error);
+            this.log.warn(`Benachrichtigung konnte nicht gesendet werden: ${reason}`);
+            await this.setStateAsync('notifications.lastError', reason, true);
+            return false;
         }
     }
 
@@ -867,6 +992,21 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     return;
                 }
                 await this.refreshStatistics({ reason: 'manual' });
+                return;
+            }
+
+            if (localId === 'commands.modeEspresso' || localId === 'commands.modeCappuccino') {
+                const requested = normalizeBoolean(state.val, localId);
+                await this.setStateAsync(localId, false, true);
+                if (!requested) {
+                    return;
+                }
+                if (!this.client || !this.serialNumber) {
+                    this.log.warn(`Ignoring ${localId}: there is no cloud connection yet.`);
+                    await this.setError(`Befehl ${localId} verworfen: Es besteht noch keine Verbindung zur La-Marzocco-Cloud.`);
+                    return;
+                }
+                await this.activateMode(localId === 'commands.modeEspresso' ? 'espresso' : 'cappuccino');
                 return;
             }
 
@@ -1016,6 +1156,17 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 response.end(JSON.stringify({ ok: true, steam: false }));
                 return;
             }
+            if (url.pathname === '/api/mode/espresso') {
+                await this.activateMode('espresso');
+                response.end(JSON.stringify({ ok: true, mode: 'espresso', power: true, steam: false }));
+                return;
+            }
+            if (url.pathname === '/api/mode/cappuccino') {
+                await this.activateMode('cappuccino');
+                response.end(JSON.stringify({ ok: true, mode: 'cappuccino', power: true, steam: true }));
+                return;
+            }
+
             if (url.pathname === '/api/status') {
                 const [power, steam, ready, heating] = await Promise.all([
                     this.getStateAsync('control.power'),
@@ -1030,6 +1181,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     steam: steam?.val === true,
                     ready: ready?.val === true,
                     heating: heating?.val === true,
+                    steamRestorePending: this.steamRestorePending,
                 }));
                 return;
             }
