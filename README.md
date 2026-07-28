@@ -2,6 +2,8 @@
 
 Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen, insbesondere der **Linea Micra**.
 
+Der Adapter nutzt dieselbe Cloud-Verbindung wie die offizielle La-Marzocco-App. Er schaltet die Maschine, liest ihren Zustand, wertet die Bezugsstatistik aus und kann nach jedem Espresso eine Push-Nachricht verschicken.
+
 ## Haftungsausschluss
 
 **Die Nutzung erfolgt auf eigene Gefahr.** Dieser Adapter ist ein unabhängiges, inoffizielles Projekt ohne Verbindung zu La Marzocco S.r.l. und nutzt eine nicht öffentlich dokumentierte Cloud-Schnittstelle.
@@ -14,66 +16,123 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 
 ## Funktionsumfang
 
-- Anmeldung an der aktuellen La-Marzocco-Cloud-API
-- Automatische Erkennung der Maschine
-- Ein-/Standby-Schalter
-- Dampfboiler ein/aus
-- Status für Maschine, Kaffee- und Dampfboiler, Wasserwarnung, Aufheizen und Bereit
-- Modi Espresso und Cappuccino, mit automatischer Dampf-Rückstellung beim Standby
-- Optionale Push-Nachricht nach jedem Bezug mit der Extraktionsdauer
-- Optionale Statistiken: Gesamtzähler für Kaffee und Spülungen sowie die letzten Espressobezüge mit Extraktionsdauer
-- Optionaler lokaler HTTP-Endpunkt für einen macOS-Kurzbefehl
-- Anleitungs-Reiter in der Adapterkonfiguration in fünf Sprachen, umschaltbar per Auswahlfeld
+- Anmeldung an der aktuellen La-Marzocco-Cloud-API mit signierten Anfragen und automatischer Token-Erneuerung
+- Automatische Erkennung der Maschine im Konto
+- Ein- und Ausschalten sowie Dampfboiler steuern
+- Modi **Espresso** und **Cappuccino** mit automatischer Dampf-Rückstellung beim Standby
+- Status für Maschine, Kaffee- und Dampfboiler, Wasserwarnung, Aufheizen und Bereitschaft
+- Optionale Statistiken: Gesamtzähler sowie die letzten Bezüge mit Extraktionsdauer
+- Optionale Push-Nachricht nach jedem Bezug über Telegram, WhatsApp, Signal, Pushover, E-Mail oder Discord
+- Optionaler lokaler HTTP-Endpunkt für macOS-Kurzbefehle
+- Anleitungs-Reiter in der Adapterkonfiguration, umschaltbar zwischen fünf Sprachen
 
-## Wichtige Hinweise
+## Voraussetzungen
 
-- Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben.
-- Dies ist eine **inoffizielle** Integration. Änderungen an der nicht öffentlich dokumentierten Cloud-API können den Adapter jederzeit beeinträchtigen.
-- Für die lokale HTTP-Steuerung wird bewusst kein TLS bereitgestellt. Sie darf nur in einem vertrauenswürdigen Heimnetz und mit einem langen zufälligen Token genutzt werden.
-- Benutzername, Passwort und API-Token werden durch ioBroker als `encryptedNative` und `protectedNative` behandelt.
-- Neue Instanzen sind standardmäßig deaktiviert. Zuerst konfigurieren, anschließend bewusst aktivieren.
+- Node.js 20 oder neuer
+- js-controller 6.0.11 oder neuer
+- Admin-Adapter 7.0.0 oder neuer
+- Ein Konto der offiziellen La-Marzocco-App
+- Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben
+
+## Installation
+
+Der Adapter ist nicht auf npm veröffentlicht. Die Installation erfolgt aus der mitgelieferten `.tgz`-Datei; die ausführliche Anleitung steht in [INSTALL_DE.md](INSTALL_DE.md).
+
+```bash
+cd /opt/iobroker && sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.5.0.tgz && sudo -u iobroker iobroker upload lamarzocco
+```
+
+## Konfiguration
+
+Die Adapterkonfiguration hat sechs Reiter:
+
+| Reiter | Inhalt |
+|---|---|
+| Haftungsausschluss | Pflichtbestätigung, ohne die nichts läuft |
+| La Marzocco Cloud | Zugangsdaten, Seriennummer, Abfrageintervall, Dampf-Rückstellung |
+| Anleitung | Schritt-für-Schritt-Erklärung in fünf Sprachen |
+| Statistiken | Standardmäßig aus; Intervall, Zeitraum, Anzahl der Bezüge |
+| Benachrichtigungen | Standardmäßig aus; Dienst, Ziel-Instanz, Nachrichtentext, Testknopf |
+| Mac-Kurzbefehl | Standardmäßig aus; lokaler HTTP-Endpunkt mit Token |
+
+Statistiken und Benachrichtigungen sind bewusst abgeschaltet, damit ein Update keine zusätzlichen Cloud-Anfragen erzeugt.
 
 ## Datenpunkte
 
-- `lamarzocco.0.control.power`
-- `lamarzocco.0.control.steam`
-- `lamarzocco.0.status.ready`
-- `lamarzocco.0.status.heating`
-- `lamarzocco.0.status.waterEmpty`
-- `lamarzocco.0.commands.refresh`
+### Steuerung
 
-Weitere Datenpunkte werden nach dem Start automatisch angelegt.
+| Datenpunkt | Typ | Bedeutung |
+|---|---|---|
+| `control.power` | boolean, schreibbar | `true` = Betrieb, `false` = Standby |
+| `control.steam` | boolean, schreibbar | Dampfboiler ein oder aus |
+| `control.steamRestorePending` | boolean | Dampf wird beim nächsten Standby reaktiviert |
 
-**Wichtig beim manuellen Schalten unter „Objekte":** Auf den Wert in der Spalte *Wert* klicken (nicht auf das Stift-Symbol) und im Fenster „Wert schreiben" den Haken bei **„Bestätigt" entfernen**. Ohne Haken ist der Wert ein Befehl an den Adapter, mit Haken nur eine Rückmeldung — mit gesetztem Haken passiert schlicht nichts. Das gilt für alle Schalter und Taster dieses Adapters.
+### Status
+
+| Datenpunkt | Bedeutung |
+|---|---|
+| `status.ready` | Maschine ist aufgeheizt und bereit |
+| `status.heating` | Maschine heizt gerade auf |
+| `status.waterEmpty` | Wassertank ist leer |
+| `status.machineMode` | `BrewingMode` oder `StandBy` |
+| `status.machineStatus` | Rohwert der Maschine, etwa `PoweredOn` oder `Brewing` |
+| `status.coffeeTargetTemperature` | Solltemperatur des Kaffeeboilers in °C |
+| `status.steamBoilerStatus`, `status.steamLevel` | Zustand und Stufe des Dampfboilers |
+| `status.lastUpdate` | Zeitpunkt der letzten Abfrage |
+
+### Befehle
+
+Alle Befehle sind Taster: Nach dem Auslösen springen sie von selbst auf `false` zurück.
+
+| Datenpunkt | Wirkung |
+|---|---|
+| `commands.refresh` | Status sofort abrufen |
+| `commands.refreshStatistics` | Statistiken sofort abrufen |
+| `commands.modeEspresso` | Einschalten ohne Dampf |
+| `commands.modeCappuccino` | Einschalten mit Dampf |
+| `commands.testNotification` | Testnachricht verschicken |
+
+### Information
+
+`info.connection`, `info.lastError`, `info.httpApiUrl` sowie `device.serialNumber`, `device.name`, `device.model` und `device.cloudConnected`.
+
+**Beim manuellen Schalten unter „Objekte"** auf den Wert in der Spalte *Wert* klicken — nicht auf das Stift-Symbol — und im Fenster „Wert schreiben" den Haken bei **„Bestätigt" entfernen**. Ohne Haken ist der Wert ein Befehl an den Adapter, mit Haken nur eine Rückmeldung; mit gesetztem Haken passiert nichts.
+
+## Modi Espresso und Cappuccino
+
+Cappuccino ist der Normalzustand: Maschine an, Dampfboiler an. Der Espresso-Modus schaltet ein, lässt den Dampfboiler aber aus — und gilt bewusst nur für diese eine Sitzung.
+
+| Datenpunkt | HTTP-Adresse | Wirkung |
+|---|---|---|
+| `commands.modeCappuccino` | `/api/mode/cappuccino` | an, mit Dampf |
+| `commands.modeEspresso` | `/api/mode/espresso` | an, ohne Dampf |
+
+Sobald die Maschine anschließend in den Standby geht — von Hand, über die App oder automatisch — schaltet der Adapter den Dampfboiler von selbst wieder ein. Beim nächsten Start ist damit alles wie gewohnt, ohne dass du daran denken musst.
+
+`control.steamRestorePending` zeigt, ob eine solche Rückstellung aussteht; der Merker überlebt auch einen Neustart des Adapters. Abschalten lässt sich das Verhalten im Reiter **La Marzocco Cloud**.
 
 ## Statistiken
 
-Der Adapter kann die Statistikwerte der offiziellen App auslesen. Die Funktion ist **standardmäßig deaktiviert**, damit ein Update keine zusätzlichen Cloud-Anfragen erzeugt. Sie wird im Reiter **Statistiken** der Adapterkonfiguration eingeschaltet.
+Standardmäßig deaktiviert. Nach dem Einschalten im Reiter **Statistiken** liest der Adapter die Werte, die auch die offizielle App anzeigt.
 
-### Konfiguration
-
-| Feld | Standard | Bedeutung |
+| Feld | Standard | Grenzen |
 |---|---|---|
-| Statistiken aktivieren | aus | Schaltet die gesamte Funktion ein |
-| Statistikintervall | 300 s | Abstand der Abfragen, 60 bis 3600 Sekunden |
-| Zeitraum in Tagen | 7 | Zeitfenster für die letzten Bezüge, 1 bis 30 |
-| Maximale Anzahl letzter Bezüge | 10 | Anzahl der Einzel-Datenpunkte, 1 bis 20 |
+| Statistikintervall | 300 s | 60 bis 3600 |
+| Zeitraum in Tagen | 7 | 1 bis 30 |
+| Maximale Anzahl letzter Bezüge | 10 | 1 bis 20 |
 
-Das Intervall sollte nicht ohne Not verkürzt werden. Es handelt sich um eine nicht öffentlich dokumentierte Cloud-Schnittstelle, die jederzeit ein Anfragelimit durchsetzen oder sich ändern kann.
+Das Intervall sollte nicht ohne Not verkürzt werden: Es handelt sich um eine nicht dokumentierte Schnittstelle, die jederzeit ein Anfragelimit durchsetzen kann.
 
 ### Wichtigste Datenpunkte
 
-- `statistics.totalCoffee` und `statistics.totalFlush` — Gesamtzähler
+- `statistics.totalCoffee` und `statistics.totalFlush` — Gesamtzähler über die Lebensdauer der Maschine
 - `statistics.lastEspresso.*` — neuester Bezug mit `extractionSeconds`, `time`, `timeIso`, `doseMode`, `doseIndex`
 - `statistics.recent.espresso01` bis `espressoNN` — die letzten Bezüge einzeln, `espresso01` ist immer der neueste
 - `statistics.recent.json` — dieselbe Liste als JSON-Array
 - `statistics.available`, `statistics.counterAvailable`, `statistics.recentAvailable` — Teilstatus
 - `statistics.lastAttempt`, `statistics.lastUpdate`, `statistics.lastError` — Diagnose
-- `commands.refreshStatistics` — manuelle Aktualisierung
 
-Zeitpunkte werden doppelt bereitgestellt: `time` als Unix-Zeitstempel in Millisekunden für Berechnungen und `timeIso` als lesbare ISO-8601-Zeichenkette.
-
-`doseMode` und `doseIndex` werden unverändert aus der Cloud übernommen. **Continuous** bedeutet, dass der Bezug manuell per Taste gestartet und gestoppt wurde, statt eine programmierte Dosis abzurufen.
+Zeitpunkte gibt es doppelt: `time` als Unix-Zeitstempel in Millisekunden für Berechnungen und `timeIso` als lesbare ISO-8601-Zeichenkette. `doseMode` und `doseIndex` stammen unverändert aus der Cloud; **Continuous** bedeutet, dass der Bezug manuell per Taste gestartet und gestoppt wurde.
 
 ### Beispiel `statistics.recent.json`
 
@@ -90,51 +149,28 @@ Zeitpunkte werden doppelt bereitgestellt: `time` als Unix-Zeitstempel in Millise
 ]
 ```
 
-### Manuelle Aktualisierung
+Nach jedem Bezug lädt der Adapter etwa zwölf Sekunden später automatisch nach, erkannt am Maschinenstatus `Brewing`. Es wird **keine Cloud-Rohantwort** gespeichert; in die Datenpunkte gelangen ausschließlich die hier aufgeführten Felder.
 
-`lamarzocco.0.commands.refreshStatistics` auf `true` setzen. Der Datenpunkt springt sofort quittiert auf `false` zurück und der Abruf startet. Nach einem Espressobezug lädt der Adapter zusätzlich etwa zwölf Sekunden nach Ende des Bezugs automatisch nach.
-
-### Datenschutz und Fehlerverhalten
-
-Es wird **keine Cloud-Rohantwort** gespeichert. In die Datenpunkte gelangen ausschließlich die oben aufgeführten, ausdrücklich freigegebenen Felder; unbekannte Felder der Cloud-Antwort werden verworfen.
-
-Ein Statistikfehler beeinträchtigt weder die Maschinensteuerung noch `info.connection`. Schlägt nur ein Teil fehl — etwa die Zähler, aber nicht die letzten Bezüge —, bleiben die zuletzt erfolgreichen Werte erhalten, statt mit Nullen überschrieben zu werden.
-
-## Modi Espresso und Cappuccino
-
-Cappuccino ist der Normalzustand: Maschine an, Dampfboiler an. Der Espresso-Modus schaltet ein, lässt den Dampfboiler aber aus — und gilt bewusst nur für diese eine Sitzung.
-
-| Datenpunkt | HTTP-Adresse | Wirkung |
-|---|---|---|
-| `commands.modeCappuccino` | `/api/mode/cappuccino` | an, mit Dampf |
-| `commands.modeEspresso` | `/api/mode/espresso` | an, ohne Dampf |
-
-Sobald die Maschine anschließend in den Standby geht — von Hand, über die App oder automatisch — schaltet der Adapter den Dampfboiler von selbst wieder ein. Beim nächsten Start ist also alles wie gewohnt. Ob eine solche Rückstellung aussteht, zeigt `control.steamRestorePending`; der Merker überlebt auch einen Neustart des Adapters.
-
-Abschalten lässt sich das im Reiter **La Marzocco Cloud** über die Option „Dampf nach Espresso-Modus beim Standby wieder einschalten".
+Ein Statistikfehler beeinträchtigt weder die Maschinensteuerung noch `info.connection`. Schlägt nur ein Teil fehl, bleiben die zuletzt erfolgreichen Werte erhalten, statt mit Nullen überschrieben zu werden.
 
 ## Push-Benachrichtigungen
 
-Nach jedem Bezug kann der Adapter eine Nachricht mit der Extraktionsdauer verschicken. Einstellbar im Reiter **Benachrichtigungen**, standardmäßig deaktiviert.
+Standardmäßig deaktiviert. Nach jedem Bezug verschickt der Adapter eine Nachricht mit der Extraktionsdauer.
 
-Unterstützt werden **Telegram, WhatsApp, Signal, Pushover, E-Mail und Discord**. Der Adapter verschickt nicht selbst, sondern übergibt die Nachricht per `sendTo` an den jeweiligen ioBroker-Adapter — dieser muss also installiert und eingerichtet sein.
+| Dienst | Benötigter Adapter | Empfänger |
+|---|---|---|
+| Telegram | `telegram` | leer lassen oder Benutzername |
+| WhatsApp | `whatsapp-cmb` | Telefonnummer, z. B. `+49…` |
+| Signal | `signal-cmb` | Telefonnummer, z. B. `+49…` |
+| Pushover | `pushover` | leer lassen |
+| E-Mail | `email` | E-Mail-Adresse |
+| Discord | `discord` | Kanal- oder Benutzer-ID |
 
-| Dienst | Benötigter Adapter | Vorbelegte Instanz | Empfänger |
-|---|---|---|---|
-| Telegram | `telegram` | `telegram.0` | leer lassen oder Benutzername |
-| WhatsApp | `whatsapp-cmb` | `whatsapp-cmb.0` | Telefonnummer, z. B. `+49…` |
-| Signal | `signal-cmb` | `signal-cmb.0` | Telefonnummer, z. B. `+49…` |
-| Pushover | `pushover` | `pushover.0` | leer lassen |
-| E-Mail | `email` | `email.0` | E-Mail-Adresse |
-| Discord | `discord` | `discord.0` | Kanal- oder Benutzer-ID |
+Der Adapter verschickt nicht selbst, sondern übergibt die Nachricht per `sendTo` an den jeweiligen ioBroker-Adapter — dieser muss installiert und eingerichtet sein. Die **Ziel-Instanz wird automatisch vorbelegt**, und ein Knopf mit dem Namen des benötigten Adapters führt zur Adapterliste.
 
-Bei der Auswahl des Dienstes wird die **Ziel-Instanz automatisch passend vorbelegt**. Darunter erscheint ein Knopf mit dem Namen des benötigten Adapters, der zur Adapterliste führt — nur nötig, wenn dieser noch nicht installiert ist.
+Zwei Voraussetzungen: Die **Statistiken müssen aktiviert** sein, denn von dort stammt die Extraktionsdauer, und der Nachrichten-Adapter muss laufen. WhatsApp und Signal setzen zusätzlich eine einmalige Freischaltung beim Dienst CallMeBot voraus.
 
-WhatsApp und Signal laufen über den Dienst **CallMeBot**, weil eine direkte Anbindung nicht möglich ist. Dort ist eine einmalige Freischaltung nötig, deren Schlüssel im jeweiligen Adapter hinterlegt wird.
-
-Zwei Voraussetzungen: Die **Statistiken müssen aktiviert** sein, denn von dort stammt die Extraktionsdauer. Und der Nachrichten-Adapter muss laufen.
-
-Der Text ist frei wählbar. Voreingestellt ist `Espresso fertig: {seconds} s um {time} Uhr`. Verfügbare Platzhalter:
+Der Text ist frei wählbar, voreingestellt ist `Espresso fertig: {seconds} s um {time} Uhr`:
 
 | Platzhalter | Inhalt |
 |---|---|
@@ -145,37 +181,38 @@ Der Text ist frei wählbar. Voreingestellt ist `Espresso fertig: {seconds} s um 
 | `{doseMode}`, `{doseIndex}` | Dosiermodus |
 | `{machine}` | Name der Maschine |
 
-Zum Prüfen der Einrichtung gibt es im Reiter **Benachrichtigungen** den Knopf **Testnachricht senden**; er nutzt die gespeicherten Einstellungen und meldet Erfolg oder Fehlergrund direkt im Dialog. Alternativ `commands.testNotification`: auf `true` setzen, und der Adapter schickt sofort eine Testnachricht — mit dem letzten echten Bezug oder mit Beispielwerten. Sie trägt den Vorsatz `[Test]` und verschiebt den zuletzt gemeldeten Bezug nicht, der nächste echte Espresso wird also trotzdem gemeldet.
+Unbekannte Platzhalter bleiben sichtbar stehen, damit ein Tippfehler auffällt.
 
-Die reguläre Nachricht kommt etwa zwölf Sekunden nach Ende des Bezugs, weil der Adapter dann die Statistik nachlädt. Nach einem Neustart wird ein bereits bekannter Bezug nicht erneut gemeldet. Fehler des Nachrichten-Adapters landen in `notifications.lastError` und beeinträchtigen weder die Maschine noch die Statistik.
-
-## Sprachen
-
-Sämtliche Beschriftungen, Hilfetexte und Erklärungen liegen auf **Deutsch, Englisch, Italienisch, Spanisch und Französisch** vor. Welche Sprache die Konfigurationsoberfläche verwendet, bestimmt die Spracheinstellung der ioBroker-Admin-Oberfläche — die Beschriftungen der Eingabefelder folgen ihr automatisch.
-
-Der Reiter **Anleitung** hat zusätzlich ein eigenes Auswahlfeld. Damit lässt sich der Anleitungstext unabhängig von der Admin-Sprache umschalten, etwa um jemandem eine Erklärung in seiner Sprache zu zeigen. Die Feldbeschriftungen selbst kann dieses Auswahlfeld nicht ändern; dafür ist die Admin-Spracheinstellung zuständig.
-
-## Name in ioBroker
-
-Der sichtbare Produktname lautet **La Marzocco**. Die technische Adapter-ID `lamarzocco` und der Namespace `lamarzocco.0` müssen entsprechend den ioBroker- und npm-Namensregeln kleingeschrieben bleiben.
+Zum Prüfen der Einrichtung gibt es im Reiter **Benachrichtigungen** den Knopf **Testnachricht senden**; er meldet Erfolg oder Fehlergrund direkt im Dialog. Die Testnachricht trägt den Vorsatz `[Test]` und verschiebt den zuletzt gemeldeten Bezug nicht. Nach einem Neustart wird ein bereits bekannter Bezug nicht erneut gemeldet, und ein Ausfall des Messengers landet nur in `notifications.lastError`.
 
 ## Lokale HTTP-API
 
-Nach Aktivierung in der Adapterkonfiguration:
+Optional, für macOS-Kurzbefehle. Nach der Aktivierung im Reiter **Mac-Kurzbefehl** steht die fertige Basisadresse im Datenpunkt `info.httpApiUrl`.
 
-```text
-GET http://IOBROKER-IP:32123/api/power/on?token=DEIN_TOKEN
-GET http://IOBROKER-IP:32123/api/power/off?token=DEIN_TOKEN
-GET http://IOBROKER-IP:32123/api/steam/on?token=DEIN_TOKEN
-GET http://IOBROKER-IP:32123/api/steam/off?token=DEIN_TOKEN
-GET http://IOBROKER-IP:32123/api/status?token=DEIN_TOKEN
-```
+| Adresse | Wirkung |
+|---|---|
+| `/api/power/on` | Maschine einschalten |
+| `/api/power/off` | Maschine in Standby |
+| `/api/steam/on`, `/api/steam/off` | Dampfboiler ein oder aus |
+| `/api/mode/cappuccino` | einschalten mit Dampf |
+| `/api/mode/espresso` | einschalten ohne Dampf, Dampf-Rückstellung vormerken |
+| `/api/status` | Zustand als JSON, schaltet nichts |
 
-Alternativ kann das Token als Header gesendet werden:
+Alle Adressen werden mit `GET` aufgerufen. Das Token gehört in die Kopfzeile, nicht in die Adresse:
 
 ```text
 Authorization: Bearer DEIN_TOKEN
 ```
+
+Ohne gültiges Token antwortet der Endpunkt mit `401`, bei fehlender Cloud-Verbindung mit `503`.
+
+**Sicherheit:** Die Verbindung läuft bewusst ohne TLS und gehört ausschließlich ins vertrauenswürdige Heimnetz. Gib den Port niemals im Router nach außen frei. Wer das Token kennt, kann die Maschine schalten. Benutzername, Passwort und API-Token werden von ioBroker als `encryptedNative` und `protectedNative` behandelt.
+
+## Sprachen
+
+Sämtliche Beschriftungen, Hilfetexte und Erklärungen liegen auf **Deutsch, Englisch, Italienisch, Spanisch und Französisch** vor. Welche Sprache die Konfigurationsoberfläche verwendet, bestimmt die Spracheinstellung der ioBroker-Admin-Oberfläche.
+
+Der Reiter **Anleitung** hat zusätzlich ein eigenes Auswahlfeld, mit dem sich der Anleitungstext unabhängig davon umschalten lässt.
 
 ## Entwicklung
 
@@ -185,28 +222,33 @@ npm run lint       # ESLint
 npm test           # Unit-Tests (node --test) und ioBroker-Paketprüfung (mocha)
 ```
 
-Beide Testläufe und der Lint laufen bei jedem Push über GitHub Actions gegen Node.js 20, 22 und 24. Das Adapter-Symbol wird von `tools/make-icon.py` erzeugt (benötigt Pillow); das Ergebnis liegt versioniert unter `admin/lamarzocco.png`.
+Lint und beide Testläufe laufen bei jedem Push über GitHub Actions gegen Node.js 20, 22 und 24.
 
-Nach jeder Versionsänderung in der `io-package.json` muss der Repository-Katalog neu erzeugt werden, sonst schlägt der Abgleichtest fehl:
+Drei Dateien werden erzeugt und dürfen nicht von Hand bearbeitet werden — jeweils abgesichert durch einen Abgleichtest:
 
 ```bash
 node tools/make-repo-json.js
+node tools/make-help-panel.js
+python3 tools/make-icon.py admin/lamarzocco.png
 ```
 
 ## Entwicklungsstand
 
-Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 änderte ausschließlich Icon, Metadaten und Dokumentation, Version 0.1.4 ergänzte die Bestätigungspflicht für den Haftungsausschluss.
+An einer echten Linea Micra mit Node.js 22 und js-controller 7 überprüft:
 
-Version 0.5.0 entfernt den Tagesverlauf, der in der Praxis nicht gebraucht wurde. Version 0.4.1 bricht laufende Cloud-Anfragen beim Beenden ab und schreibt den Verbindungsstatus erst, wenn dessen Objekt existiert. Version 0.4.0 fokussierte die Benachrichtigungsdienste und belegt die Ziel-Instanz automatisch vor. Version 0.3.2 korrigierte zwei Stellen der Anleitung zum manuellen Schalten. Version 0.3.1 ergänzte einen Testknopf für Benachrichtigungen. Version 0.3.0 ergänzte die beiden Modi sowie die Push-Benachrichtigung. Version 0.2.2 schrieb die Anleitung für Einsteiger neu: kurze nummerierte Schritte, ein komplett durchgerechnetes Beispiel für den Mac-Kurzbefehl und ein Abschnitt zur Fehlersuche. Version 0.2.1 stellte die gesamte Konfigurationsoberfläche auf Deutsch, Englisch, Italienisch, Spanisch und Französisch bereit und erweitert den Anleitungs-Reiter deutlich. Version 0.2.0 ergänzte die Statistikfunktion sowie den Anleitungs-Reiter. Die Cloud- und Steuerungslogik für Power, Standby und Dampfboiler ist dabei unverändert geblieben; die Statistik läuft in eigenen Timern und kann die Maschinensteuerung nicht blockieren.
+- Anmeldung, Maschinenerkennung, Ein- und Ausschalten, Dampfboiler
+- Espresso- und Cappuccino-Modus
+- Statistiken: Gesamtzähler und letzte Bezüge stimmen mit der offiziellen App überein
+- Push-Benachrichtigung über Telegram, einschließlich Testknopf
 
-Version 0.1.8 behebt eine js-controller-Warnung beim Start: Objekte werden jetzt vor dem ersten State-Schreiben angelegt. Version 0.1.7 ergänzte eine von Admin verlangte Pflichtangabe in der Konfigurationsbeschreibung. Version 0.1.6 behob einen Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters.
+Nicht unter realen Bedingungen erprobt sind die Zustellwege für WhatsApp, Signal, Pushover, E-Mail und Discord. Deren Nachrichtenformate sind durch Tests abgedeckt, aber nicht an einem laufenden Dienst überprüft.
 
-Version 0.1.5 überarbeitet die Fehlerbehandlung: Der Adapter wiederholt nach fünf aufeinanderfolgenden fehlgeschlagenen Abfragen die Maschinenerkennung, übernimmt die Token-Laufzeit aus der Cloud-Antwort, veröffentlicht unter `info.httpApiUrl` eine tatsächlich erreichbare Adresse und meldet verworfene Schaltbefehle, statt sie stillschweigend zu ignorieren. Die gesendeten Cloud-Befehle selbst sind seit 0.1.2 unverändert.
-
-Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
+Version 0.5.0 ist der aktuelle Stand. Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Veröffentlichungshinweis
 
-Die Paketmetadaten verweisen auf `https://github.com/mrandreschmitz/ioBroker.lamarzocco`. Damit der Readme-Link im Admin und die in `extIcon` hinterlegte Symboladresse auflösen, muss der Quellcode unter dieser Adresse im Branch `main` tatsächlich veröffentlicht sein. Bis dahin bleibt die Installation aus der mitgelieferten `.tgz`-Datei der vorgesehene Weg.
+Das Paket ist nicht auf npm veröffentlicht. Der Repository-Eintrag in ioBroker zeigt daher zwar die verfügbare Version an, kann den Adapter aber nicht installieren — dafür dient die `.tgz`-Datei.
 
 Als Adapter-Symbol dient eine eigens für dieses Projekt erstellte Espressotasse in einer neutralen Schwarz-Weiß-Palette; das Erzeugungsskript liegt unter `tools/make-icon.py`. Es wird kein Bildmaterial von La Marzocco verwendet. La Marzocco und das Marzocco-Löwenzeichen sind Marken von La Marzocco S.r.l. Dieses inoffizielle Projekt ist weder mit La Marzocco S.r.l. verbunden noch von ihr unterstützt.
+
+Die technische Umsetzung des Cloud-Protokolls wurde vom MIT-lizenzierten Projekt `zweckj/pylamarzocco` informiert; Einzelheiten stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
