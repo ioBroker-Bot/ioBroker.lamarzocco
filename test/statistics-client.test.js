@@ -62,22 +62,6 @@ test('the last coffee endpoint carries the days parameter', async () => {
     );
 });
 
-test('the trend endpoint URL-encodes the time zone', async () => {
-    const { calls, client } = createClient(() => jsonResponse({
-        output: { days: 30, timezone: 'Europe/Berlin', coffees: [] },
-    }));
-
-    await client.getCoffeeAndFlushTrend('MR123456', 30, 'Europe/Berlin');
-
-    const statsCall = calls.find((call) => call.url.includes('/stats/'));
-    assert.equal(
-        statsCall.url,
-        'https://lion.lamarzocco.io/api/customer-app/things/MR123456/stats/COFFEE_AND_FLUSH_TREND/1'
-        + '?days=30&timezone=Europe%2FBerlin',
-    );
-    assert.doesNotMatch(statsCall.url, /timezone=Europe\/Berlin/, 'the slash must not stay raw');
-});
-
 test('the serial number is URL-encoded', async () => {
     const { calls, client } = createClient(() => jsonResponse({ output: { totalCoffee: 1, totalFlush: 1 } }));
 
@@ -106,6 +90,8 @@ test('invalid arguments are rejected before any request is sent', async () => {
 
     await assert.rejects(client.getCoffeeAndFlushCounter('   '), /serial number/);
     await assert.rejects(client.getExtendedStatistics('MR123456', 'SOMETHING_ELSE'), /Unsupported statistics widget/);
+    // The daily trend was removed, so its widget is no longer accepted either.
+    await assert.rejects(client.getExtendedStatistics('MR123456', 'COFFEE_AND_FLUSH_TREND'), /Unsupported statistics widget/);
     assert.equal(calls.filter((call) => call.url.includes('/stats/')).length, 0);
 });
 

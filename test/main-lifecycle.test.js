@@ -15,6 +15,7 @@ class MockAdapter extends EventEmitter {
         this.stateWrites = [];
         this.objectExtensions = [];
         this.objects = new Map();
+        this.deletedObjects = [];
         this.sentMessages = [];
         this.replies = [];
         this.sendToShouldFail = false;
@@ -49,6 +50,11 @@ class MockAdapter extends EventEmitter {
 
     async getObjectAsync(id) {
         return this.objects.get(id) || null;
+    }
+
+    async delObjectAsync(id) {
+        this.deletedObjects.push(id);
+        this.objects.delete(id);
     }
 
     sendTo(instance, command, message, callback) {
@@ -347,7 +353,7 @@ test('ensureObjects creates complete bilingual names and suitable UI roles', asy
 
     // 26 base objects plus the statistics tree; indexed slots only exist
     // when statistics are enabled, which they are not in this fixture.
-    assert.equal(adapter.objectExtensions.length, 61);
+    assert.equal(adapter.objectExtensions.length, 56);
     for (const { id, object } of adapter.objectExtensions) {
         assert.equal(typeof object.common.name, 'object', `${id} must have a translated name`);
         assert.ok(object.common.name.de, `${id} must have a German name`);
@@ -667,7 +673,7 @@ test('startHttpApi discards a server that fails to listen', async () => {
 const STATS_TIME = 1785143220000;
 
 function statisticsClient(overrides = {}) {
-    const calls = { counter: 0, recent: 0, trend: 0 };
+    const calls = { counter: 0, recent: 0 };
     const client = {
         calls,
         async registerClientIfNeeded() {},
@@ -691,10 +697,6 @@ function statisticsClient(overrides = {}) {
                 ],
             };
         },
-        async getCoffeeAndFlushTrend() {
-            calls.trend += 1;
-            return { days: 7, timezone: 'UTC', coffees: [{ timestamp: STATS_TIME, value: 4 }] };
-        },
         ...overrides,
     };
     clientFactory = () => client;
@@ -707,8 +709,6 @@ function statisticsAdapter(config = {}) {
         statisticsInterval: 300,
         statisticsDays: 7,
         statisticsMaxEntries: 3,
-        statisticsTrendEnabled: false,
-        statisticsTimezone: '',
         ...config,
     });
 }
@@ -720,7 +720,7 @@ test('disabled statistics never reach the statistics endpoints', async () => {
     await adapter.onReady();
     await adapter.onStateChange(`${adapter.namespace}.commands.refreshStatistics`, { val: true, ack: false });
 
-    assert.deepEqual(client.calls, { counter: 0, recent: 0, trend: 0 });
+    assert.deepEqual(client.calls, { counter: 0, recent: 0 });
     assert.equal(adapter.statisticsTimer, null, 'no statistics timer is armed');
     assert.equal(adapter.states.get('info.connection').val, true, 'the machine still works normally');
     assert.equal(adapter.states.get('commands.refreshStatistics').val, false);
@@ -735,12 +735,10 @@ test('enabled statistics fetch once on startup and publish the parsed values', a
 
     assert.equal(client.calls.counter, 1);
     assert.equal(client.calls.recent, 1);
-    assert.equal(client.calls.trend, 0, 'the trend stays off unless enabled');
 
     assert.equal(adapter.states.get('statistics.available').val, true);
     assert.equal(adapter.states.get('statistics.counterAvailable').val, true);
     assert.equal(adapter.states.get('statistics.recentAvailable').val, true);
-    assert.equal(adapter.states.get('statistics.trendAvailable').val, false);
     assert.equal(adapter.states.get('statistics.totalCoffee').val, 440);
     assert.equal(adapter.states.get('statistics.totalFlush').val, 437);
     assert.equal(adapter.states.get('statistics.recent.count').val, 2);
@@ -851,63 +849,6 @@ test('a recent failure keeps the successfully fetched counters', async () => {
     assert.equal(adapter.states.get('statistics.totalCoffee').val, 440);
     assert.equal(adapter.states.get('statistics.recent.count'), undefined, 'previous list untouched');
     assert.match(adapter.states.get('statistics.lastError').val, /recent unavailable/);
-});
-
-test('a trend failure discards neither counters nor extractions', async () => {
-    statisticsClient({
-        async getCoffeeAndFlushTrend() {
-            throw new Error('trend unavailable');
-        },
-    });
-    const adapter = statisticsAdapter({ statisticsTrendEnabled: true });
-
-    await adapter.onReady();
-
-    assert.equal(adapter.states.get('statistics.available').val, true, 'counter and recent decide availability');
-    assert.equal(adapter.states.get('statistics.totalCoffee').val, 440);
-    assert.equal(adapter.states.get('statistics.recent.count').val, 2);
-    assert.equal(adapter.states.get('statistics.trendAvailable').val, false);
-    assert.ok(adapter.states.get('statistics.lastUpdate').val > 0);
-    assert.match(adapter.states.get('statistics.lastError').val, /trend unavailable/);
-});
-
-test('an enabled trend is fetched with days and the resolved time zone', async () => {
-    let received = null;
-    const client = statisticsClient({
-        async getCoffeeAndFlushTrend(serialNumber, days, timezone) {
-            client.calls.trend += 1;
-            received = { serialNumber, days, timezone };
-            return { days, timezone, coffees: [{ timestamp: STATS_TIME, value: 4 }] };
-        },
-    });
-    const adapter = statisticsAdapter({ statisticsTrendEnabled: true, statisticsTimezone: 'Europe/Berlin' });
-
-    await adapter.onReady();
-
-    assert.deepEqual(received, { serialNumber: 'MR123456', days: 7, timezone: 'Europe/Berlin' });
-    assert.equal(adapter.states.get('statistics.trendAvailable').val, true);
-    assert.equal(adapter.states.get('statistics.trend.days').val, 7);
-    assert.equal(adapter.states.get('statistics.trend.timezone').val, 'Europe/Berlin');
-    assert.deepEqual(JSON.parse(adapter.states.get('statistics.trend.json').val), [
-        { timestamp: STATS_TIME, timeIso: new Date(STATS_TIME).toISOString(), value: 4 },
-    ]);
-});
-
-test('an invalid time zone falls back to UTC without breaking the run', async () => {
-    let received = null;
-    const client = statisticsClient({
-        async getCoffeeAndFlushTrend(serialNumber, days, timezone) {
-            client.calls.trend += 1;
-            received = timezone;
-            return { days, timezone, coffees: [] };
-        },
-    });
-    const adapter = statisticsAdapter({ statisticsTrendEnabled: true, statisticsTimezone: 'Nicht/Existent' });
-
-    await adapter.onReady();
-
-    assert.equal(received, 'UTC');
-    assert.equal(adapter.states.get('statistics.available').val, true);
 });
 
 test('concurrent refreshes never run two cloud rounds in parallel', async () => {
@@ -1022,7 +963,7 @@ test('the statistics timer is recursive and stops after unload', async () => {
 
 test('statistics writes use ack true and never precede their objects', async () => {
     statisticsClient();
-    const adapter = statisticsAdapter({ statisticsTrendEnabled: true });
+    const adapter = statisticsAdapter();
 
     await adapter.onReady();
 
@@ -1525,4 +1466,29 @@ test('an older client without the abort method does not break the shutdown', asy
 
     await new Promise((resolve) => adapter.onUnload(resolve));
     assert.equal(adapter.stopping, true);
+});
+
+test('the obsolete trend objects are removed from an existing installation', async () => {
+    clientFactory = () => ({});
+    const adapter = configuredAdapter();
+    // Simulate an installation that still carries the 0.4.x trend objects.
+    for (const id of ['statistics.trend', 'statistics.trend.days', 'statistics.trend.timezone', 'statistics.trend.json', 'statistics.trendAvailable']) {
+        adapter.objects.set(id, { type: 'state', common: {}, native: {} });
+    }
+
+    await adapter.onReady();
+
+    for (const id of ['statistics.trend', 'statistics.trend.days', 'statistics.trend.timezone', 'statistics.trend.json', 'statistics.trendAvailable']) {
+        assert.equal(adapter.objects.has(id), false, `${id} should be gone`);
+    }
+    assert.ok(adapter.logMessages.info.some((message) => /Removed obsolete object/.test(message)));
+});
+
+test('a fresh installation has nothing obsolete to remove', async () => {
+    clientFactory = () => ({});
+    const adapter = configuredAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(adapter.deletedObjects.length, 0);
 });

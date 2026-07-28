@@ -5,9 +5,7 @@ const test = require('node:test');
 const {
     formatIsoTimestamp,
     parseCoffeeAndFlushCounter,
-    parseCoffeeAndFlushTrend,
     parseLastCoffees,
-    resolveStatisticsTimezone,
 } = require('../lib/statistics');
 
 // All fixtures are synthetic: no real serial numbers or account data.
@@ -127,61 +125,6 @@ test('the recent parser never leaks unknown fields', () => {
     assert.deepEqual(Object.keys(entry).sort(), [
         'doseIndex', 'doseMode', 'doseValueNumerator', 'extractionSeconds', 'time', 'timeIso',
     ]);
-});
-
-test('the trend parser normalises and sorts ascending', () => {
-    const parsed = parseCoffeeAndFlushTrend({
-        days: 30,
-        timezone: 'Europe/Berlin',
-        coffees: [
-            { timestamp: 1785000000000 + 86_400_000, value: 2 },
-            { timestamp: 1785000000000, value: 4 },
-        ],
-    });
-    assert.equal(parsed.days, 30);
-    assert.equal(parsed.timezone, 'Europe/Berlin');
-    assert.deepEqual(parsed.coffees.map((entry) => entry.value), [4, 2]);
-    assert.equal(parsed.coffees[0].timeIso, new Date(1785000000000).toISOString());
-});
-
-test('the trend parser drops invalid entries and allows an empty trend', () => {
-    const parsed = parseCoffeeAndFlushTrend({
-        days: 7,
-        timezone: 'UTC',
-        coffees: [
-            { timestamp: 1785000000000, value: 4 },
-            { timestamp: 0, value: 4 },
-            { timestamp: 1785000000000, value: -1 },
-            { value: 3 },
-            null,
-        ],
-    });
-    assert.equal(parsed.coffees.length, 1);
-    assert.deepEqual(parseCoffeeAndFlushTrend({ days: 7, timezone: 'UTC', coffees: [] }).coffees, []);
-    assert.throws(() => parseCoffeeAndFlushTrend({ days: 7 }), /coffees/);
-});
-
-test('the trend parser handles missing days and timezone defensively', () => {
-    const parsed = parseCoffeeAndFlushTrend({ coffees: [] });
-    assert.equal(parsed.days, 0);
-    assert.equal(parsed.timezone, '');
-});
-
-test('an invalid time zone falls back to UTC with a warning', () => {
-    const warnings = [];
-    const logger = { warn: (message) => warnings.push(message) };
-    assert.equal(resolveStatisticsTimezone('Nicht/Existent', logger), 'UTC');
-    assert.equal(warnings.length, 1);
-    assert.match(warnings[0], /UTC/);
-});
-
-test('a configured valid time zone is kept and an empty one resolves automatically', () => {
-    assert.equal(resolveStatisticsTimezone('Europe/Berlin'), 'Europe/Berlin');
-    assert.equal(resolveStatisticsTimezone('  Europe/Berlin  '), 'Europe/Berlin');
-
-    const systemTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    assert.equal(resolveStatisticsTimezone(''), systemTimezone);
-    assert.equal(resolveStatisticsTimezone(undefined), systemTimezone);
 });
 
 test('formatIsoTimestamp returns an empty string for unusable input', () => {

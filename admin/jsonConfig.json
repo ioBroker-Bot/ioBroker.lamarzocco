@@ -3538,11 +3538,11 @@
         "_statisticsInfo": {
           "type": "staticText",
           "text": {
-            "en": "Reads coffee and flush counters, recent extractions and an optional trend from an undocumented cloud endpoint. Disabled by default so an update does not create additional cloud requests unasked.",
-            "de": "Liest Kaffee- und Spülzähler, die letzten Bezüge sowie optional einen Verlauf über eine nicht dokumentierte Cloud-Schnittstelle. Standardmäßig deaktiviert, damit ein Update nicht ungefragt zusätzliche Cloud-Anfragen erzeugt.",
-            "it": "Legge i contatori di caffè e risciacqui, le ultime erogazioni e facoltativamente un andamento tramite un'interfaccia cloud non documentata. Disattivato per impostazione predefinita, così un aggiornamento non genera richieste cloud aggiuntive senza chiedere.",
-            "es": "Lee los contadores de café y enjuagues, las últimas extracciones y opcionalmente un histórico a través de una interfaz de nube no documentada. Desactivado por defecto para que una actualización no genere peticiones adicionales sin preguntar.",
-            "fr": "Lit les compteurs de cafés et de rinçages, les dernières extractions et éventuellement un historique via une interface cloud non documentée. Désactivé par défaut afin qu'une mise à jour ne génère pas de requêtes supplémentaires sans demander."
+            "de": "Liest die Gesamtzähler für Kaffee und Spülungen sowie die letzten Bezüge mit Extraktionsdauer über eine nicht dokumentierte Cloud-Schnittstelle. Standardmäßig deaktiviert, damit ein Update nicht ungefragt zusätzliche Cloud-Anfragen erzeugt.",
+            "en": "Reads the total coffee and flush counters and the recent extractions including their duration through an undocumented cloud interface. Disabled by default so an update does not create additional cloud requests unasked.",
+            "it": "Legge i contatori totali di caffè e risciacqui e le ultime erogazioni con la durata, tramite un'interfaccia cloud non documentata. Disattivato per impostazione predefinita, così un aggiornamento non genera richieste aggiuntive senza chiedere.",
+            "es": "Lee los contadores totales de café y enjuagues y las últimas extracciones con su duración a través de una interfaz de nube no documentada. Desactivado por defecto para que una actualización no genere peticiones adicionales sin preguntar.",
+            "fr": "Lit les compteurs totaux de cafés et de rinçages ainsi que les dernières extractions avec leur durée via une interface cloud non documentée. Désactivé par défaut afin qu'une mise à jour ne génère pas de requêtes supplémentaires sans demander."
           }
         },
         "statisticsEnabled": {
@@ -3606,42 +3606,6 @@
           "min": 1,
           "max": 20,
           "hidden": "!data.statisticsEnabled",
-          "newLine": true,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 6,
-          "xl": 6
-        },
-        "statisticsTrendEnabled": {
-          "type": "checkbox",
-          "label": {
-            "en": "Also read the statistics trend",
-            "de": "Statistikverlauf zusätzlich abrufen",
-            "it": "Recupera anche l'andamento statistico",
-            "es": "Obtener también el histórico estadístico",
-            "fr": "Récupérer aussi l'historique statistique"
-          },
-          "hidden": "!data.statisticsEnabled",
-          "newLine": true
-        },
-        "statisticsTimezone": {
-          "type": "text",
-          "label": {
-            "en": "Time zone",
-            "de": "Zeitzone",
-            "it": "Fuso orario",
-            "es": "Zona horaria",
-            "fr": "Fuseau horaire"
-          },
-          "help": {
-            "en": "Optional IANA time zone, for example Europe/Berlin. Leave empty for automatic detection; invalid values fall back to UTC.",
-            "de": "Optionale IANA-Zeitzone, zum Beispiel Europe/Berlin. Leer bedeutet automatische Erkennung; bei ungültiger Eingabe wird UTC verwendet.",
-            "it": "Fuso orario IANA facoltativo, ad esempio Europe/Berlin. Vuoto significa rilevamento automatico; con un valore non valido viene usato UTC.",
-            "es": "Zona horaria IANA opcional, por ejemplo Europe/Berlin. Vacío significa detección automática; con un valor no válido se usa UTC.",
-            "fr": "Fuseau horaire IANA facultatif, par exemple Europe/Berlin. Vide signifie détection automatique ; une valeur invalide entraîne l'utilisation d'UTC."
-          },
-          "hidden": "!data.statisticsEnabled || !data.statisticsTrendEnabled",
           "newLine": true,
           "xs": 12,
           "sm": 12,

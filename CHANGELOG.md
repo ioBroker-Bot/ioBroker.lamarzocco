@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0 (2026-07-28)
+
+- Removed the daily trend. It fetched an additional cloud endpoint every interval to deliver per-day totals, which turned out not to be needed, and its label was easily mistaken for the list of recent extractions.
+- Gone with it: the `statisticsTrendEnabled` and `statisticsTimezone` settings, the `statistics.trend.*` states, `statistics.trendAvailable`, the trend endpoint in the client and the trend parser including the time zone resolution.
+- Existing installations are cleaned up on start: the now unused trend objects are deleted instead of being left behind showing values that never update again.
+- The statistics description no longer promises a trend.
+- Untouched: the total counters, the recent extractions, `commands.refreshStatistics` and the post-brew refresh.
+
 ## 0.4.1 (2026-07-28)
 
 Two defensive fixes for shutdown, no new features.

@@ -8,13 +8,13 @@
 
 ## Variante A: Paket auf den ioBroker-Rechner kopieren
 
-1. Die Datei `iobroker.lamarzocco-0.4.1.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
+1. Die Datei `iobroker.lamarzocco-0.5.0.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
 2. Per SSH anmelden.
 3. Ausführen:
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.4.1.tgz
+sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.5.0.tgz
 sudo -u iobroker iobroker upload lamarzocco
 sudo -u iobroker iobroker add lamarzocco
 ```
@@ -39,7 +39,7 @@ openssl rand -hex 24
 
 ## Statistiken einrichten
 
-1. Adapter wie oben beschrieben auf 0.4.1 aktualisieren und die Instanz neu starten.
+1. Adapter wie oben beschrieben auf 0.5.0 aktualisieren und die Instanz neu starten.
 2. In der Adapterkonfiguration den Reiter **Statistiken** öffnen und **Statistiken aktivieren** ankreuzen.
 3. **Statistikintervall** zunächst bei 300 Sekunden belassen.
 4. **Zeitraum** auf 7 Tage setzen.
@@ -62,7 +62,6 @@ lamarzocco.0.statistics.recent.espresso01.extractionSeconds
 9. Einen Espresso beziehen.
 10. Prüfen, ob der neue Bezug erscheint — automatisch etwa zwölf Sekunden nach Ende des Bezugs, spätestens beim nächsten Statistikintervall.
 11. `lamarzocco.0.commands.refreshStatistics` auf `true` setzen und prüfen, dass der Wert sofort auf `false` zurückspringt und `statistics.lastAttempt` sich aktualisiert.
-12. Optional den **Statistikverlauf** aktivieren und bei Bedarf eine Zeitzone wie `Europe/Berlin` eintragen.
 
 Hinweis: Die Statistiken nutzen eine nicht öffentlich dokumentierte Cloud-Schnittstelle. Ein Statistikfehler beeinträchtigt die Maschinensteuerung nicht.
 

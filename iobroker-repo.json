@@ -1,12 +1,16 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.5.0": {
+        "en": "Removed the daily trend including its settings and states; existing installations are cleaned up on start. Counters and recent extractions are unaffected.",
+        "de": "Tagesverlauf samt Einstellungen und Datenpunkten entfernt; bestehende Installationen werden beim Start aufgeräumt. Zähler und letzte Bezüge bleiben unverändert."
+      },
       "0.4.1": {
         "en": "Pending cloud requests are now aborted on shutdown, and the connection state is no longer written before its object exists.",
         "de": "Laufende Cloud-Anfragen werden beim Beenden abgebrochen, und der Verbindungsstatus wird nicht mehr geschrieben, bevor sein Objekt existiert."

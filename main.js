@@ -5,12 +5,7 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const utils = require('@iobroker/adapter-core');
 const { LaMarzoccoClient, LaMarzoccoError } = require('./lib/lamarzocco-client');
-const {
-    parseCoffeeAndFlushCounter,
-    parseCoffeeAndFlushTrend,
-    parseLastCoffees,
-    resolveStatisticsTimezone,
-} = require('./lib/statistics');
+const { parseCoffeeAndFlushCounter, parseLastCoffees } = require('./lib/statistics');
 const { buildMessage, buildNotification } = require('./lib/notifications');
 
 const RECONNECT_BASE_DELAY_MS = 15_000;
@@ -22,6 +17,14 @@ const POLL_FAILURES_BEFORE_REDISCOVERY = 5;
 const POST_BREW_STATISTICS_DELAY_MS = 12_000;
 const BREWING_MACHINE_STATUS = 'Brewing';
 const STATISTICS_MAX_SLOTS = 20;
+// Dropped with the daily trend in 0.5.0; removed from existing installations.
+const OBSOLETE_OBJECT_IDS = [
+    'statistics.trend.days',
+    'statistics.trend.timezone',
+    'statistics.trend.json',
+    'statistics.trend',
+    'statistics.trendAvailable',
+];
 const STATISTICS_ERROR_TEXT_LIMIT = 200;
 const EMPTY_ESPRESSO_FIELDS = {
     valid: false,
@@ -144,6 +147,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             await this.setConnectionState(false);
             await this.setStateAsync('statistics.recent.slotCount', this.statisticsSlotCount, true);
             await this.blankObsoleteEspressoSlots();
+            await this.removeObsoleteObjects();
             await this.restorePersistedFlags();
 
             if (!await this.ensureDisclaimerAccepted()) {
@@ -195,10 +199,6 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
     isStatisticsEnabled() {
         return this.readBooleanConfig('statisticsEnabled');
-    }
-
-    isStatisticsTrendEnabled() {
-        return this.isStatisticsEnabled() && this.readBooleanConfig('statisticsTrendEnabled');
     }
 
     statisticsIntervalSeconds() {
@@ -368,7 +368,6 @@ class LaMarzoccoAdapter extends utils.Adapter {
             ['statistics.available', 'state', { name: { de: 'Statistiken verfügbar', en: 'Statistics available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
             ['statistics.counterAvailable', 'state', { name: { de: 'Zähler verfügbar', en: 'Counters available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
             ['statistics.recentAvailable', 'state', { name: { de: 'Letzte Bezüge verfügbar', en: 'Recent extractions available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
-            ['statistics.trendAvailable', 'state', { name: { de: 'Verlauf verfügbar', en: 'Trend available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
             ['statistics.lastAttempt', 'state', { name: { de: 'Letzter Abrufversuch', en: 'Last attempt' }, type: 'number', role: 'value.time', read: true, write: false }],
             ['statistics.lastUpdate', 'state', { name: { de: 'Letzte erfolgreiche Aktualisierung', en: 'Last successful update' }, type: 'number', role: 'value.time', read: true, write: false }],
             ['statistics.lastError', 'state', { name: { de: 'Letzter Statistikfehler', en: 'Last statistics error' }, type: 'string', role: 'text', read: true, write: false }],
@@ -383,10 +382,6 @@ class LaMarzoccoAdapter extends utils.Adapter {
             ['statistics.recent.slotCount', 'state', { name: { de: 'Konfigurierte Anzahl Slots', en: 'Configured slot count' }, type: 'number', role: 'value', read: true, write: false }],
             ['statistics.recent.json', 'state', { name: { de: 'Letzte Bezüge (JSON)', en: 'Recent extractions (JSON)' }, type: 'string', role: 'json', read: true, write: false }],
 
-            ['statistics.trend', 'channel', { name: { de: 'Verlauf', en: 'Trend' } }],
-            ['statistics.trend.days', 'state', { name: { de: 'Zeitraum in Tagen', en: 'Period in days' }, type: 'number', role: 'value', read: true, write: false }],
-            ['statistics.trend.timezone', 'state', { name: { de: 'Verwendete Zeitzone', en: 'Time zone used' }, type: 'string', role: 'text', read: true, write: false }],
-            ['statistics.trend.json', 'state', { name: { de: 'Verlauf (JSON)', en: 'Trend (JSON)' }, type: 'string', role: 'json', read: true, write: false }],
         ];
 
         // The indexed slots depend on the configured maximum, so they are only
@@ -767,19 +762,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
     async runStatisticsRefresh(reason) {
         const days = this.statisticsDays();
         const maximumEntries = this.statisticsMaxEntries();
-        const trendEnabled = this.isStatisticsTrendEnabled();
-        const timezone = resolveStatisticsTimezone(this.config.statisticsTimezone, this.log);
-
         await this.setStateAsync('statistics.lastAttempt', Date.now(), true);
 
-        const requests = [
+        const settled = await Promise.allSettled([
             this.client.getCoffeeAndFlushCounter(this.serialNumber),
             this.client.getLastCoffee(this.serialNumber, days),
-        ];
-        if (trendEnabled) {
-            requests.push(this.client.getCoffeeAndFlushTrend(this.serialNumber, days, timezone));
-        }
-        const settled = await Promise.allSettled(requests);
+        ]);
 
         const failures = [];
         const readResult = (index, label, parse) => {
@@ -801,13 +789,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
         const counter = readResult(0, 'Zähler', (output) => parseCoffeeAndFlushCounter(output));
         const recent = readResult(1, 'Letzte Bezüge', (output) => parseLastCoffees(output, maximumEntries));
-        const trend = trendEnabled
-            ? readResult(2, 'Verlauf', (output) => parseCoffeeAndFlushTrend(output))
-            : null;
 
-        await this.applyStatistics({ counter, recent, trend, trendEnabled });
+        await this.applyStatistics({ counter, recent });
 
-        const complete = counter !== null && recent !== null && (!trendEnabled || trend !== null);
+        const complete = counter !== null && recent !== null;
         if (failures.length === 0) {
             this.lastStatisticsErrorText = null;
             await this.setStateAsync('statistics.lastError', '', true);
@@ -827,11 +812,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
         return complete;
     }
 
-    async applyStatistics({ counter, recent, trend, trendEnabled }) {
+    async applyStatistics({ counter, recent }) {
         const updates = [
             this.setStateAsync('statistics.counterAvailable', counter !== null, true),
             this.setStateAsync('statistics.recentAvailable', recent !== null, true),
-            this.setStateAsync('statistics.trendAvailable', trendEnabled && trend !== null, true),
             this.setStateAsync('statistics.available', counter !== null && recent !== null, true),
         ];
 
@@ -840,11 +824,6 @@ class LaMarzoccoAdapter extends utils.Adapter {
         if (counter !== null) {
             updates.push(this.setStateAsync('statistics.totalCoffee', counter.totalCoffee, true));
             updates.push(this.setStateAsync('statistics.totalFlush', counter.totalFlush, true));
-        }
-        if (trend !== null) {
-            updates.push(this.setStateAsync('statistics.trend.days', trend.days, true));
-            updates.push(this.setStateAsync('statistics.trend.timezone', trend.timezone, true));
-            updates.push(this.setStateAsync('statistics.trend.json', JSON.stringify(trend.coffees), true));
         }
         await Promise.all(updates);
 
@@ -1022,6 +1001,21 @@ class LaMarzoccoAdapter extends utils.Adapter {
             }
             : EMPTY_ESPRESSO_FIELDS;
         return Object.entries(values).map(([key, value]) => this.setStateAsync(`${prefix}.${key}`, value, true));
+    }
+
+    async removeObsoleteObjects() {
+        // The daily trend was dropped in 0.5.0. Leaving its states behind would
+        // keep showing values that are never updated again.
+        for (const id of OBSOLETE_OBJECT_IDS) {
+            try {
+                if (await this.getObjectAsync(id)) {
+                    await this.delObjectAsync(id);
+                    this.log.info(`Removed obsolete object ${id}.`);
+                }
+            } catch {
+                // A leftover object is cosmetic; never let it block the start.
+            }
+        }
     }
 
     async blankObsoleteEspressoSlots() {

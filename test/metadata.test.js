@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.4.1', () => {
+test('release metadata consistently describes version 0.5.0', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.4.1');
-    assert.equal(ioPackage.common.version, '0.4.1');
+    assert.equal(packageJson.version, '0.5.0');
+    assert.equal(ioPackage.common.version, '0.5.0');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.4.1']);
+    assert.ok(ioPackage.common.news['0.5.0']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -145,8 +145,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.4\.1/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.4\.1\.tgz/);
+    assert.match(readme, /Version 0\.5\.0/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.5\.0\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
@@ -172,11 +172,9 @@ test('the statistics configuration ships with safe defaults', () => {
     // Statistics stay off after an update so no installation starts making
     // extra cloud requests unasked.
     assert.equal(ioPackage.native.statisticsEnabled, false);
-    assert.equal(ioPackage.native.statisticsTrendEnabled, false);
     assert.equal(ioPackage.native.statisticsInterval, 300);
     assert.equal(ioPackage.native.statisticsDays, 7);
     assert.equal(ioPackage.native.statisticsMaxEntries, 10);
-    assert.equal(ioPackage.native.statisticsTimezone, '');
 
     const jsonConfig = JSON.parse(
         fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
@@ -189,7 +187,7 @@ test('the statistics configuration ships with safe defaults', () => {
 
     // Every configurable statistics field exists, is bilingual and stays hidden
     // until statistics are switched on.
-    for (const key of ['statisticsInterval', 'statisticsDays', 'statisticsMaxEntries', 'statisticsTrendEnabled']) {
+    for (const key of ['statisticsInterval', 'statisticsDays', 'statisticsMaxEntries']) {
         const item = panel.items[key];
         assert.ok(item, `${key} is missing from the statistics panel`);
         assert.match(item.hidden, /!data\.statisticsEnabled/);
@@ -197,10 +195,11 @@ test('the statistics configuration ships with safe defaults', () => {
             assert.ok(item.label[language], `${key} needs a ${language} label`);
         }
     }
-    assert.match(panel.items.statisticsTimezone.hidden, /statisticsTrendEnabled/);
-    for (const language of ['de', 'en']) {
-        assert.ok(panel.items.statisticsTimezone.help[language], `the time zone help needs ${language}`);
-    }
+    // The daily trend and its time zone were removed in 0.5.0.
+    assert.equal(panel.items.statisticsTrendEnabled, undefined);
+    assert.equal(panel.items.statisticsTimezone, undefined);
+    assert.equal(Object.hasOwn(ioPackage.native, 'statisticsTrendEnabled'), false);
+    assert.equal(Object.hasOwn(ioPackage.native, 'statisticsTimezone'), false);
     for (const key of Object.keys(panel.items)) {
         if (!key.startsWith('_')) {
             assert.ok(Object.hasOwn(ioPackage.native, key), `${key} needs a default in io-package native`);
