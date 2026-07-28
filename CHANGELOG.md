@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.4.1 (2026-07-28)
+
+Two defensive fixes for shutdown, no new features.
+
+- A pending cloud request could keep the process alive for up to its full 15 second timeout, past the window js-controller grants before it resorts to SIGKILL. Requests now carry a shutdown signal that `onUnload` triggers, and each request releases its listener again so a long running adapter does not accumulate them.
+- `info.connection` is only written once `ensureObjects()` has completed. js-controller warned about a state without an object; that happens while an instance is being deleted, and when object creation itself failed and the error handler wrote the state anyway.
+- The request timeout moved into a named constant instead of being repeated inline.
+
 ## 0.4.0 (2026-07-28)
 
 - Reduced the notification services to the six that are practical to support: Telegram, WhatsApp, Signal, Pushover, e-mail and Discord. Gotify, Matrix and the generic entry were removed from the selection; a configuration still naming one of them keeps working and sends plain text.

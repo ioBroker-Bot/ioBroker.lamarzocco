@@ -352,3 +352,60 @@ test('command response must be a non-empty accepted-command list', async () => {
         );
     }
 });
+
+test('aborting on shutdown rejects a request that is still in flight', async () => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-abort-'));
+    let observedSignal = null;
+    const client = new LaMarzoccoClient({
+        username: 'user@example.com',
+        password: 'secret',
+        dataDir,
+        logger: { debug() {} },
+        fetchImpl: (url, options) => {
+            observedSignal = options.signal;
+            return new Promise((resolve, reject) => {
+                options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true });
+            });
+        },
+    });
+
+    const pending = client.requestJson('https://example.invalid/slow', {});
+    await new Promise((resolve) => setImmediate(resolve));
+    client.abortPendingRequests();
+
+    await assert.rejects(pending, (error) => error instanceof LaMarzoccoError && /beendet/.test(error.message));
+    assert.equal(observedSignal.aborted, true);
+});
+
+test('a completed request releases its shutdown listener', async () => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-abort2-'));
+    const client = new LaMarzoccoClient({
+        username: 'user@example.com',
+        password: 'secret',
+        dataDir,
+        logger: { debug() {} },
+        fetchImpl: async () => jsonResponse({ ok: true }),
+    });
+
+    // Many requests must not pile up listeners on the long-lived signal.
+    let added = 0;
+    let removed = 0;
+    const signal = client.shutdownController.signal;
+    const originalAdd = signal.addEventListener.bind(signal);
+    const originalRemove = signal.removeEventListener.bind(signal);
+    signal.addEventListener = (...args) => {
+        added += 1;
+        return originalAdd(...args);
+    };
+    signal.removeEventListener = (...args) => {
+        removed += 1;
+        return originalRemove(...args);
+    };
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+        await client.requestJson('https://example.invalid/fast', {});
+    }
+
+    assert.equal(added, 5);
+    assert.equal(removed, 5, 'every listener is released again');
+});

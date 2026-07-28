@@ -115,6 +115,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.reconnectAttempts = 0;
         this.errorGeneration = 0;
         this.stopping = false;
+        this.objectsReady = false;
         this.commandQueue = Promise.resolve();
 
         this.statisticsTimer = null;
@@ -140,7 +141,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             // Objects first: every state write below needs its object to exist,
             // and relying on io-package instanceObjects alone is not enough.
             await this.ensureObjects();
-            await this.setStateAsync('info.connection', false, true);
+            await this.setConnectionState(false);
             await this.setStateAsync('statistics.recent.slotCount', this.statisticsSlotCount, true);
             await this.blankObsoleteEspressoSlots();
             await this.restorePersistedFlags();
@@ -230,7 +231,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
         this.log.error('The liability disclaimer has not been accepted in the adapter configuration; the adapter stays idle.');
         await this.setError(DISCLAIMER_NOT_ACCEPTED_MESSAGE);
-        await this.setStateAsync('info.connection', false, true);
+        await this.setConnectionState(false);
         return false;
     }
 
@@ -402,6 +403,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
         for (const [id, type, common] of definitions) {
             await this.extendObjectAsync(id, { type, common, native: {} });
         }
+        // From here on every state has its object, which is what the connection
+        // writes are guarded on.
+        this.objectsReady = true;
     }
 
     static espressoSlotId(slot) {
@@ -503,7 +507,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             if (this.stopping) {
                 return false;
             }
-            await this.setStateAsync('info.connection', true, true);
+            await this.setConnectionState(true);
             this.consecutivePollFailures = 0;
             if (clearError && this.errorGeneration === errorGeneration) {
                 await this.setStateAsync('info.lastError', '', true);
@@ -1293,6 +1297,16 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
     }
 
+    async setConnectionState(connected) {
+        // Writing a state whose object does not exist makes js-controller warn.
+        // That happens while the instance is being deleted, and when object
+        // creation itself failed - in both cases the write is pointless anyway.
+        if (!this.objectsReady) {
+            return;
+        }
+        await this.setStateAsync('info.connection', connected, true);
+    }
+
     async setError(message) {
         await this.setStateAsync('info.lastError', String(message), true);
     }
@@ -1305,7 +1319,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.errorGeneration += 1;
         this.log.error(message);
         if (setDisconnected) {
-            await this.setStateAsync('info.connection', false, true);
+            await this.setConnectionState(false);
         }
         await this.setError(message);
     }
@@ -1346,12 +1360,16 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 this.commandRefreshTimer = null;
             }
             this.clearStatisticsTimers();
+            // A pending cloud request would otherwise keep the process alive
+            // for up to its full timeout, past the window js-controller grants
+            // before it resorts to SIGKILL.
+            this.client?.abortPendingRequests?.();
             if (this.reconnectTimer) {
                 this.clearTimeout(this.reconnectTimer);
                 this.reconnectTimer = null;
             }
 
-            Promise.resolve(this.setStateAsync('info.connection', false, true))
+            Promise.resolve(this.setConnectionState(false))
                 .catch(() => {})
                 .finally(closeHttpServer);
         } catch {

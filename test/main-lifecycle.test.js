@@ -475,6 +475,7 @@ test('state commands normalize booleans and refresh only when requested with tru
 
 test('a failed command keeps its diagnostic error after the recovery poll', async () => {
     const adapter = configuredAdapter();
+    await adapter.ensureObjects();
     adapter.serialNumber = 'MR123456';
     adapter.client = {
         async getDashboard() {
@@ -561,6 +562,7 @@ test('control commands are serialized so the last write wins locally', async () 
 
 test('onUnload clears all timers and marks the connection as closed', async () => {
     const adapter = configuredAdapter();
+    await adapter.ensureObjects();
     await adapter.setStateAsync('info.connection', true, true);
     adapter.schedulePolling();
     adapter.scheduleCommandRefresh();
@@ -1456,4 +1458,71 @@ test('unrelated messages are ignored without a reply', async () => {
 
     assert.deepEqual(adapter.replies, []);
     assert.deepEqual(adapter.sentMessages, []);
+});
+
+test('no connection state is written before the objects exist', async () => {
+    // js-controller warns about a state without an object. That happens while
+    // an instance is being deleted and when object creation itself failed.
+    clientFactory = () => ({});
+    const adapter = configuredAdapter();
+    assert.equal(adapter.objectsReady, false);
+
+    await adapter.handleError(new Error('boom'), 'Initialisierung fehlgeschlagen');
+    await new Promise((resolve) => adapter.onUnload(resolve));
+
+    assert.equal(adapter.states.has('info.connection'), false, 'nothing was written');
+    assert.match(adapter.states.get('info.lastError').val, /boom/);
+});
+
+test('once the objects exist the connection state is written again', async () => {
+    clientFactory = () => ({});
+    const adapter = configuredAdapter();
+    await adapter.ensureObjects();
+    assert.equal(adapter.objectsReady, true);
+
+    await adapter.handleError(new Error('boom'), 'Initialisierung fehlgeschlagen');
+
+    assert.equal(adapter.states.get('info.connection').val, false);
+});
+
+test('onUnload aborts pending cloud requests', async () => {
+    let aborted = 0;
+    const client = {
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+        abortPendingRequests() {
+            aborted += 1;
+        },
+    };
+    clientFactory = () => client;
+    const adapter = configuredAdapter();
+    await adapter.onReady();
+
+    await new Promise((resolve) => adapter.onUnload(resolve));
+
+    assert.equal(aborted, 1, 'a pending request must not keep the process alive');
+});
+
+test('an older client without the abort method does not break the shutdown', async () => {
+    clientFactory = () => ({
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+    });
+    const adapter = configuredAdapter();
+    await adapter.onReady();
+
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    assert.equal(adapter.stopping, true);
 });

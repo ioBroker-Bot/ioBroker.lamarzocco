@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.4.0', () => {
+test('release metadata consistently describes version 0.4.1', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.4.0');
-    assert.equal(ioPackage.common.version, '0.4.0');
+    assert.equal(packageJson.version, '0.4.1');
+    assert.equal(ioPackage.common.version, '0.4.1');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.4.0']);
+    assert.ok(ioPackage.common.news['0.4.1']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -145,8 +145,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.4\.0/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.4\.0\.tgz/);
+    assert.match(readme, /Version 0\.4\.1/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.4\.1\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 

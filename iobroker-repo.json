@@ -1,12 +1,16 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.4.1": {
+        "en": "Pending cloud requests are now aborted on shutdown, and the connection state is no longer written before its object exists.",
+        "de": "Laufende Cloud-Anfragen werden beim Beenden abgebrochen, und der Verbindungsstatus wird nicht mehr geschrieben, bevor sein Objekt existiert."
+      },
       "0.4.0": {
         "en": "Focused the notification services on Telegram, WhatsApp, Signal, Pushover, e-mail and Discord, pre-filled the target instance per service, and added a button leading to the required adapter.",
         "de": "Benachrichtigungsdienste auf Telegram, WhatsApp, Signal, Pushover, E-Mail und Discord fokussiert, Ziel-Instanz je Dienst vorbelegt und einen Knopf zum benötigten Adapter ergänzt."
