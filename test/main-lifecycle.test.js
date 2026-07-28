@@ -16,6 +16,7 @@ class MockAdapter extends EventEmitter {
         this.objectExtensions = [];
         this.objects = new Map();
         this.sentMessages = [];
+        this.replies = [];
         this.sendToShouldFail = false;
         this.operations = [];
         this.subscriptions = [];
@@ -48,6 +49,13 @@ class MockAdapter extends EventEmitter {
 
     async getObjectAsync(id) {
         return this.objects.get(id) || null;
+    }
+
+    sendTo(instance, command, message, callback) {
+        this.replies.push({ instance, command, message });
+        if (typeof callback === 'function') {
+            callback(message);
+        }
     }
 
     async sendToAsync(instance, commandOrMessage, message) {
@@ -1391,4 +1399,61 @@ test('a failing test message is reported without breaking anything', async () =>
 
     assert.match(adapter.states.get('notifications.lastError').val, /messenger offline/);
     assert.equal(adapter.states.get('info.connection').val, true);
+});
+
+test('the Admin test button reports success back to the configuration dialog', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({
+        notificationsEnabled: true,
+        notificationInstance: 'telegram.0',
+        notificationTemplate: '{seconds} s',
+    });
+    await adapter.onReady();
+
+    await adapter.onMessage({
+        command: 'testNotification',
+        from: 'system.adapter.admin.0',
+        callback: { id: 1 },
+        message: {},
+    });
+    const answer = adapter.replies.pop();
+
+    assert.equal(adapter.sentMessages.length, 1);
+    assert.match(adapter.sentMessages[0].commandOrMessage.text, /^\[Test\]/);
+    assert.deepEqual(answer.message, { result: 'Testnachricht wurde gesendet.' });
+    assert.equal(answer.instance, 'system.adapter.admin.0');
+});
+
+test('the Admin test button explains a missing target instance', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({ notificationsEnabled: true, notificationInstance: '   ' });
+    await adapter.onReady();
+
+    await adapter.onMessage({ command: 'testNotification', from: 'system.adapter.admin.0', callback: { id: 2 } });
+
+    assert.deepEqual(adapter.sentMessages, []);
+    assert.match(adapter.replies.pop().message.error, /Ziel-Instanz/);
+});
+
+test('the Admin test button reports a messenger failure with its reason', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({ notificationsEnabled: true, notificationInstance: 'telegram.0' });
+    await adapter.onReady();
+    adapter.sendToShouldFail = true;
+
+    await adapter.onMessage({ command: 'testNotification', from: 'system.adapter.admin.0', callback: { id: 3 } });
+
+    assert.match(adapter.replies.pop().message.error, /messenger offline/);
+});
+
+test('unrelated messages are ignored without a reply', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({ notificationsEnabled: true });
+    await adapter.onReady();
+
+    await adapter.onMessage({ command: 'somethingElse', from: 'system.adapter.admin.0', callback: { id: 4 } });
+    await adapter.onMessage(null);
+
+    assert.deepEqual(adapter.replies, []);
+    assert.deepEqual(adapter.sentMessages, []);
 });

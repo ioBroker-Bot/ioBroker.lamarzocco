@@ -129,6 +129,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.lastNotifiedExtraction = null;
 
         this.on('ready', this.onReady.bind(this));
+        this.on('message', this.onMessage.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
         this.on('unload', this.onUnload.bind(this));
     }
@@ -910,6 +911,30 @@ class LaMarzoccoAdapter extends utils.Adapter {
             this.log.warn(`Benachrichtigung konnte nicht gesendet werden: ${reason}`);
             await this.setStateAsync('notifications.lastError', reason, true);
             return false;
+        }
+    }
+
+    async onMessage(obj) {
+        // Serves the "send test message" button of the Admin configuration.
+        if (!isRecord(obj) || obj.command !== 'testNotification') {
+            return;
+        }
+
+        let response;
+        if (!this.readBooleanConfig('notificationsEnabled')) {
+            response = { error: 'Benachrichtigungen sind nicht aktiviert. Bitte den Haken setzen und speichern.' };
+        } else if (!String(this.config.notificationInstance || '').trim()) {
+            response = { error: 'Es ist keine Ziel-Instanz eingetragen, zum Beispiel telegram.0.' };
+        } else if (await this.sendTestNotification()) {
+            response = { result: 'Testnachricht wurde gesendet.' };
+        } else {
+            const lastError = await this.getStateAsync('notifications.lastError');
+            const reason = typeof lastError?.val === 'string' && lastError.val ? lastError.val : 'unbekannter Fehler';
+            response = { error: `Senden fehlgeschlagen: ${reason}` };
+        }
+
+        if (obj.callback) {
+            this.sendTo(obj.from, obj.command, response, obj.callback);
         }
     }
 

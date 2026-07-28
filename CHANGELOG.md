@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.2 (2026-07-28)
+
+- Corrected two demonstrably wrong instructions in the guide. It told readers to reach a value through the pencil icon, which opens the object description instead, and it never mentioned the acknowledged flag.
+- The guide now explains that a manually written value must have the "acknowledged" tick removed, and why: an acknowledged value is a confirmation rather than a command, so the adapter ignores it silently and nothing happens at all.
+- Both points are documented in the README as well.
+- Added a "Send test message" button directly to the notifications tab, so the setup can be verified without leaving the configuration dialog. It reports success or the concrete failure reason inline.
+- The adapter now answers `testNotification` messages, and `common.messagebox` was enabled so the instance may receive them.
+
 ## 0.3.1 (2026-07-28)
 
 - Added `commands.testNotification`. Verifying the messenger setup previously required editing `notifications.lastNotified` by hand, which Admin refuses because the state is read-only — so there was no supported way to test delivery short of pulling a shot.

@@ -347,11 +347,29 @@
         },
         "_de_control_p3": {
           "type": "staticText",
-          "text": "So probierst du es aus: Unter „Objekte\" in der Zeile control.power ganz rechts auf das Stift-Symbol klicken, als Wert true eintragen und bestätigen. Die Maschine sollte binnen weniger Sekunden anspringen.",
+          "text": "So probierst du es aus: Unter „Objekte\" in der Zeile control.power auf den Wert in der Spalte „Wert\" klicken — nicht auf das Stift-Symbol rechts, das öffnet nur die Objektbeschreibung. Es erscheint das Fenster „Wert schreiben\".",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_control_p4": {
+          "type": "staticText",
+          "text": "Dort den Schalter auf TRUE stellen und — ganz wichtig — den Haken bei „Bestätigt\" ENTFERNEN. Dann auf „Wert setzen\". Die Maschine sollte binnen weniger Sekunden anspringen.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_control_p5": {
+          "type": "staticText",
+          "text": "Warum das Häkchen so wichtig ist: Ohne Haken bedeutet der Wert „das ist ein Befehl an den Adapter\". Mit Haken bedeutet er „das ist eine Rückmeldung, so ist der Zustand bereits\". Der Adapter reagiert absichtlich nur auf Befehle, sonst würde er auf seine eigenen Rückmeldungen antworten und sich im Kreis drehen. Setzt du einen Schalter mit Haken, passiert deshalb schlicht gar nichts — ohne Fehlermeldung.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_control_p6": {
+          "type": "staticText",
+          "text": "Das gilt für jeden Schalter und jeden Taster dieses Adapters: control.power, control.steam, commands.refresh, commands.modeEspresso, commands.testNotification und so weiter. Immer ohne den Haken „Bestätigt\".",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_control_p7": {
           "type": "staticText",
           "text": "Etwa zweieinhalb Sekunden nach dem Schalten fragt der Adapter bei der Maschine nach, ob sie den Befehl wirklich angenommen hat. Springt der Wert danach zurück, hat die Maschine ihn abgelehnt — meist, weil sie am Hauptschalter aus ist.",
           "hidden": "data.helpLanguage !== 'de'",
@@ -545,7 +563,7 @@
         },
         "_de_push_p7": {
           "type": "staticText",
-          "text": "Zum Ausprobieren gibt es den Datenpunkt commands.testNotification. Setzt du ihn auf true, schickt der Adapter sofort eine Testnachricht — mit deinem letzten echten Bezug, oder mit Beispielwerten, falls noch keiner vorliegt. So prüfst du die Einrichtung, ohne einen Espresso zu beziehen.",
+          "text": "Zum Ausprobieren gibt es im Reiter „Benachrichtigungen\" den Knopf „Testnachricht senden\". Er verwendet die gespeicherten Einstellungen, Änderungen also zuerst speichern. Alternativ gibt es den Datenpunkt commands.testNotification. Setzt du ihn auf true, schickt der Adapter sofort eine Testnachricht — mit deinem letzten echten Bezug, oder mit Beispielwerten, falls noch keiner vorliegt. So prüfst du die Einrichtung, ohne einen Espresso zu beziehen.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
@@ -972,11 +990,29 @@
         },
         "_en_control_p3": {
           "type": "staticText",
-          "text": "How to try it: under \"Objects\", in the row control.power, click the pencil icon on the far right, enter true as the value and confirm. The machine should start within a few seconds.",
+          "text": "How to try it: under \"Objects\", in the row control.power, click the value in the \"Value\" column — not the pencil icon on the right, which only opens the object description. The \"Write value\" dialog appears.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_control_p4": {
+          "type": "staticText",
+          "text": "Set the switch to TRUE there and — this is essential — REMOVE the tick at \"Acknowledged\". Then click \"Set value\". The machine should start within a few seconds.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_p5": {
+          "type": "staticText",
+          "text": "Why that tick matters: without it the value means \"this is a command for the adapter\". With it, the value means \"this is a confirmation, the state is already like this\". The adapter deliberately reacts to commands only, otherwise it would answer its own confirmations and go in circles. Setting a switch with the tick therefore does nothing at all — without any error message.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_p6": {
+          "type": "staticText",
+          "text": "This applies to every switch and button of this adapter: control.power, control.steam, commands.refresh, commands.modeEspresso, commands.testNotification and so on. Always without the \"Acknowledged\" tick.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_control_p7": {
           "type": "staticText",
           "text": "About two and a half seconds after switching, the adapter asks the machine whether it really accepted the command. If the value jumps back, the machine refused it — usually because it is off at the main switch.",
           "hidden": "data.helpLanguage !== 'en'",
@@ -1170,7 +1206,7 @@
         },
         "_en_push_p7": {
           "type": "staticText",
-          "text": "For a quick check there is the data point commands.testNotification. Setting it to true sends a test message right away — using your last real extraction, or sample values when there is none yet. That verifies the setup without pulling a shot.",
+          "text": "For a quick check the \"Notifications\" tab has a \"Send test message\" button. It uses the saved settings, so save any change first. Alternatively there is the data point commands.testNotification. Setting it to true sends a test message right away — using your last real extraction, or sample values when there is none yet. That verifies the setup without pulling a shot.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
@@ -1597,11 +1633,29 @@
         },
         "_it_control_p3": {
           "type": "staticText",
-          "text": "Come provarlo: in \"Oggetti\", nella riga control.power, fare clic sull'icona della matita a destra, inserire true come valore e confermare. La macchina dovrebbe avviarsi in pochi secondi.",
+          "text": "Come provarlo: in \"Oggetti\", nella riga control.power, fare clic sul valore nella colonna \"Valore\", non sull'icona della matita a destra, che apre solo la descrizione dell'oggetto. Compare la finestra \"Scrivi valore\".",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_control_p4": {
+          "type": "staticText",
+          "text": "Lì impostare l'interruttore su TRUE e — molto importante — TOGLIERE la spunta da \"Confermato\". Poi fare clic su \"Imposta valore\". La macchina dovrebbe avviarsi in pochi secondi.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_p5": {
+          "type": "staticText",
+          "text": "Perché quella spunta è importante: senza spunta il valore significa \"questo è un comando per l'adapter\". Con la spunta significa \"questa è una conferma, lo stato è già così\". L'adapter reagisce di proposito solo ai comandi, altrimenti risponderebbe alle proprie conferme girando in tondo. Impostando un interruttore con la spunta non succede quindi nulla, senza alcun messaggio di errore.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_p6": {
+          "type": "staticText",
+          "text": "Vale per ogni interruttore e pulsante di questo adapter: control.power, control.steam, commands.refresh, commands.modeEspresso, commands.testNotification e così via. Sempre senza la spunta \"Confermato\".",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_control_p7": {
           "type": "staticText",
           "text": "Circa due secondi e mezzo dopo il comando, l'adapter chiede alla macchina se lo ha davvero accettato. Se il valore torna indietro, la macchina lo ha rifiutato, di solito perché è spenta all'interruttore principale.",
           "hidden": "data.helpLanguage !== 'it'",
@@ -1795,7 +1849,7 @@
         },
         "_it_push_p7": {
           "type": "staticText",
-          "text": "Per una prova c'è il punto dati commands.testNotification. Impostandolo su true l'adapter invia subito un messaggio di prova, con la tua ultima erogazione reale oppure con valori di esempio se non ce n'è ancora una. Così verifichi la configurazione senza fare un espresso.",
+          "text": "Per una prova la scheda \"Notifiche\" ha il pulsante \"Invia messaggio di prova\". Usa le impostazioni salvate, quindi salva prima le modifiche. In alternativa c'è il punto dati commands.testNotification. Impostandolo su true l'adapter invia subito un messaggio di prova, con la tua ultima erogazione reale oppure con valori di esempio se non ce n'è ancora una. Così verifichi la configurazione senza fare un espresso.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
@@ -2222,11 +2276,29 @@
         },
         "_es_control_p3": {
           "type": "staticText",
-          "text": "Cómo probarlo: en \"Objetos\", en la fila control.power, haga clic en el icono del lápiz a la derecha, introduzca true como valor y confirme. La máquina debería arrancar en pocos segundos.",
+          "text": "Cómo probarlo: en \"Objetos\", en la fila control.power, haga clic en el valor de la columna \"Valor\", no en el icono del lápiz de la derecha, que solo abre la descripción del objeto. Aparece la ventana \"Escribir valor\".",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_control_p4": {
+          "type": "staticText",
+          "text": "Allí ponga el interruptor en TRUE y —muy importante— QUITE la marca de \"Confirmado\". Luego haga clic en \"Establecer valor\". La máquina debería arrancar en pocos segundos.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_p5": {
+          "type": "staticText",
+          "text": "Por qué esa marca importa: sin ella el valor significa \"esto es una orden para el adaptador\". Con ella significa \"esto es una confirmación, el estado ya es así\". El adaptador reacciona a propósito solo a las órdenes; de lo contrario respondería a sus propias confirmaciones y giraría en círculos. Por eso, poner un interruptor con la marca no hace absolutamente nada, sin mensaje de error.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_p6": {
+          "type": "staticText",
+          "text": "Esto vale para cada interruptor y botón de este adaptador: control.power, control.steam, commands.refresh, commands.modeEspresso, commands.testNotification, etc. Siempre sin la marca \"Confirmado\".",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_control_p7": {
           "type": "staticText",
           "text": "Unos dos segundos y medio después de conmutar, el adaptador pregunta a la máquina si realmente aceptó el comando. Si el valor vuelve atrás, la máquina lo rechazó, normalmente porque está apagada en el interruptor principal.",
           "hidden": "data.helpLanguage !== 'es'",
@@ -2420,7 +2492,7 @@
         },
         "_es_push_p7": {
           "type": "staticText",
-          "text": "Para probarlo está el punto de datos commands.testNotification. Al ponerlo en true, el adaptador envía de inmediato un mensaje de prueba, con su última extracción real o con valores de ejemplo si aún no hay ninguna. Así verifica la configuración sin preparar un espresso.",
+          "text": "Para probarlo, la pestaña \"Notificaciones\" tiene el botón \"Enviar mensaje de prueba\". Usa los ajustes guardados, así que guarde primero los cambios. Como alternativa está el punto de datos commands.testNotification. Al ponerlo en true, el adaptador envía de inmediato un mensaje de prueba, con su última extracción real o con valores de ejemplo si aún no hay ninguna. Así verifica la configuración sin preparar un espresso.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
@@ -2847,11 +2919,29 @@
         },
         "_fr_control_p3": {
           "type": "staticText",
-          "text": "Pour l'essayer : sous « Objets », dans la ligne control.power, cliquez sur l'icône crayon à droite, saisissez true comme valeur et confirmez. La machine devrait démarrer en quelques secondes.",
+          "text": "Pour l'essayer : sous « Objets », dans la ligne control.power, cliquez sur la valeur dans la colonne « Valeur » — pas sur l'icône crayon à droite, qui n'ouvre que la description de l'objet. La fenêtre « Écrire la valeur » apparaît.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_control_p4": {
+          "type": "staticText",
+          "text": "Réglez-y l'interrupteur sur TRUE et — c'est essentiel — RETIREZ la coche « Confirmé ». Cliquez ensuite sur « Définir la valeur ». La machine devrait démarrer en quelques secondes.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_p5": {
+          "type": "staticText",
+          "text": "Pourquoi cette coche compte : sans elle, la valeur signifie « ceci est une commande pour l'adaptateur ». Avec elle, elle signifie « ceci est une confirmation, l'état est déjà ainsi ». L'adaptateur ne réagit volontairement qu'aux commandes, sinon il répondrait à ses propres confirmations et tournerait en rond. Régler un interrupteur avec la coche ne fait donc absolument rien, sans message d'erreur.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_p6": {
+          "type": "staticText",
+          "text": "Cela vaut pour chaque interrupteur et bouton de cet adaptateur : control.power, control.steam, commands.refresh, commands.modeEspresso, commands.testNotification, etc. Toujours sans la coche « Confirmé ».",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_control_p7": {
           "type": "staticText",
           "text": "Environ deux secondes et demie après la commande, l'adaptateur demande à la machine si elle l'a réellement acceptée. Si la valeur revient en arrière, la machine l'a refusée, généralement parce qu'elle est éteinte à l'interrupteur principal.",
           "hidden": "data.helpLanguage !== 'fr'",
@@ -3045,7 +3135,7 @@
         },
         "_fr_push_p7": {
           "type": "staticText",
-          "text": "Pour un essai, il y a le point de données commands.testNotification. En le mettant à true, l'adaptateur envoie aussitôt un message de test — avec votre dernière extraction réelle, ou des valeurs d'exemple s'il n'y en a pas encore. Cela vérifie la configuration sans faire d'espresso.",
+          "text": "Pour un essai, l'onglet « Notifications » propose le bouton « Envoyer un message de test ». Il utilise les réglages enregistrés : enregistrez donc d'abord vos modifications. Il existe aussi le point de données commands.testNotification. En le mettant à true, l'adaptateur envoie aussitôt un message de test — avec votre dernière extraction réelle, ou des valeurs d'exemple s'il n'y en a pas encore. Cela vérifie la configuration sans faire d'espresso.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
@@ -3672,6 +3762,34 @@
             "it": "Segnaposto: {seconds} durata, {time} ora, {timeIso} data completa, {totalCoffee} totale caffè, {totalFlush} risciacqui, {doseMode} modalità dose, {machine} nome macchina.",
             "es": "Marcadores: {seconds} duración, {time} hora, {timeIso} fecha completa, {totalCoffee} total de cafés, {totalFlush} enjuagues, {doseMode} modo de dosis, {machine} nombre de la máquina.",
             "fr": "Espaces réservés : {seconds} durée, {time} heure, {timeIso} date complète, {totalCoffee} total cafés, {totalFlush} rinçages, {doseMode} mode de dose, {machine} nom de la machine."
+          }
+        },
+        "_testHint": {
+          "type": "staticText",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled",
+          "text": {
+            "de": "Der Testknopf verwendet die gespeicherten Einstellungen. Änderungen an den Feldern oben also zuerst speichern.",
+            "en": "The test button uses the saved settings, so save any change to the fields above first.",
+            "it": "Il pulsante di prova usa le impostazioni salvate: salva prima eventuali modifiche ai campi sopra.",
+            "es": "El botón de prueba usa los ajustes guardados, así que guarde primero cualquier cambio en los campos de arriba.",
+            "fr": "Le bouton de test utilise les réglages enregistrés : enregistrez donc d'abord toute modification des champs ci-dessus."
+          }
+        },
+        "_testNotification": {
+          "type": "sendTo",
+          "command": "testNotification",
+          "variant": "contained",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled",
+          "showProcess": true,
+          "timeout": 20000,
+          "label": {
+            "de": "Testnachricht senden",
+            "en": "Send test message",
+            "it": "Invia messaggio di prova",
+            "es": "Enviar mensaje de prueba",
+            "fr": "Envoyer un message de test"
           }
         }
       }
