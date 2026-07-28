@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.3.2', () => {
+test('release metadata consistently describes version 0.4.0', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.3.2');
-    assert.equal(ioPackage.common.version, '0.3.2');
+    assert.equal(packageJson.version, '0.4.0');
+    assert.equal(ioPackage.common.version, '0.4.0');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.3.2']);
+    assert.ok(ioPackage.common.news['0.4.0']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -145,8 +145,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.3\.2/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.3\.2\.tgz/);
+    assert.match(readme, /Version 0\.4\.0/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.4\.0\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
@@ -329,4 +329,34 @@ test('the mode and notification defaults are safe out of the box', () => {
     const { supportedServices } = require('../lib/notifications');
     const offered = panel.items.notificationService.options.map((option) => option.value);
     assert.deepEqual(offered.sort(), supportedServices().sort());
+});
+
+test('the notification tab pre-fills the instance and offers the matching adapter link', () => {
+    const { supportedServices, adapterFor, defaultInstanceFor } = require('../lib/notifications');
+    const jsonConfig = JSON.parse(
+        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+    );
+    const items = jsonConfig.items.notifications.items;
+
+    // Changing the service recalculates the target instance.
+    assert.deepEqual(items.notificationInstance.onChange.alsoDependsOn, ['notificationService']);
+    const calculate = new Function('data', `return ${items.notificationInstance.onChange.calculateFunc};`);
+    for (const service of supportedServices()) {
+        assert.equal(calculate({ notificationService: service }), defaultInstanceFor(service));
+    }
+    assert.equal(calculate({ notificationService: '' }), '');
+
+    // Exactly one install link per service, each visible only for its service.
+    for (const service of supportedServices()) {
+        const link = items[`_install_${service.replace(/-/g, '_')}`];
+        assert.ok(link, `${service} needs an install link`);
+        assert.equal(link.type, 'staticLink');
+        assert.equal(link.button, true);
+        assert.match(link.hidden, new RegExp(`data\\.notificationService !== '${service}'`));
+        for (const language of ['de', 'en', 'it', 'es', 'fr']) {
+            assert.match(link.text[language], new RegExp(adapterFor(service)), `${service}/${language}`);
+        }
+    }
+    const links = Object.keys(items).filter((key) => key.startsWith('_install_'));
+    assert.equal(links.length, supportedServices().length, 'no link for a service that no longer exists');
 });

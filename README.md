@@ -132,7 +132,20 @@ Abschalten lässt sich das im Reiter **La Marzocco Cloud** über die Option „D
 
 Nach jedem Bezug kann der Adapter eine Nachricht mit der Extraktionsdauer verschicken. Einstellbar im Reiter **Benachrichtigungen**, standardmäßig deaktiviert.
 
-Unterstützt werden **Telegram, Pushover, Gotify, Signal, WhatsApp, E-Mail, Discord und Matrix** sowie ein generischer Modus für alles andere. Der Adapter verschickt nicht selbst, sondern übergibt die Nachricht per `sendTo` an den jeweiligen ioBroker-Adapter — dieser muss also bereits eingerichtet sein.
+Unterstützt werden **Telegram, WhatsApp, Signal, Pushover, E-Mail und Discord**. Der Adapter verschickt nicht selbst, sondern übergibt die Nachricht per `sendTo` an den jeweiligen ioBroker-Adapter — dieser muss also installiert und eingerichtet sein.
+
+| Dienst | Benötigter Adapter | Vorbelegte Instanz | Empfänger |
+|---|---|---|---|
+| Telegram | `telegram` | `telegram.0` | leer lassen oder Benutzername |
+| WhatsApp | `whatsapp-cmb` | `whatsapp-cmb.0` | Telefonnummer, z. B. `+49…` |
+| Signal | `signal-cmb` | `signal-cmb.0` | Telefonnummer, z. B. `+49…` |
+| Pushover | `pushover` | `pushover.0` | leer lassen |
+| E-Mail | `email` | `email.0` | E-Mail-Adresse |
+| Discord | `discord` | `discord.0` | Kanal- oder Benutzer-ID |
+
+Bei der Auswahl des Dienstes wird die **Ziel-Instanz automatisch passend vorbelegt**. Darunter erscheint ein Knopf mit dem Namen des benötigten Adapters, der zur Adapterliste führt — nur nötig, wenn dieser noch nicht installiert ist.
+
+WhatsApp und Signal laufen über den Dienst **CallMeBot**, weil eine direkte Anbindung nicht möglich ist. Dort ist eine einmalige Freischaltung nötig, deren Schlüssel im jeweiligen Adapter hinterlegt wird.
 
 Zwei Voraussetzungen: Die **Statistiken müssen aktiviert** sein, denn von dort stammt die Extraktionsdauer. Und der Nachrichten-Adapter muss laufen.
 
@@ -199,7 +212,7 @@ node tools/make-repo-json.js
 
 Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 änderte ausschließlich Icon, Metadaten und Dokumentation, Version 0.1.4 ergänzte die Bestätigungspflicht für den Haftungsausschluss.
 
-Version 0.3.2 korrigiert zwei Stellen der Anleitung zum manuellen Schalten. Version 0.3.1 ergänzte einen Testknopf für Benachrichtigungen. Version 0.3.0 ergänzte die beiden Modi sowie die Push-Benachrichtigung. Version 0.2.2 schrieb die Anleitung für Einsteiger neu: kurze nummerierte Schritte, ein komplett durchgerechnetes Beispiel für den Mac-Kurzbefehl und ein Abschnitt zur Fehlersuche. Version 0.2.1 stellte die gesamte Konfigurationsoberfläche auf Deutsch, Englisch, Italienisch, Spanisch und Französisch bereit und erweitert den Anleitungs-Reiter deutlich. Version 0.2.0 ergänzte die Statistikfunktion sowie den Anleitungs-Reiter. Die Cloud- und Steuerungslogik für Power, Standby und Dampfboiler ist dabei unverändert geblieben; die Statistik läuft in eigenen Timern und kann die Maschinensteuerung nicht blockieren.
+Version 0.4.0 fokussiert die Benachrichtigungsdienste und belegt die Ziel-Instanz automatisch vor. Version 0.3.2 korrigierte zwei Stellen der Anleitung zum manuellen Schalten. Version 0.3.1 ergänzte einen Testknopf für Benachrichtigungen. Version 0.3.0 ergänzte die beiden Modi sowie die Push-Benachrichtigung. Version 0.2.2 schrieb die Anleitung für Einsteiger neu: kurze nummerierte Schritte, ein komplett durchgerechnetes Beispiel für den Mac-Kurzbefehl und ein Abschnitt zur Fehlersuche. Version 0.2.1 stellte die gesamte Konfigurationsoberfläche auf Deutsch, Englisch, Italienisch, Spanisch und Französisch bereit und erweitert den Anleitungs-Reiter deutlich. Version 0.2.0 ergänzte die Statistikfunktion sowie den Anleitungs-Reiter. Die Cloud- und Steuerungslogik für Power, Standby und Dampfboiler ist dabei unverändert geblieben; die Statistik läuft in eigenen Timern und kann die Maschinensteuerung nicht blockieren.
 
 Version 0.1.8 behebt eine js-controller-Warnung beim Start: Objekte werden jetzt vor dem ersten State-Schreiben angelegt. Version 0.1.7 ergänzte eine von Admin verlangte Pflichtangabe in der Konfigurationsbeschreibung. Version 0.1.6 behob einen Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters.
 

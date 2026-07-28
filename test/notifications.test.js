@@ -87,11 +87,14 @@ test('an empty recipient is dropped instead of sent as an empty field', () => {
     assert.equal(Object.hasOwn(message, 'user'), false);
 });
 
-test('an unknown service falls back to the generic payload', () => {
-    assert.deepEqual(
-        buildNotification({ service: 'gibtsNicht', instance: 'foo.0', text: 'fertig' }),
-        { instance: 'foo.0', command: 'send', message: { text: 'fertig' } },
-    );
+test('a configuration naming a removed service still sends plain text', () => {
+    // Older configurations may still carry gotify or matrix.
+    for (const service of ['gotify', 'matrix', 'custom', 'gibtsNicht']) {
+        assert.deepEqual(
+            buildNotification({ service, instance: 'foo.0', text: 'fertig' }),
+            { instance: 'foo.0', command: 'send', message: { text: 'fertig' } },
+        );
+    }
 });
 
 test('a missing target instance is rejected with a clear error', () => {
@@ -100,6 +103,17 @@ test('a missing target instance is rejected with a clear error', () => {
 
 test('the documented service list stays complete', () => {
     assert.deepEqual(supportedServices().sort(), [
-        'custom', 'discord', 'email', 'gotify', 'matrix', 'pushover', 'signal-cmb', 'telegram', 'whatsapp-cmb',
+        'discord', 'email', 'pushover', 'signal-cmb', 'telegram', 'whatsapp-cmb',
     ]);
+});
+
+test('every service names its adapter and its first instance', () => {
+    const { adapterFor, defaultInstanceFor } = require('../lib/notifications');
+    for (const service of supportedServices()) {
+        assert.ok(adapterFor(service), `${service} needs an adapter name`);
+        assert.equal(defaultInstanceFor(service), `${adapterFor(service)}.0`);
+    }
+    // Unknown services must not invent an instance.
+    assert.equal(defaultInstanceFor('gibtsNicht'), '');
+    assert.equal(adapterFor('gibtsNicht'), '');
 });

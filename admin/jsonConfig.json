@@ -539,47 +539,59 @@
         },
         "_de_push_p3": {
           "type": "staticText",
-          "text": "Unterstützt werden Telegram, Pushover, Gotify, Signal, WhatsApp, E-Mail, Discord und Matrix. Für alles andere gibt es den Eintrag „Andere\", der einen einfachen Text übergibt.",
+          "text": "Unterstützt werden Telegram, WhatsApp, Signal, Pushover, E-Mail und Discord. Jeder dieser Dienste braucht seinen eigenen ioBroker-Adapter — der La-Marzocco-Adapter übergibt die Nachricht nur an ihn.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_push_p4": {
           "type": "staticText",
-          "text": "Einrichtung: Reiter „Benachrichtigungen\" öffnen, Haken setzen, Dienst auswählen und die Ziel-Instanz eintragen — bei Telegram üblicherweise telegram.0. Die Instanz findest du in ioBroker in der Instanzliste.",
+          "text": "Einrichtung: Reiter „Benachrichtigungen\" öffnen, Haken setzen und den Dienst auswählen. Die Ziel-Instanz füllt sich dabei automatisch passend aus, bei Telegram also telegram.0. Ändern musst du sie nur, wenn du eine andere Instanznummer nutzt, etwa telegram.1.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_push_p5": {
           "type": "staticText",
-          "text": "Das Feld „Empfänger\" bleibt bei Telegram meist leer, dann geht die Nachricht an alle dort registrierten Nutzer. Bei Signal und WhatsApp gehört dort die Telefonnummer hinein, bei E-Mail die Adresse, bei Discord die Kanal-ID.",
+          "text": "Ist der Adapter des gewählten Dienstes noch nicht installiert, erscheint darunter ein Knopf mit seinem Namen, zum Beispiel „Adapter telegram installieren\". Er bringt dich zur Adapterliste, wo du ihn installierst. Wichtig: vorher speichern, sonst gehen deine Eingaben verloren. Ist der Adapter schon da, ignorierst du den Knopf einfach.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_push_p6": {
           "type": "staticText",
-          "text": "Den Text bestimmst du selbst. Voreingestellt ist: Espresso fertig: {seconds} s um {time} Uhr. In geschweiften Klammern stehen Platzhalter, die der Adapter ersetzt: {seconds} Extraktionsdauer, {time} Uhrzeit, {timeIso} volles Datum, {totalCoffee} und {totalFlush} die Gesamtzähler, {doseMode} der Dosiermodus, {machine} der Name der Maschine.",
+          "text": "Ein Hinweis zu WhatsApp und Signal: Beide laufen über den Dienst CallMeBot, weil eine direkte Anbindung nicht möglich ist. Dort musst du dich einmalig freischalten lassen und bekommst einen Schlüssel, den du im jeweiligen Adapter einträgst. Als Empfänger gibst du bei mir dann deine Telefonnummer international an, also mit +49.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_push_p7": {
           "type": "staticText",
-          "text": "Zum Ausprobieren gibt es im Reiter „Benachrichtigungen\" den Knopf „Testnachricht senden\". Er verwendet die gespeicherten Einstellungen, Änderungen also zuerst speichern. Alternativ gibt es den Datenpunkt commands.testNotification. Setzt du ihn auf true, schickt der Adapter sofort eine Testnachricht — mit deinem letzten echten Bezug, oder mit Beispielwerten, falls noch keiner vorliegt. So prüfst du die Einrichtung, ohne einen Espresso zu beziehen.",
+          "text": "Das Feld „Empfänger\" bleibt bei Telegram meist leer, dann geht die Nachricht an alle dort registrierten Nutzer. Bei Signal und WhatsApp gehört dort die Telefonnummer hinein, bei E-Mail die Adresse, bei Discord die Kanal-ID.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_push_p8": {
           "type": "staticText",
-          "text": "Die Testnachricht ist am Vorsatz [Test] erkennbar und verändert nichts: Der zuletzt gemeldete Bezug bleibt unberührt, dein nächster echter Espresso wird also trotzdem gemeldet.",
+          "text": "Den Text bestimmst du selbst. Voreingestellt ist: Espresso fertig: {seconds} s um {time} Uhr. In geschweiften Klammern stehen Platzhalter, die der Adapter ersetzt: {seconds} Extraktionsdauer, {time} Uhrzeit, {timeIso} volles Datum, {totalCoffee} und {totalFlush} die Gesamtzähler, {doseMode} der Dosiermodus, {machine} der Name der Maschine.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_push_p9": {
           "type": "staticText",
-          "text": "Wichtig zum Zeitpunkt: Die Nachricht kommt nicht in der Sekunde, in der du die Tasse wegstellst. Der Adapter lädt die Statistik etwa zwölf Sekunden nach Ende des Bezugs nach — so lange dauert es also mindestens.",
+          "text": "Zum Ausprobieren gibt es im Reiter „Benachrichtigungen\" den Knopf „Testnachricht senden\". Er verwendet die gespeicherten Einstellungen, Änderungen also zuerst speichern. Alternativ gibt es den Datenpunkt commands.testNotification. Setzt du ihn auf true, schickt der Adapter sofort eine Testnachricht — mit deinem letzten echten Bezug, oder mit Beispielwerten, falls noch keiner vorliegt. So prüfst du die Einrichtung, ohne einen Espresso zu beziehen.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_push_p10": {
+          "type": "staticText",
+          "text": "Die Testnachricht ist am Vorsatz [Test] erkennbar und verändert nichts: Der zuletzt gemeldete Bezug bleibt unberührt, dein nächster echter Espresso wird also trotzdem gemeldet.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p11": {
+          "type": "staticText",
+          "text": "Wichtig zum Zeitpunkt: Die Nachricht kommt nicht in der Sekunde, in der du die Tasse wegstellst. Der Adapter lädt die Statistik etwa zwölf Sekunden nach Ende des Bezugs nach — so lange dauert es also mindestens.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p12": {
           "type": "staticText",
           "text": "Nach einem Neustart des Adapters wird der bereits bekannte letzte Bezug nicht erneut gemeldet. Ob und wann zuletzt gesendet wurde, steht in notifications.lastNotified und notifications.lastMessage; Probleme mit dem Messenger landen in notifications.lastError und beeinträchtigen weder Maschine noch Statistik.",
           "hidden": "data.helpLanguage !== 'de'",
@@ -1182,47 +1194,59 @@
         },
         "_en_push_p3": {
           "type": "staticText",
-          "text": "Supported are Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord and Matrix. For anything else there is the \"Other\" entry, which passes a plain text.",
+          "text": "Supported are Telegram, WhatsApp, Signal, Pushover, e-mail and Discord. Each of them needs its own ioBroker adapter — the La Marzocco adapter only hands the message over to it.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_push_p4": {
           "type": "staticText",
-          "text": "Setup: open the \"Notifications\" tab, tick the box, choose the service and enter the target instance — for Telegram usually telegram.0. You find the instance in the ioBroker instance list.",
+          "text": "Setup: open the \"Notifications\" tab, tick the box and choose the service. The target instance fills in automatically to match, so telegram.0 for Telegram. You only need to change it if you use a different instance number such as telegram.1.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_push_p5": {
           "type": "staticText",
-          "text": "The \"Recipient\" field usually stays empty for Telegram, so the message goes to all users registered there. For Signal and WhatsApp it takes the phone number, for e-mail the address, for Discord the channel ID.",
+          "text": "If the adapter of the chosen service is not installed yet, a button with its name appears below, for example \"Install the telegram adapter\". It takes you to the adapter list where you install it. Important: save first, otherwise your entries are lost. If the adapter is already there, simply ignore the button.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_push_p6": {
           "type": "staticText",
-          "text": "You define the text yourself. The default is: Espresso fertig: {seconds} s um {time} Uhr. Placeholders in curly braces are replaced by the adapter: {seconds} extraction time, {time} clock time, {timeIso} full date, {totalCoffee} and {totalFlush} the counters, {doseMode} the dose mode, {machine} the machine name.",
+          "text": "A note on WhatsApp and Signal: both run through the CallMeBot service because a direct connection is not possible. You have to authorise yourself there once and receive a key that goes into the respective adapter. As the recipient here you then enter your phone number in international form, so with +49.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_push_p7": {
           "type": "staticText",
-          "text": "For a quick check the \"Notifications\" tab has a \"Send test message\" button. It uses the saved settings, so save any change first. Alternatively there is the data point commands.testNotification. Setting it to true sends a test message right away — using your last real extraction, or sample values when there is none yet. That verifies the setup without pulling a shot.",
+          "text": "The \"Recipient\" field usually stays empty for Telegram, so the message goes to all users registered there. For Signal and WhatsApp it takes the phone number, for e-mail the address, for Discord the channel ID.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_push_p8": {
           "type": "staticText",
-          "text": "The test message is recognisable by the [Test] prefix and changes nothing: the last announced extraction stays untouched, so your next real espresso is still announced.",
+          "text": "You define the text yourself. The default is: Espresso fertig: {seconds} s um {time} Uhr. Placeholders in curly braces are replaced by the adapter: {seconds} extraction time, {time} clock time, {timeIso} full date, {totalCoffee} and {totalFlush} the counters, {doseMode} the dose mode, {machine} the machine name.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_push_p9": {
           "type": "staticText",
-          "text": "Important about timing: the message does not arrive the second you put the cup down. The adapter reloads the statistics about twelve seconds after the extraction ends, so that is the minimum delay.",
+          "text": "For a quick check the \"Notifications\" tab has a \"Send test message\" button. It uses the saved settings, so save any change first. Alternatively there is the data point commands.testNotification. Setting it to true sends a test message right away — using your last real extraction, or sample values when there is none yet. That verifies the setup without pulling a shot.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_push_p10": {
+          "type": "staticText",
+          "text": "The test message is recognisable by the [Test] prefix and changes nothing: the last announced extraction stays untouched, so your next real espresso is still announced.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p11": {
+          "type": "staticText",
+          "text": "Important about timing: the message does not arrive the second you put the cup down. The adapter reloads the statistics about twelve seconds after the extraction ends, so that is the minimum delay.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p12": {
           "type": "staticText",
           "text": "After an adapter restart the already known last extraction is not announced again. Whether and when something was last sent is in notifications.lastNotified and notifications.lastMessage; messenger problems end up in notifications.lastError and affect neither the machine nor the statistics.",
           "hidden": "data.helpLanguage !== 'en'",
@@ -1825,47 +1849,59 @@
         },
         "_it_push_p3": {
           "type": "staticText",
-          "text": "Sono supportati Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord e Matrix. Per il resto c'è la voce \"Altro\", che passa un testo semplice.",
+          "text": "Sono supportati Telegram, WhatsApp, Signal, Pushover, e-mail e Discord. Ognuno richiede il proprio adapter ioBroker: l'adapter La Marzocco si limita a passargli il messaggio.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_push_p4": {
           "type": "staticText",
-          "text": "Configurazione: aprire la scheda \"Notifiche\", mettere la spunta, scegliere il servizio e inserire l'istanza di destinazione, per Telegram di solito telegram.0. Trovi l'istanza nell'elenco istanze di ioBroker.",
+          "text": "Configurazione: aprire la scheda \"Notifiche\", mettere la spunta e scegliere il servizio. L'istanza di destinazione si compila automaticamente, quindi telegram.0 per Telegram. Va cambiata solo se usi un altro numero di istanza, ad esempio telegram.1.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_push_p5": {
           "type": "staticText",
-          "text": "Il campo \"Destinatario\" per Telegram di solito resta vuoto, così il messaggio va a tutti gli utenti registrati. Per Signal e WhatsApp inserisci il numero di telefono, per l'e-mail l'indirizzo, per Discord l'ID del canale.",
+          "text": "Se l'adapter del servizio scelto non è ancora installato, sotto compare un pulsante con il suo nome, ad esempio \"Installa l'adapter telegram\". Ti porta all'elenco degli adapter dove installarlo. Importante: salva prima, altrimenti perdi le modifiche. Se l'adapter c'è già, ignora il pulsante.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_push_p6": {
           "type": "staticText",
-          "text": "Il testo lo decidi tu. Predefinito: Espresso fertig: {seconds} s um {time} Uhr. Tra parentesi graffe ci sono i segnaposto che l'adapter sostituisce: {seconds} durata, {time} ora, {timeIso} data completa, {totalCoffee} e {totalFlush} i contatori, {doseMode} la modalità, {machine} il nome della macchina.",
+          "text": "Nota su WhatsApp e Signal: entrambi passano dal servizio CallMeBot, perché una connessione diretta non è possibile. Lì devi autorizzarti una volta e ricevi una chiave da inserire nel rispettivo adapter. Come destinatario qui indichi poi il tuo numero in forma internazionale, quindi con +49.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_push_p7": {
           "type": "staticText",
-          "text": "Per una prova la scheda \"Notifiche\" ha il pulsante \"Invia messaggio di prova\". Usa le impostazioni salvate, quindi salva prima le modifiche. In alternativa c'è il punto dati commands.testNotification. Impostandolo su true l'adapter invia subito un messaggio di prova, con la tua ultima erogazione reale oppure con valori di esempio se non ce n'è ancora una. Così verifichi la configurazione senza fare un espresso.",
+          "text": "Il campo \"Destinatario\" per Telegram di solito resta vuoto, così il messaggio va a tutti gli utenti registrati. Per Signal e WhatsApp inserisci il numero di telefono, per l'e-mail l'indirizzo, per Discord l'ID del canale.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_push_p8": {
           "type": "staticText",
-          "text": "Il messaggio di prova si riconosce dal prefisso [Test] e non modifica nulla: l'ultima erogazione annunciata resta invariata, quindi il prossimo espresso reale viene comunque annunciato.",
+          "text": "Il testo lo decidi tu. Predefinito: Espresso fertig: {seconds} s um {time} Uhr. Tra parentesi graffe ci sono i segnaposto che l'adapter sostituisce: {seconds} durata, {time} ora, {timeIso} data completa, {totalCoffee} e {totalFlush} i contatori, {doseMode} la modalità, {machine} il nome della macchina.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_push_p9": {
           "type": "staticText",
-          "text": "Importante sui tempi: il messaggio non arriva nell'istante in cui posi la tazza. L'adapter ricarica le statistiche circa dodici secondi dopo la fine dell'erogazione, quindi tanto è il ritardo minimo.",
+          "text": "Per una prova la scheda \"Notifiche\" ha il pulsante \"Invia messaggio di prova\". Usa le impostazioni salvate, quindi salva prima le modifiche. In alternativa c'è il punto dati commands.testNotification. Impostandolo su true l'adapter invia subito un messaggio di prova, con la tua ultima erogazione reale oppure con valori di esempio se non ce n'è ancora una. Così verifichi la configurazione senza fare un espresso.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_push_p10": {
+          "type": "staticText",
+          "text": "Il messaggio di prova si riconosce dal prefisso [Test] e non modifica nulla: l'ultima erogazione annunciata resta invariata, quindi il prossimo espresso reale viene comunque annunciato.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p11": {
+          "type": "staticText",
+          "text": "Importante sui tempi: il messaggio non arriva nell'istante in cui posi la tazza. L'adapter ricarica le statistiche circa dodici secondi dopo la fine dell'erogazione, quindi tanto è il ritardo minimo.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p12": {
           "type": "staticText",
           "text": "Dopo un riavvio dell'adapter l'ultima erogazione già nota non viene annunciata di nuovo. Se e quando è stato inviato l'ultimo messaggio lo trovi in notifications.lastNotified e notifications.lastMessage; i problemi del messenger finiscono in notifications.lastError e non influiscono né sulla macchina né sulle statistiche.",
           "hidden": "data.helpLanguage !== 'it'",
@@ -2468,47 +2504,59 @@
         },
         "_es_push_p3": {
           "type": "staticText",
-          "text": "Se admiten Telegram, Pushover, Gotify, Signal, WhatsApp, correo electrónico, Discord y Matrix. Para lo demás está la entrada \"Otro\", que pasa un texto simple.",
+          "text": "Se admiten Telegram, WhatsApp, Signal, Pushover, correo electrónico y Discord. Cada uno necesita su propio adaptador de ioBroker: el adaptador La Marzocco solo le entrega el mensaje.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_push_p4": {
           "type": "staticText",
-          "text": "Configuración: abra la pestaña \"Notificaciones\", marque la casilla, elija el servicio e introduzca la instancia de destino, para Telegram normalmente telegram.0. Encuentra la instancia en la lista de instancias de ioBroker.",
+          "text": "Configuración: abra la pestaña \"Notificaciones\", marque la casilla y elija el servicio. La instancia de destino se rellena automáticamente, es decir telegram.0 para Telegram. Solo debe cambiarla si usa otro número de instancia, por ejemplo telegram.1.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_push_p5": {
           "type": "staticText",
-          "text": "El campo \"Destinatario\" suele quedar vacío en Telegram, así el mensaje va a todos los usuarios registrados. Para Signal y WhatsApp se pone el número de teléfono, para el correo la dirección, para Discord el ID del canal.",
+          "text": "Si el adaptador del servicio elegido aún no está instalado, debajo aparece un botón con su nombre, por ejemplo \"Instalar el adaptador telegram\". Le lleva a la lista de adaptadores para instalarlo. Importante: guarde antes, si no perderá sus entradas. Si el adaptador ya está, ignore el botón.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_push_p6": {
           "type": "staticText",
-          "text": "El texto lo define usted. Por defecto: Espresso fertig: {seconds} s um {time} Uhr. Entre llaves van los marcadores que el adaptador sustituye: {seconds} duración, {time} hora, {timeIso} fecha completa, {totalCoffee} y {totalFlush} los contadores, {doseMode} el modo, {machine} el nombre de la máquina.",
+          "text": "Nota sobre WhatsApp y Signal: ambos funcionan a través del servicio CallMeBot, porque no es posible una conexión directa. Allí debe autorizarse una vez y recibe una clave que se introduce en el adaptador correspondiente. Como destinatario aquí indica su número en formato internacional, es decir con +49.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_push_p7": {
           "type": "staticText",
-          "text": "Para probarlo, la pestaña \"Notificaciones\" tiene el botón \"Enviar mensaje de prueba\". Usa los ajustes guardados, así que guarde primero los cambios. Como alternativa está el punto de datos commands.testNotification. Al ponerlo en true, el adaptador envía de inmediato un mensaje de prueba, con su última extracción real o con valores de ejemplo si aún no hay ninguna. Así verifica la configuración sin preparar un espresso.",
+          "text": "El campo \"Destinatario\" suele quedar vacío en Telegram, así el mensaje va a todos los usuarios registrados. Para Signal y WhatsApp se pone el número de teléfono, para el correo la dirección, para Discord el ID del canal.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_push_p8": {
           "type": "staticText",
-          "text": "El mensaje de prueba se reconoce por el prefijo [Test] y no cambia nada: la última extracción anunciada queda intacta, así que su próximo espresso real se anuncia igualmente.",
+          "text": "El texto lo define usted. Por defecto: Espresso fertig: {seconds} s um {time} Uhr. Entre llaves van los marcadores que el adaptador sustituye: {seconds} duración, {time} hora, {timeIso} fecha completa, {totalCoffee} y {totalFlush} los contadores, {doseMode} el modo, {machine} el nombre de la máquina.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_push_p9": {
           "type": "staticText",
-          "text": "Importante sobre el momento: el mensaje no llega en el segundo en que deja la taza. El adaptador recarga las estadísticas unos doce segundos después del final de la extracción, ese es el retraso mínimo.",
+          "text": "Para probarlo, la pestaña \"Notificaciones\" tiene el botón \"Enviar mensaje de prueba\". Usa los ajustes guardados, así que guarde primero los cambios. Como alternativa está el punto de datos commands.testNotification. Al ponerlo en true, el adaptador envía de inmediato un mensaje de prueba, con su última extracción real o con valores de ejemplo si aún no hay ninguna. Así verifica la configuración sin preparar un espresso.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_push_p10": {
+          "type": "staticText",
+          "text": "El mensaje de prueba se reconoce por el prefijo [Test] y no cambia nada: la última extracción anunciada queda intacta, así que su próximo espresso real se anuncia igualmente.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p11": {
+          "type": "staticText",
+          "text": "Importante sobre el momento: el mensaje no llega en el segundo en que deja la taza. El adaptador recarga las estadísticas unos doce segundos después del final de la extracción, ese es el retraso mínimo.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p12": {
           "type": "staticText",
           "text": "Tras reiniciar el adaptador, la última extracción ya conocida no se anuncia de nuevo. Si y cuándo se envió lo último está en notifications.lastNotified y notifications.lastMessage; los problemas del mensajero acaban en notifications.lastError y no afectan ni a la máquina ni a las estadísticas.",
           "hidden": "data.helpLanguage !== 'es'",
@@ -3111,47 +3159,59 @@
         },
         "_fr_push_p3": {
           "type": "staticText",
-          "text": "Sont pris en charge Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord et Matrix. Pour le reste, l'entrée « Autre » transmet un texte simple.",
+          "text": "Sont pris en charge Telegram, WhatsApp, Signal, Pushover, e-mail et Discord. Chacun nécessite son propre adaptateur ioBroker — l'adaptateur La Marzocco ne fait que lui transmettre le message.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_push_p4": {
           "type": "staticText",
-          "text": "Configuration : ouvrez l'onglet « Notifications », cochez la case, choisissez le service et saisissez l'instance cible — pour Telegram généralement telegram.0. Vous trouvez l'instance dans la liste des instances d'ioBroker.",
+          "text": "Configuration : ouvrez l'onglet « Notifications », cochez la case et choisissez le service. L'instance cible se remplit automatiquement, soit telegram.0 pour Telegram. Vous ne devez la modifier que si vous utilisez un autre numéro d'instance, par exemple telegram.1.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_push_p5": {
           "type": "staticText",
-          "text": "Le champ « Destinataire » reste généralement vide pour Telegram, le message part alors à tous les utilisateurs enregistrés. Pour Signal et WhatsApp, indiquez le numéro de téléphone, pour l'e-mail l'adresse, pour Discord l'identifiant du canal.",
+          "text": "Si l'adaptateur du service choisi n'est pas encore installé, un bouton portant son nom apparaît en dessous, par exemple « Installer l'adaptateur telegram ». Il vous mène à la liste des adaptateurs pour l'installer. Important : enregistrez d'abord, sinon vos saisies seront perdues. Si l'adaptateur est déjà présent, ignorez simplement le bouton.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_push_p6": {
           "type": "staticText",
-          "text": "Vous définissez le texte vous-même. Par défaut : Espresso fertig: {seconds} s um {time} Uhr. Entre accolades figurent les espaces réservés que l'adaptateur remplace : {seconds} durée, {time} heure, {timeIso} date complète, {totalCoffee} et {totalFlush} les compteurs, {doseMode} le mode, {machine} le nom de la machine.",
+          "text": "Remarque sur WhatsApp et Signal : les deux passent par le service CallMeBot, car une connexion directe est impossible. Vous devez vous y autoriser une fois et recevez une clé à saisir dans l'adaptateur correspondant. Comme destinataire ici, indiquez ensuite votre numéro au format international, donc avec +49.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_push_p7": {
           "type": "staticText",
-          "text": "Pour un essai, l'onglet « Notifications » propose le bouton « Envoyer un message de test ». Il utilise les réglages enregistrés : enregistrez donc d'abord vos modifications. Il existe aussi le point de données commands.testNotification. En le mettant à true, l'adaptateur envoie aussitôt un message de test — avec votre dernière extraction réelle, ou des valeurs d'exemple s'il n'y en a pas encore. Cela vérifie la configuration sans faire d'espresso.",
+          "text": "Le champ « Destinataire » reste généralement vide pour Telegram, le message part alors à tous les utilisateurs enregistrés. Pour Signal et WhatsApp, indiquez le numéro de téléphone, pour l'e-mail l'adresse, pour Discord l'identifiant du canal.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_push_p8": {
           "type": "staticText",
-          "text": "Le message de test se reconnaît au préfixe [Test] et ne change rien : la dernière extraction annoncée reste intacte, votre prochain espresso réel est donc bien annoncé.",
+          "text": "Vous définissez le texte vous-même. Par défaut : Espresso fertig: {seconds} s um {time} Uhr. Entre accolades figurent les espaces réservés que l'adaptateur remplace : {seconds} durée, {time} heure, {timeIso} date complète, {totalCoffee} et {totalFlush} les compteurs, {doseMode} le mode, {machine} le nom de la machine.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_push_p9": {
           "type": "staticText",
-          "text": "Important sur le délai : le message n'arrive pas à la seconde où vous posez la tasse. L'adaptateur recharge les statistiques environ douze secondes après la fin de l'extraction, c'est donc le délai minimal.",
+          "text": "Pour un essai, l'onglet « Notifications » propose le bouton « Envoyer un message de test ». Il utilise les réglages enregistrés : enregistrez donc d'abord vos modifications. Il existe aussi le point de données commands.testNotification. En le mettant à true, l'adaptateur envoie aussitôt un message de test — avec votre dernière extraction réelle, ou des valeurs d'exemple s'il n'y en a pas encore. Cela vérifie la configuration sans faire d'espresso.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_push_p10": {
+          "type": "staticText",
+          "text": "Le message de test se reconnaît au préfixe [Test] et ne change rien : la dernière extraction annoncée reste intacte, votre prochain espresso réel est donc bien annoncé.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p11": {
+          "type": "staticText",
+          "text": "Important sur le délai : le message n'arrive pas à la seconde où vous posez la tasse. L'adaptateur recharge les statistiques environ douze secondes après la fin de l'extraction, c'est donc le délai minimal.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p12": {
           "type": "staticText",
           "text": "Après un redémarrage de l'adaptateur, la dernière extraction déjà connue n'est pas annoncée à nouveau. Si et quand le dernier envoi a eu lieu figure dans notifications.lastNotified et notifications.lastMessage ; les problèmes du messager aboutissent dans notifications.lastError et n'affectent ni la machine ni les statistiques.",
           "hidden": "data.helpLanguage !== 'fr'",
@@ -3644,20 +3704,16 @@
               "value": "telegram"
             },
             {
-              "label": "Pushover",
-              "value": "pushover"
-            },
-            {
-              "label": "Gotify",
-              "value": "gotify"
+              "label": "WhatsApp",
+              "value": "whatsapp-cmb"
             },
             {
               "label": "Signal",
               "value": "signal-cmb"
             },
             {
-              "label": "WhatsApp",
-              "value": "whatsapp-cmb"
+              "label": "Pushover",
+              "value": "pushover"
             },
             {
               "label": "E-Mail",
@@ -3666,14 +3722,6 @@
             {
               "label": "Discord",
               "value": "discord"
-            },
-            {
-              "label": "Matrix",
-              "value": "matrix"
-            },
-            {
-              "label": "Andere / Other",
-              "value": "custom"
             }
           ]
         },
@@ -3693,11 +3741,119 @@
             "fr": "Instance cible"
           },
           "help": {
-            "de": "Die Instanz des Nachrichten-Adapters, zum Beispiel telegram.0 oder pushover.0.",
-            "en": "The instance of the messenger adapter, for example telegram.0 or pushover.0.",
-            "it": "L'istanza dell'adapter di messaggistica, ad esempio telegram.0 o pushover.0.",
-            "es": "La instancia del adaptador de mensajería, por ejemplo telegram.0 o pushover.0.",
-            "fr": "L'instance de l'adaptateur de messagerie, par exemple telegram.0 ou pushover.0."
+            "de": "Wird beim Wechsel des Dienstes automatisch passend gesetzt. Nur ändern, wenn du eine andere Instanznummer nutzt, etwa telegram.1.",
+            "en": "Set automatically to match when the service changes. Only adjust it if you use a different instance number, such as telegram.1.",
+            "it": "Viene impostata automaticamente al cambio del servizio. Modificala solo se usi un altro numero di istanza, ad esempio telegram.1.",
+            "es": "Se establece automáticamente al cambiar de servicio. Cámbielo solo si usa otro número de instancia, por ejemplo telegram.1.",
+            "fr": "Définie automatiquement lors du changement de service. Ne la modifiez que si vous utilisez un autre numéro d'instance, par exemple telegram.1."
+          },
+          "onChange": {
+            "alsoDependsOn": [
+              "notificationService"
+            ],
+            "calculateFunc": "data.notificationService ? data.notificationService + '.0' : ''"
+          }
+        },
+        "_adapterHint": {
+          "type": "staticText",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled",
+          "text": {
+            "de": "Der gewählte Dienst braucht seinen eigenen ioBroker-Adapter. Ist er noch nicht installiert, führt dich der Knopf darunter zur Adapterliste. Vorher bitte speichern, sonst gehen deine Eingaben verloren.",
+            "en": "The chosen service needs its own ioBroker adapter. If it is not installed yet, the button below takes you to the adapter list. Please save first, otherwise your entries are lost.",
+            "it": "Il servizio scelto richiede il proprio adapter ioBroker. Se non è ancora installato, il pulsante sotto ti porta all'elenco degli adapter. Salva prima, altrimenti perdi le modifiche.",
+            "es": "El servicio elegido necesita su propio adaptador de ioBroker. Si aún no está instalado, el botón de abajo le lleva a la lista de adaptadores. Guarde antes, si no perderá sus entradas.",
+            "fr": "Le service choisi nécessite son propre adaptateur ioBroker. S'il n'est pas encore installé, le bouton ci-dessous vous mène à la liste des adaptateurs. Enregistrez d'abord, sinon vos saisies seront perdues."
+          }
+        },
+        "_install_telegram": {
+          "type": "staticLink",
+          "button": true,
+          "variant": "outlined",
+          "href": "#tab-adapters",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled || data.notificationService !== 'telegram'",
+          "text": {
+            "de": "Adapter telegram installieren",
+            "en": "Install the telegram adapter",
+            "it": "Installa l'adapter telegram",
+            "es": "Instalar el adaptador telegram",
+            "fr": "Installer l'adaptateur telegram"
+          }
+        },
+        "_install_whatsapp_cmb": {
+          "type": "staticLink",
+          "button": true,
+          "variant": "outlined",
+          "href": "#tab-adapters",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled || data.notificationService !== 'whatsapp-cmb'",
+          "text": {
+            "de": "Adapter whatsapp-cmb installieren",
+            "en": "Install the whatsapp-cmb adapter",
+            "it": "Installa l'adapter whatsapp-cmb",
+            "es": "Instalar el adaptador whatsapp-cmb",
+            "fr": "Installer l'adaptateur whatsapp-cmb"
+          }
+        },
+        "_install_signal_cmb": {
+          "type": "staticLink",
+          "button": true,
+          "variant": "outlined",
+          "href": "#tab-adapters",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled || data.notificationService !== 'signal-cmb'",
+          "text": {
+            "de": "Adapter signal-cmb installieren",
+            "en": "Install the signal-cmb adapter",
+            "it": "Installa l'adapter signal-cmb",
+            "es": "Instalar el adaptador signal-cmb",
+            "fr": "Installer l'adaptateur signal-cmb"
+          }
+        },
+        "_install_pushover": {
+          "type": "staticLink",
+          "button": true,
+          "variant": "outlined",
+          "href": "#tab-adapters",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled || data.notificationService !== 'pushover'",
+          "text": {
+            "de": "Adapter pushover installieren",
+            "en": "Install the pushover adapter",
+            "it": "Installa l'adapter pushover",
+            "es": "Instalar el adaptador pushover",
+            "fr": "Installer l'adaptateur pushover"
+          }
+        },
+        "_install_email": {
+          "type": "staticLink",
+          "button": true,
+          "variant": "outlined",
+          "href": "#tab-adapters",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled || data.notificationService !== 'email'",
+          "text": {
+            "de": "Adapter email installieren",
+            "en": "Install the email adapter",
+            "it": "Installa l'adapter email",
+            "es": "Instalar el adaptador email",
+            "fr": "Installer l'adaptateur email"
+          }
+        },
+        "_install_discord": {
+          "type": "staticLink",
+          "button": true,
+          "variant": "outlined",
+          "href": "#tab-adapters",
+          "newLine": true,
+          "hidden": "!data.notificationsEnabled || data.notificationService !== 'discord'",
+          "text": {
+            "de": "Adapter discord installieren",
+            "en": "Install the discord adapter",
+            "it": "Installa l'adapter discord",
+            "es": "Instalar el adaptador discord",
+            "fr": "Installer l'adaptateur discord"
           }
         },
         "notificationRecipient": {

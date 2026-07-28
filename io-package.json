@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.3.2",
+    "version": "0.4.0",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.4.0": {
+        "en": "Focused the notification services on Telegram, WhatsApp, Signal, Pushover, e-mail and Discord, pre-filled the target instance per service, and added a button leading to the required adapter.",
+        "de": "Benachrichtigungsdienste auf Telegram, WhatsApp, Signal, Pushover, E-Mail und Discord fokussiert, Ziel-Instanz je Dienst vorbelegt und einen Knopf zum benötigten Adapter ergänzt."
+      },
       "0.3.2": {
         "en": "Corrected the guide on writing values manually: use the value column, and remove the acknowledged tick, otherwise the adapter ignores the write.",
         "de": "Anleitung zum manuellen Schreiben von Werten korrigiert: über die Wertespalte gehen und den Haken „Bestätigt\" entfernen, sonst ignoriert der Adapter die Eingabe."

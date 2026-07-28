@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.4.0 (2026-07-28)
+
+- Reduced the notification services to the six that are practical to support: Telegram, WhatsApp, Signal, Pushover, e-mail and Discord. Gotify, Matrix and the generic entry were removed from the selection; a configuration still naming one of them keeps working and sends plain text.
+- Selecting a service now fills the target instance automatically, so Telegram yields `telegram.0`. It only needs changing for a different instance number.
+- Each service shows a button naming the ioBroker adapter it requires, leading to the adapter list. It is only needed when that adapter is missing, and the note next to it says to save first.
+- The guide explains the pre-fill, the adapter button, and that WhatsApp and Signal run through CallMeBot and need a one-time authorisation there.
+
 ## 0.3.2 (2026-07-28)
 
 - Corrected two demonstrably wrong instructions in the guide. It told readers to reach a value through the pencil icon, which opens the object description instead, and it never mentioned the acknowledged flag.
