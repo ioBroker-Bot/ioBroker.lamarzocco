@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.1 (2026-07-28)
+
+- Added `commands.testNotification`. Verifying the messenger setup previously required editing `notifications.lastNotified` by hand, which Admin refuses because the state is read-only — so there was no supported way to test delivery short of pulling a shot.
+- The test message uses the last real extraction, or sample values when none exists yet, carries a `[Test]` prefix and deliberately does not move the last announced extraction, so the next genuine espresso is still announced.
+- Both the test button and the automatic notification now share one send path, so a fix applies to both.
+
 ## 0.3.0 (2026-07-28)
 
 - Added an espresso and a cappuccino mode, available both as data points (`commands.modeEspresso`, `commands.modeCappuccino`) and as HTTP endpoints (`/api/mode/espresso`, `/api/mode/cappuccino`). Each switches power and steam in one call.

@@ -145,7 +145,9 @@ Der Text ist frei wählbar. Voreingestellt ist `Espresso fertig: {seconds} s um 
 | `{doseMode}`, `{doseIndex}` | Dosiermodus |
 | `{machine}` | Name der Maschine |
 
-Die Nachricht kommt etwa zwölf Sekunden nach Ende des Bezugs, weil der Adapter dann die Statistik nachlädt. Nach einem Neustart wird ein bereits bekannter Bezug nicht erneut gemeldet. Fehler des Nachrichten-Adapters landen in `notifications.lastError` und beeinträchtigen weder die Maschine noch die Statistik.
+Zum Prüfen der Einrichtung gibt es `commands.testNotification`: auf `true` setzen, und der Adapter schickt sofort eine Testnachricht — mit dem letzten echten Bezug oder mit Beispielwerten. Sie trägt den Vorsatz `[Test]` und verschiebt den zuletzt gemeldeten Bezug nicht, der nächste echte Espresso wird also trotzdem gemeldet.
+
+Die reguläre Nachricht kommt etwa zwölf Sekunden nach Ende des Bezugs, weil der Adapter dann die Statistik nachlädt. Nach einem Neustart wird ein bereits bekannter Bezug nicht erneut gemeldet. Fehler des Nachrichten-Adapters landen in `notifications.lastError` und beeinträchtigen weder die Maschine noch die Statistik.
 
 ## Sprachen
 
@@ -195,7 +197,7 @@ node tools/make-repo-json.js
 
 Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 änderte ausschließlich Icon, Metadaten und Dokumentation, Version 0.1.4 ergänzte die Bestätigungspflicht für den Haftungsausschluss.
 
-Version 0.3.0 ergänzt die beiden Modi sowie die Push-Benachrichtigung. Version 0.2.2 schrieb die Anleitung für Einsteiger neu: kurze nummerierte Schritte, ein komplett durchgerechnetes Beispiel für den Mac-Kurzbefehl und ein Abschnitt zur Fehlersuche. Version 0.2.1 stellte die gesamte Konfigurationsoberfläche auf Deutsch, Englisch, Italienisch, Spanisch und Französisch bereit und erweitert den Anleitungs-Reiter deutlich. Version 0.2.0 ergänzte die Statistikfunktion sowie den Anleitungs-Reiter. Die Cloud- und Steuerungslogik für Power, Standby und Dampfboiler ist dabei unverändert geblieben; die Statistik läuft in eigenen Timern und kann die Maschinensteuerung nicht blockieren.
+Version 0.3.1 ergänzt einen Testknopf für Benachrichtigungen. Version 0.3.0 ergänzte die beiden Modi sowie die Push-Benachrichtigung. Version 0.2.2 schrieb die Anleitung für Einsteiger neu: kurze nummerierte Schritte, ein komplett durchgerechnetes Beispiel für den Mac-Kurzbefehl und ein Abschnitt zur Fehlersuche. Version 0.2.1 stellte die gesamte Konfigurationsoberfläche auf Deutsch, Englisch, Italienisch, Spanisch und Französisch bereit und erweitert den Anleitungs-Reiter deutlich. Version 0.2.0 ergänzte die Statistikfunktion sowie den Anleitungs-Reiter. Die Cloud- und Steuerungslogik für Power, Standby und Dampfboiler ist dabei unverändert geblieben; die Statistik läuft in eigenen Timern und kann die Maschinensteuerung nicht blockieren.
 
 Version 0.1.8 behebt eine js-controller-Warnung beim Start: Objekte werden jetzt vor dem ersten State-Schreiben angelegt. Version 0.1.7 ergänzte eine von Admin verlangte Pflichtangabe in der Konfigurationsbeschreibung. Version 0.1.6 behob einen Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters.
 

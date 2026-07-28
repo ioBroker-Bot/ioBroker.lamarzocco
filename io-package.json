@@ -1,12 +1,16 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.3.1": {
+        "en": "Added a test notification button, because the read-only state that had to be edited for testing cannot be changed in Admin.",
+        "de": "Testknopf für Benachrichtigungen ergänzt, da der zum Testen nötige schreibgeschützte Datenpunkt im Admin nicht änderbar ist."
+      },
       "0.3.0": {
         "en": "Added espresso and cappuccino modes with an automatic steam restore on standby, plus push notifications with the extraction time via Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord or Matrix.",
         "de": "Espresso- und Cappuccino-Modus mit automatischer Dampf-Rückstellung beim Standby ergänzt sowie Push-Nachrichten mit der Extraktionsdauer über Telegram, Pushover, Gotify, Signal, WhatsApp, E-Mail, Discord oder Matrix."

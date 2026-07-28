@@ -545,11 +545,23 @@
         },
         "_de_push_p7": {
           "type": "staticText",
-          "text": "Wichtig zum Zeitpunkt: Die Nachricht kommt nicht in der Sekunde, in der du die Tasse wegstellst. Der Adapter lädt die Statistik etwa zwölf Sekunden nach Ende des Bezugs nach — so lange dauert es also mindestens.",
+          "text": "Zum Ausprobieren gibt es den Datenpunkt commands.testNotification. Setzt du ihn auf true, schickt der Adapter sofort eine Testnachricht — mit deinem letzten echten Bezug, oder mit Beispielwerten, falls noch keiner vorliegt. So prüfst du die Einrichtung, ohne einen Espresso zu beziehen.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
         "_de_push_p8": {
+          "type": "staticText",
+          "text": "Die Testnachricht ist am Vorsatz [Test] erkennbar und verändert nichts: Der zuletzt gemeldete Bezug bleibt unberührt, dein nächster echter Espresso wird also trotzdem gemeldet.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p9": {
+          "type": "staticText",
+          "text": "Wichtig zum Zeitpunkt: Die Nachricht kommt nicht in der Sekunde, in der du die Tasse wegstellst. Der Adapter lädt die Statistik etwa zwölf Sekunden nach Ende des Bezugs nach — so lange dauert es also mindestens.",
+          "hidden": "data.helpLanguage !== 'de'",
+          "newLine": true
+        },
+        "_de_push_p10": {
           "type": "staticText",
           "text": "Nach einem Neustart des Adapters wird der bereits bekannte letzte Bezug nicht erneut gemeldet. Ob und wann zuletzt gesendet wurde, steht in notifications.lastNotified und notifications.lastMessage; Probleme mit dem Messenger landen in notifications.lastError und beeinträchtigen weder Maschine noch Statistik.",
           "hidden": "data.helpLanguage !== 'de'",
@@ -1158,11 +1170,23 @@
         },
         "_en_push_p7": {
           "type": "staticText",
-          "text": "Important about timing: the message does not arrive the second you put the cup down. The adapter reloads the statistics about twelve seconds after the extraction ends, so that is the minimum delay.",
+          "text": "For a quick check there is the data point commands.testNotification. Setting it to true sends a test message right away — using your last real extraction, or sample values when there is none yet. That verifies the setup without pulling a shot.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
         "_en_push_p8": {
+          "type": "staticText",
+          "text": "The test message is recognisable by the [Test] prefix and changes nothing: the last announced extraction stays untouched, so your next real espresso is still announced.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p9": {
+          "type": "staticText",
+          "text": "Important about timing: the message does not arrive the second you put the cup down. The adapter reloads the statistics about twelve seconds after the extraction ends, so that is the minimum delay.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_en_push_p10": {
           "type": "staticText",
           "text": "After an adapter restart the already known last extraction is not announced again. Whether and when something was last sent is in notifications.lastNotified and notifications.lastMessage; messenger problems end up in notifications.lastError and affect neither the machine nor the statistics.",
           "hidden": "data.helpLanguage !== 'en'",
@@ -1771,11 +1795,23 @@
         },
         "_it_push_p7": {
           "type": "staticText",
-          "text": "Importante sui tempi: il messaggio non arriva nell'istante in cui posi la tazza. L'adapter ricarica le statistiche circa dodici secondi dopo la fine dell'erogazione, quindi tanto è il ritardo minimo.",
+          "text": "Per una prova c'è il punto dati commands.testNotification. Impostandolo su true l'adapter invia subito un messaggio di prova, con la tua ultima erogazione reale oppure con valori di esempio se non ce n'è ancora una. Così verifichi la configurazione senza fare un espresso.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
         "_it_push_p8": {
+          "type": "staticText",
+          "text": "Il messaggio di prova si riconosce dal prefisso [Test] e non modifica nulla: l'ultima erogazione annunciata resta invariata, quindi il prossimo espresso reale viene comunque annunciato.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p9": {
+          "type": "staticText",
+          "text": "Importante sui tempi: il messaggio non arriva nell'istante in cui posi la tazza. L'adapter ricarica le statistiche circa dodici secondi dopo la fine dell'erogazione, quindi tanto è il ritardo minimo.",
+          "hidden": "data.helpLanguage !== 'it'",
+          "newLine": true
+        },
+        "_it_push_p10": {
           "type": "staticText",
           "text": "Dopo un riavvio dell'adapter l'ultima erogazione già nota non viene annunciata di nuovo. Se e quando è stato inviato l'ultimo messaggio lo trovi in notifications.lastNotified e notifications.lastMessage; i problemi del messenger finiscono in notifications.lastError e non influiscono né sulla macchina né sulle statistiche.",
           "hidden": "data.helpLanguage !== 'it'",
@@ -2384,11 +2420,23 @@
         },
         "_es_push_p7": {
           "type": "staticText",
-          "text": "Importante sobre el momento: el mensaje no llega en el segundo en que deja la taza. El adaptador recarga las estadísticas unos doce segundos después del final de la extracción, ese es el retraso mínimo.",
+          "text": "Para probarlo está el punto de datos commands.testNotification. Al ponerlo en true, el adaptador envía de inmediato un mensaje de prueba, con su última extracción real o con valores de ejemplo si aún no hay ninguna. Así verifica la configuración sin preparar un espresso.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
         "_es_push_p8": {
+          "type": "staticText",
+          "text": "El mensaje de prueba se reconoce por el prefijo [Test] y no cambia nada: la última extracción anunciada queda intacta, así que su próximo espresso real se anuncia igualmente.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p9": {
+          "type": "staticText",
+          "text": "Importante sobre el momento: el mensaje no llega en el segundo en que deja la taza. El adaptador recarga las estadísticas unos doce segundos después del final de la extracción, ese es el retraso mínimo.",
+          "hidden": "data.helpLanguage !== 'es'",
+          "newLine": true
+        },
+        "_es_push_p10": {
           "type": "staticText",
           "text": "Tras reiniciar el adaptador, la última extracción ya conocida no se anuncia de nuevo. Si y cuándo se envió lo último está en notifications.lastNotified y notifications.lastMessage; los problemas del mensajero acaban en notifications.lastError y no afectan ni a la máquina ni a las estadísticas.",
           "hidden": "data.helpLanguage !== 'es'",
@@ -2997,11 +3045,23 @@
         },
         "_fr_push_p7": {
           "type": "staticText",
-          "text": "Important sur le délai : le message n'arrive pas à la seconde où vous posez la tasse. L'adaptateur recharge les statistiques environ douze secondes après la fin de l'extraction, c'est donc le délai minimal.",
+          "text": "Pour un essai, il y a le point de données commands.testNotification. En le mettant à true, l'adaptateur envoie aussitôt un message de test — avec votre dernière extraction réelle, ou des valeurs d'exemple s'il n'y en a pas encore. Cela vérifie la configuration sans faire d'espresso.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
         "_fr_push_p8": {
+          "type": "staticText",
+          "text": "Le message de test se reconnaît au préfixe [Test] et ne change rien : la dernière extraction annoncée reste intacte, votre prochain espresso réel est donc bien annoncé.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p9": {
+          "type": "staticText",
+          "text": "Important sur le délai : le message n'arrive pas à la seconde où vous posez la tasse. L'adaptateur recharge les statistiques environ douze secondes après la fin de l'extraction, c'est donc le délai minimal.",
+          "hidden": "data.helpLanguage !== 'fr'",
+          "newLine": true
+        },
+        "_fr_push_p10": {
           "type": "staticText",
           "text": "Après un redémarrage de l'adaptateur, la dernière extraction déjà connue n'est pas annoncée à nouveau. Si et quand le dernier envoi a eu lieu figure dans notifications.lastNotified et notifications.lastMessage ; les problèmes du messager aboutissent dans notifications.lastError et n'affectent ni la machine ni les statistiques.",
           "hidden": "data.helpLanguage !== 'fr'",

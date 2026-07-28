@@ -364,6 +364,20 @@ const SECTIONS = [
                 fr: 'Vous définissez le texte vous-même. Par défaut : Espresso fertig: {seconds} s um {time} Uhr. Entre accolades figurent les espaces réservés que l\'adaptateur remplace : {seconds} durée, {time} heure, {timeIso} date complète, {totalCoffee} et {totalFlush} les compteurs, {doseMode} le mode, {machine} le nom de la machine.',
             },
             {
+                de: 'Zum Ausprobieren gibt es den Datenpunkt commands.testNotification. Setzt du ihn auf true, schickt der Adapter sofort eine Testnachricht — mit deinem letzten echten Bezug, oder mit Beispielwerten, falls noch keiner vorliegt. So prüfst du die Einrichtung, ohne einen Espresso zu beziehen.',
+                en: 'For a quick check there is the data point commands.testNotification. Setting it to true sends a test message right away — using your last real extraction, or sample values when there is none yet. That verifies the setup without pulling a shot.',
+                it: 'Per una prova c\'è il punto dati commands.testNotification. Impostandolo su true l\'adapter invia subito un messaggio di prova, con la tua ultima erogazione reale oppure con valori di esempio se non ce n\'è ancora una. Così verifichi la configurazione senza fare un espresso.',
+                es: 'Para probarlo está el punto de datos commands.testNotification. Al ponerlo en true, el adaptador envía de inmediato un mensaje de prueba, con su última extracción real o con valores de ejemplo si aún no hay ninguna. Así verifica la configuración sin preparar un espresso.',
+                fr: 'Pour un essai, il y a le point de données commands.testNotification. En le mettant à true, l\'adaptateur envoie aussitôt un message de test — avec votre dernière extraction réelle, ou des valeurs d\'exemple s\'il n\'y en a pas encore. Cela vérifie la configuration sans faire d\'espresso.',
+            },
+            {
+                de: 'Die Testnachricht ist am Vorsatz [Test] erkennbar und verändert nichts: Der zuletzt gemeldete Bezug bleibt unberührt, dein nächster echter Espresso wird also trotzdem gemeldet.',
+                en: 'The test message is recognisable by the [Test] prefix and changes nothing: the last announced extraction stays untouched, so your next real espresso is still announced.',
+                it: 'Il messaggio di prova si riconosce dal prefisso [Test] e non modifica nulla: l\'ultima erogazione annunciata resta invariata, quindi il prossimo espresso reale viene comunque annunciato.',
+                es: 'El mensaje de prueba se reconoce por el prefijo [Test] y no cambia nada: la última extracción anunciada queda intacta, así que su próximo espresso real se anuncia igualmente.',
+                fr: 'Le message de test se reconnaît au préfixe [Test] et ne change rien : la dernière extraction annoncée reste intacte, votre prochain espresso réel est donc bien annoncé.',
+            },
+            {
                 de: 'Wichtig zum Zeitpunkt: Die Nachricht kommt nicht in der Sekunde, in der du die Tasse wegstellst. Der Adapter lädt die Statistik etwa zwölf Sekunden nach Ende des Bezugs nach — so lange dauert es also mindestens.',
                 en: 'Important about timing: the message does not arrive the second you put the cup down. The adapter reloads the statistics about twelve seconds after the extraction ends, so that is the minimum delay.',
                 it: 'Importante sui tempi: il messaggio non arriva nell\'istante in cui posi la tazza. L\'adapter ricarica le statistiche circa dodici secondi dopo la fine dell\'erogazione, quindi tanto è il ritardo minimo.',

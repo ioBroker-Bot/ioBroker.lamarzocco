@@ -352,6 +352,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             ['commands.refreshStatistics', 'state', { name: { de: 'Statistiken jetzt aktualisieren', en: 'Refresh statistics now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
             ['commands.modeEspresso', 'state', { name: { de: 'Modus Espresso (ohne Dampf)', en: 'Espresso mode (no steam)' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
             ['commands.modeCappuccino', 'state', { name: { de: 'Modus Cappuccino (mit Dampf)', en: 'Cappuccino mode (with steam)' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
+            ['commands.testNotification', 'state', { name: { de: 'Testnachricht senden', en: 'Send test notification' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
 
             ['info.lastError', 'state', { name: { de: 'Letzter Fehler', en: 'Last error' }, type: 'string', role: 'text', read: true, write: false }],
             ['info.httpApiUrl', 'state', { name: { de: 'Lokale HTTP-API-Basis-URL', en: 'Local HTTP API base URL' }, type: 'string', role: 'text.url', read: true, write: false }],
@@ -876,6 +877,15 @@ class LaMarzoccoAdapter extends utils.Adapter {
             machine: typeof machineState?.val === 'string' ? machineState.val : '',
         });
 
+        if (!await this.sendNotification(text)) {
+            return false;
+        }
+        this.lastNotifiedExtraction = newest.time;
+        await this.setStateAsync('notifications.lastNotified', newest.time, true);
+        return true;
+    }
+
+    async sendNotification(text) {
         try {
             const { instance, command, message } = buildNotification({
                 service: String(this.config.notificationService || 'telegram'),
@@ -889,9 +899,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             } else {
                 await this.sendToAsync(instance, message);
             }
-            this.lastNotifiedExtraction = newest.time;
             await Promise.all([
-                this.setStateAsync('notifications.lastNotified', newest.time, true),
                 this.setStateAsync('notifications.lastMessage', text, true),
                 this.setStateAsync('notifications.lastError', '', true),
             ]);
@@ -903,6 +911,54 @@ class LaMarzoccoAdapter extends utils.Adapter {
             await this.setStateAsync('notifications.lastError', reason, true);
             return false;
         }
+    }
+
+    async sendTestNotification() {
+        // Uses the newest real extraction when there is one; otherwise sample
+        // values, so delivery can be verified before the first espresso.
+        const [valid, seconds, time, timeIso, doseMode, doseIndex, totalCoffee, totalFlush, name] = await Promise.all([
+            this.getStateAsync('statistics.lastEspresso.valid'),
+            this.getStateAsync('statistics.lastEspresso.extractionSeconds'),
+            this.getStateAsync('statistics.lastEspresso.time'),
+            this.getStateAsync('statistics.lastEspresso.timeIso'),
+            this.getStateAsync('statistics.lastEspresso.doseMode'),
+            this.getStateAsync('statistics.lastEspresso.doseIndex'),
+            this.getStateAsync('statistics.totalCoffee'),
+            this.getStateAsync('statistics.totalFlush'),
+            this.getStateAsync('device.name'),
+        ]);
+
+        const hasRealShot = valid?.val === true && typeof seconds?.val === 'number';
+        const now = Date.now();
+        const values = hasRealShot
+            ? {
+                extractionSeconds: seconds.val,
+                time: typeof time?.val === 'number' ? time.val : now,
+                timeIso: typeof timeIso?.val === 'string' ? timeIso.val : new Date(now).toISOString(),
+                doseMode: typeof doseMode?.val === 'string' ? doseMode.val : '',
+                doseIndex: typeof doseIndex?.val === 'string' ? doseIndex.val : '',
+            }
+            : {
+                extractionSeconds: 25.4,
+                time: now,
+                timeIso: new Date(now).toISOString(),
+                doseMode: 'Continuous',
+                doseIndex: 'Continuous',
+            };
+
+        const text = buildMessage(this.config.notificationTemplate, {
+            ...values,
+            totalCoffee: typeof totalCoffee?.val === 'number' ? totalCoffee.val : undefined,
+            totalFlush: typeof totalFlush?.val === 'number' ? totalFlush.val : undefined,
+            machine: typeof name?.val === 'string' ? name.val : '',
+        });
+
+        const prefix = hasRealShot ? '[Test] ' : '[Test, Beispielwerte] ';
+        const sent = await this.sendNotification(`${prefix}${text}`);
+        if (sent) {
+            this.log.info('Test notification sent.');
+        }
+        return sent;
     }
 
     async applyRecentEspressos(entries) {
@@ -992,6 +1048,21 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     return;
                 }
                 await this.refreshStatistics({ reason: 'manual' });
+                return;
+            }
+
+            if (localId === 'commands.testNotification') {
+                const requested = normalizeBoolean(state.val, localId);
+                await this.setStateAsync('commands.testNotification', false, true);
+                if (!requested) {
+                    return;
+                }
+                if (!this.readBooleanConfig('notificationsEnabled')) {
+                    this.log.warn('Ignoring commands.testNotification: notifications are disabled in the adapter configuration.');
+                    await this.setStateAsync('notifications.lastError', 'Benachrichtigungen sind in der Adapterkonfiguration nicht aktiviert.', true);
+                    return;
+                }
+                await this.sendTestNotification();
                 return;
             }
 

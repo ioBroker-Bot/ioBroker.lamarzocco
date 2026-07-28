@@ -339,7 +339,7 @@ test('ensureObjects creates complete bilingual names and suitable UI roles', asy
 
     // 26 base objects plus the statistics tree; indexed slots only exist
     // when statistics are enabled, which they are not in this fixture.
-    assert.equal(adapter.objectExtensions.length, 60);
+    assert.equal(adapter.objectExtensions.length, 61);
     for (const { id, object } of adapter.objectExtensions) {
         assert.equal(typeof object.common.name, 'object', `${id} must have a translated name`);
         assert.ok(object.common.name.de, `${id} must have a German name`);
@@ -1325,4 +1325,70 @@ test('a messenger failure is reported but breaks nothing else', async () => {
     assert.equal(adapter.states.get('statistics.available').val, true, 'statistics still succeeded');
     assert.equal(adapter.states.get('info.connection').val, true, 'the cloud connection is untouched');
     assert.equal(adapter.states.get('statistics.recent.count').val, 1, 'the extraction was still stored');
+});
+
+test('the test button sends a message without touching the real notification state', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({
+        notificationsEnabled: true,
+        notificationInstance: 'telegram.0',
+        notificationTemplate: 'Espresso: {seconds} s',
+    });
+    await adapter.onReady();
+    const notifiedBefore = adapter.states.get('notifications.lastNotified').val;
+
+    await adapter.onStateChange(`${adapter.namespace}.commands.testNotification`, { val: true, ack: false });
+
+    assert.equal(adapter.sentMessages.length, 1);
+    assert.equal(adapter.sentMessages[0].instance, 'telegram.0');
+    assert.match(adapter.sentMessages[0].commandOrMessage.text, /^\[Test\] Espresso: 38 s$/);
+
+    // The button must not shift the real position, otherwise the next genuine
+    // extraction would be swallowed.
+    assert.equal(adapter.states.get('notifications.lastNotified').val, notifiedBefore);
+    const write = adapter.stateWrites.filter((entry) => entry.id === 'commands.testNotification').pop();
+    assert.deepEqual(write, { id: 'commands.testNotification', val: false, ack: true });
+});
+
+test('the test button works before the first real extraction', async () => {
+    statisticsClient({
+        async getLastCoffee() {
+            return { lastCoffees: [] };
+        },
+    });
+    const adapter = statisticsAdapter({
+        notificationsEnabled: true,
+        notificationInstance: 'telegram.0',
+        notificationTemplate: '{seconds} s',
+    });
+    await adapter.onReady();
+
+    await adapter.onStateChange(`${adapter.namespace}.commands.testNotification`, { val: true, ack: false });
+
+    assert.equal(adapter.sentMessages.length, 1);
+    assert.match(adapter.sentMessages[0].commandOrMessage.text, /^\[Test, Beispielwerte\] 25\.4 s$/);
+});
+
+test('the test button explains itself when notifications are switched off', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({ notificationsEnabled: false });
+    await adapter.onReady();
+
+    await adapter.onStateChange(`${adapter.namespace}.commands.testNotification`, { val: true, ack: false });
+
+    assert.deepEqual(adapter.sentMessages, []);
+    assert.match(adapter.states.get('notifications.lastError').val, /nicht aktiviert/);
+    assert.ok(adapter.logMessages.warn.some((message) => /notifications are disabled/.test(message)));
+});
+
+test('a failing test message is reported without breaking anything', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({ notificationsEnabled: true, notificationInstance: 'telegram.0' });
+    await adapter.onReady();
+    adapter.sendToShouldFail = true;
+
+    await adapter.onStateChange(`${adapter.namespace}.commands.testNotification`, { val: true, ack: false });
+
+    assert.match(adapter.states.get('notifications.lastError').val, /messenger offline/);
+    assert.equal(adapter.states.get('info.connection').val, true);
 });
