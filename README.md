@@ -19,7 +19,9 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 - Ein-/Standby-Schalter
 - Dampfboiler ein/aus
 - Status für Maschine, Kaffee- und Dampfboiler, Wasserwarnung, Aufheizen und Bereit
+- Optionale Statistiken: Gesamtzähler für Kaffee und Spülungen, letzte Espressobezüge mit Extraktionsdauer, optionaler Verlauf
 - Optionaler lokaler HTTP-Endpunkt für einen macOS-Kurzbefehl
+- Anleitungs-Reiter in der Adapterkonfiguration, umschaltbar zwischen Deutsch und Englisch
 
 ## Wichtige Hinweise
 
@@ -39,6 +41,75 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 - `lamarzocco.0.commands.refresh`
 
 Weitere Datenpunkte werden nach dem Start automatisch angelegt.
+
+## Statistiken
+
+Der Adapter kann die Statistikwerte der offiziellen App auslesen. Die Funktion ist **standardmäßig deaktiviert**, damit ein Update keine zusätzlichen Cloud-Anfragen erzeugt. Sie wird im Reiter **Statistiken** der Adapterkonfiguration eingeschaltet.
+
+### Konfiguration
+
+| Feld | Standard | Bedeutung |
+|---|---|---|
+| Statistiken aktivieren | aus | Schaltet die gesamte Funktion ein |
+| Statistikintervall | 300 s | Abstand der Abfragen, 60 bis 3600 Sekunden |
+| Zeitraum in Tagen | 7 | Zeitfenster für die letzten Bezüge, 1 bis 30 |
+| Maximale Anzahl letzter Bezüge | 10 | Anzahl der Einzel-Datenpunkte, 1 bis 20 |
+| Statistikverlauf abrufen | aus | Zusätzlicher Verlauf pro Tag |
+| Zeitzone | leer | Optionale IANA-Zeitzone, nur für den Verlauf |
+
+Das Intervall sollte nicht ohne Not verkürzt werden. Es handelt sich um eine nicht öffentlich dokumentierte Cloud-Schnittstelle, die jederzeit ein Anfragelimit durchsetzen oder sich ändern kann.
+
+### Wichtigste Datenpunkte
+
+- `statistics.totalCoffee` und `statistics.totalFlush` — Gesamtzähler
+- `statistics.lastEspresso.*` — neuester Bezug mit `extractionSeconds`, `time`, `timeIso`, `doseMode`, `doseIndex`
+- `statistics.recent.espresso01` bis `espressoNN` — die letzten Bezüge einzeln, `espresso01` ist immer der neueste
+- `statistics.recent.json` — dieselbe Liste als JSON-Array
+- `statistics.trend.json` — optionaler Verlauf
+- `statistics.available`, `statistics.counterAvailable`, `statistics.recentAvailable`, `statistics.trendAvailable` — Teilstatus
+- `statistics.lastAttempt`, `statistics.lastUpdate`, `statistics.lastError` — Diagnose
+- `commands.refreshStatistics` — manuelle Aktualisierung
+
+Zeitpunkte werden doppelt bereitgestellt: `time` als Unix-Zeitstempel in Millisekunden für Berechnungen und `timeIso` als lesbare ISO-8601-Zeichenkette.
+
+`doseMode` und `doseIndex` werden unverändert aus der Cloud übernommen. **Continuous** bedeutet, dass der Bezug manuell per Taste gestartet und gestoppt wurde, statt eine programmierte Dosis abzurufen.
+
+### Beispiel `statistics.recent.json`
+
+```json
+[
+  {
+    "time": 1785143220000,
+    "timeIso": "2026-07-27T08:07:00.000Z",
+    "extractionSeconds": 38,
+    "doseMode": "Continuous",
+    "doseIndex": "Continuous",
+    "doseValueNumerator": null
+  }
+]
+```
+
+### Beispiel `statistics.trend.json`
+
+```json
+[
+  {
+    "timestamp": 1785000000000,
+    "timeIso": "2026-07-26T04:00:00.000Z",
+    "value": 4
+  }
+]
+```
+
+### Manuelle Aktualisierung
+
+`lamarzocco.0.commands.refreshStatistics` auf `true` setzen. Der Datenpunkt springt sofort quittiert auf `false` zurück und der Abruf startet. Nach einem Espressobezug lädt der Adapter zusätzlich etwa zwölf Sekunden nach Ende des Bezugs automatisch nach.
+
+### Datenschutz und Fehlerverhalten
+
+Es wird **keine Cloud-Rohantwort** gespeichert. In die Datenpunkte gelangen ausschließlich die oben aufgeführten, ausdrücklich freigegebenen Felder; unbekannte Felder der Cloud-Antwort werden verworfen.
+
+Ein Statistikfehler beeinträchtigt weder die Maschinensteuerung noch `info.connection`. Schlägt nur ein Teil fehl, bleiben die zuletzt erfolgreichen Werte erhalten, statt mit Nullen überschrieben zu werden.
 
 ## Name in ioBroker
 
@@ -81,6 +152,8 @@ node tools/make-repo-json.js
 ## Entwicklungsstand
 
 Version 0.1.2 wurde erfolgreich mit einer Linea Micra, Node.js 22 und js-controller 7 getestet. Version 0.1.3 änderte ausschließlich Icon, Metadaten und Dokumentation, Version 0.1.4 ergänzte die Bestätigungspflicht für den Haftungsausschluss.
+
+Version 0.2.0 ergänzt die Statistikfunktion sowie einen Anleitungs-Reiter mit Sprachumschalter. Die Cloud- und Steuerungslogik für Power, Standby und Dampfboiler ist dabei unverändert geblieben; die Statistik läuft in eigenen Timern und kann die Maschinensteuerung nicht blockieren.
 
 Version 0.1.8 behebt eine js-controller-Warnung beim Start: Objekte werden jetzt vor dem ersten State-Schreiben angelegt. Version 0.1.7 ergänzte eine von Admin verlangte Pflichtangabe in der Konfigurationsbeschreibung. Version 0.1.6 behob einen Absturz der Konfigurationsoberfläche beim Öffnen des Haftungsausschluss-Reiters.
 

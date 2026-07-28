@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.0 (2026-07-27)
+
+Added statistics support. The feature reads an **undocumented** cloud endpoint and is therefore unofficial and can break at any time.
+
+- Added `lib/statistics.js` with pure, separately tested parsers for the counter, recent extraction and trend widgets.
+- Extended the cloud client with `getExtendedStatistics()`, `getCoffeeAndFlushCounter()`, `getLastCoffee()` and `getCoffeeAndFlushTrend()`. They reuse the existing signing, sign-in and single 401 retry; no second authentication path was introduced.
+- New statistics data points: total coffee and flush counters, the newest extraction, the recent extractions both as indexed slots and as JSON, an optional trend, plus availability and diagnostic states.
+- New `commands.refreshStatistics` button for a manual update.
+- Statistics are **disabled by default** so an update does not create additional cloud requests unasked.
+- Statistics run on their own recursive timer, never overlap, and are limited to at most one queued follow-up run.
+- Partial failures are handled individually: a trend failure keeps counters and extractions, and a failing part keeps its last successful values instead of being overwritten with zeroes.
+- A statistics failure never changes `info.connection` and never blocks power, steam or the local HTTP API.
+- After an extraction ends, the adapter reloads the statistics once about twelve seconds later, detected from the `Brewing` machine status without adding a websocket.
+- Only whitelisted fields reach the states; no raw cloud response is stored and error texts carry neither response bodies nor the serial number.
+- New guide tab in the Admin configuration explaining setup, data points, statistics and the macOS shortcut, switchable between German and English.
+- Timestamps are published both as Unix milliseconds and as ISO 8601 strings.
+
 ## 0.1.8 (2026-07-26)
 
 - `onReady` creates all objects before the first state write. js-controller warned that `lamarzocco.0.info.connection` had no existing object and announced this as an error in future versions; `info` and `info.connection` are now part of `ensureObjects()` instead of relying on the io-package instanceObjects having been applied first.

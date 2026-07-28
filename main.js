@@ -5,12 +5,32 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const utils = require('@iobroker/adapter-core');
 const { LaMarzoccoClient, LaMarzoccoError } = require('./lib/lamarzocco-client');
+const {
+    parseCoffeeAndFlushCounter,
+    parseCoffeeAndFlushTrend,
+    parseLastCoffees,
+    resolveStatisticsTimezone,
+} = require('./lib/statistics');
 
 const RECONNECT_BASE_DELAY_MS = 15_000;
 const RECONNECT_MAX_DELAY_MS = 5 * 60_000;
 const DISCLAIMER_NOT_ACCEPTED_MESSAGE = 'Der Haftungsausschluss wurde in der Adapterkonfiguration nicht bestätigt. '
     + 'Der Adapter verbindet sich nicht mit der La-Marzocco-Cloud und führt keine Befehle aus.';
 const POLL_FAILURES_BEFORE_REDISCOVERY = 5;
+// The cloud counters are updated a moment after the machine leaves Brewing.
+const POST_BREW_STATISTICS_DELAY_MS = 12_000;
+const BREWING_MACHINE_STATUS = 'Brewing';
+const STATISTICS_MAX_SLOTS = 20;
+const STATISTICS_ERROR_TEXT_LIMIT = 200;
+const EMPTY_ESPRESSO_FIELDS = {
+    valid: false,
+    time: 0,
+    timeIso: '',
+    extractionSeconds: 0,
+    doseMode: '',
+    doseIndex: '',
+    doseValueNumerator: '',
+};
 const SENSITIVE_DASHBOARD_KEYS = new Set([
     'accesstoken',
     'bleauthtoken',
@@ -96,6 +116,14 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.stopping = false;
         this.commandQueue = Promise.resolve();
 
+        this.statisticsTimer = null;
+        this.postBrewTimer = null;
+        this.statisticsInProgress = false;
+        this.statisticsQueued = false;
+        this.statisticsSlotCount = 0;
+        this.lastStatisticsErrorText = null;
+        this.lastMachineStatus = null;
+
         this.on('ready', this.onReady.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
         this.on('unload', this.onUnload.bind(this));
@@ -108,6 +136,8 @@ class LaMarzoccoAdapter extends utils.Adapter {
             // and relying on io-package instanceObjects alone is not enough.
             await this.ensureObjects();
             await this.setStateAsync('info.connection', false, true);
+            await this.setStateAsync('statistics.recent.slotCount', this.statisticsSlotCount, true);
+            await this.blankObsoleteEspressoSlots();
 
             if (!await this.ensureDisclaimerAccepted()) {
                 return;
@@ -126,6 +156,46 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 this.scheduleReconnect();
             }
         }
+    }
+
+    readBooleanConfig(key) {
+        try {
+            return normalizeBoolean(this.config[key], key);
+        } catch {
+            return false;
+        }
+    }
+
+    readNumberConfig(key, { minimum, maximum, fallback }) {
+        const raw = Number(this.config[key]);
+        if (!Number.isFinite(raw)) {
+            return fallback;
+        }
+        return Math.min(maximum, Math.max(minimum, Math.trunc(raw)));
+    }
+
+    isStatisticsEnabled() {
+        return this.readBooleanConfig('statisticsEnabled');
+    }
+
+    isStatisticsTrendEnabled() {
+        return this.isStatisticsEnabled() && this.readBooleanConfig('statisticsTrendEnabled');
+    }
+
+    statisticsIntervalSeconds() {
+        return this.readNumberConfig('statisticsInterval', { minimum: 60, maximum: 3600, fallback: 300 });
+    }
+
+    statisticsDays() {
+        return this.readNumberConfig('statisticsDays', { minimum: 1, maximum: 30, fallback: 7 });
+    }
+
+    statisticsMaxEntries() {
+        return this.readNumberConfig('statisticsMaxEntries', {
+            minimum: 1,
+            maximum: STATISTICS_MAX_SLOTS,
+            fallback: 10,
+        });
     }
 
     isDisclaimerAccepted() {
@@ -190,6 +260,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     await this.handleError(error, 'HTTP-API konnte nicht gestartet werden', { setDisconnected: false });
                 }
             }
+
+            // Statistics run last and swallow their own errors, so neither the
+            // HTTP API nor machine control can be blocked by them.
+            if (this.isStatisticsEnabled()) {
+                await this.refreshStatistics({ reason: 'initial' });
+            }
+            this.scheduleStatisticsPolling();
             return true;
         } catch (error) {
             try {
@@ -254,14 +331,66 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
             ['commands', 'channel', { name: { de: 'Befehle', en: 'Commands' } }],
             ['commands.refresh', 'state', { name: { de: 'Status jetzt aktualisieren', en: 'Refresh now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
+            ['commands.refreshStatistics', 'state', { name: { de: 'Statistiken jetzt aktualisieren', en: 'Refresh statistics now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
 
             ['info.lastError', 'state', { name: { de: 'Letzter Fehler', en: 'Last error' }, type: 'string', role: 'text', read: true, write: false }],
             ['info.httpApiUrl', 'state', { name: { de: 'Lokale HTTP-API-Basis-URL', en: 'Local HTTP API base URL' }, type: 'string', role: 'text.url', read: true, write: false }],
+
+            ['statistics', 'channel', { name: { de: 'Statistiken', en: 'Statistics' } }],
+            ['statistics.available', 'state', { name: { de: 'Statistiken verfügbar', en: 'Statistics available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
+            ['statistics.counterAvailable', 'state', { name: { de: 'Zähler verfügbar', en: 'Counters available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
+            ['statistics.recentAvailable', 'state', { name: { de: 'Letzte Bezüge verfügbar', en: 'Recent extractions available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
+            ['statistics.trendAvailable', 'state', { name: { de: 'Verlauf verfügbar', en: 'Trend available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
+            ['statistics.lastAttempt', 'state', { name: { de: 'Letzter Abrufversuch', en: 'Last attempt' }, type: 'number', role: 'value.time', read: true, write: false }],
+            ['statistics.lastUpdate', 'state', { name: { de: 'Letzte erfolgreiche Aktualisierung', en: 'Last successful update' }, type: 'number', role: 'value.time', read: true, write: false }],
+            ['statistics.lastError', 'state', { name: { de: 'Letzter Statistikfehler', en: 'Last statistics error' }, type: 'string', role: 'text', read: true, write: false }],
+            ['statistics.totalCoffee', 'state', { name: { de: 'Kaffeebezüge gesamt', en: 'Total coffees' }, type: 'number', role: 'value', read: true, write: false }],
+            ['statistics.totalFlush', 'state', { name: { de: 'Spülvorgänge gesamt', en: 'Total flushes' }, type: 'number', role: 'value', read: true, write: false }],
+
+            ['statistics.lastEspresso', 'channel', { name: { de: 'Letzter Espresso', en: 'Last espresso' } }],
+            ...LaMarzoccoAdapter.espressoStateDefinitions('statistics.lastEspresso'),
+
+            ['statistics.recent', 'channel', { name: { de: 'Letzte Bezüge', en: 'Recent extractions' } }],
+            ['statistics.recent.count', 'state', { name: { de: 'Anzahl gelieferter Bezüge', en: 'Number of returned extractions' }, type: 'number', role: 'value', read: true, write: false }],
+            ['statistics.recent.slotCount', 'state', { name: { de: 'Konfigurierte Anzahl Slots', en: 'Configured slot count' }, type: 'number', role: 'value', read: true, write: false }],
+            ['statistics.recent.json', 'state', { name: { de: 'Letzte Bezüge (JSON)', en: 'Recent extractions (JSON)' }, type: 'string', role: 'json', read: true, write: false }],
+
+            ['statistics.trend', 'channel', { name: { de: 'Verlauf', en: 'Trend' } }],
+            ['statistics.trend.days', 'state', { name: { de: 'Zeitraum in Tagen', en: 'Period in days' }, type: 'number', role: 'value', read: true, write: false }],
+            ['statistics.trend.timezone', 'state', { name: { de: 'Verwendete Zeitzone', en: 'Time zone used' }, type: 'string', role: 'text', read: true, write: false }],
+            ['statistics.trend.json', 'state', { name: { de: 'Verlauf (JSON)', en: 'Trend (JSON)' }, type: 'string', role: 'json', read: true, write: false }],
         ];
+
+        // The indexed slots depend on the configured maximum, so they are only
+        // materialised when statistics are actually switched on.
+        this.statisticsSlotCount = this.isStatisticsEnabled() ? this.statisticsMaxEntries() : 0;
+        for (let slot = 1; slot <= this.statisticsSlotCount; slot += 1) {
+            const id = `statistics.recent.${LaMarzoccoAdapter.espressoSlotId(slot)}`;
+            definitions.push([id, 'channel', {
+                name: { de: `Bezug ${slot}`, en: `Extraction ${slot}` },
+            }]);
+            definitions.push(...LaMarzoccoAdapter.espressoStateDefinitions(id));
+        }
 
         for (const [id, type, common] of definitions) {
             await this.extendObjectAsync(id, { type, common, native: {} });
         }
+    }
+
+    static espressoSlotId(slot) {
+        return `espresso${String(slot).padStart(2, '0')}`;
+    }
+
+    static espressoStateDefinitions(prefix) {
+        return [
+            [`${prefix}.valid`, 'state', { name: { de: 'Gültig', en: 'Valid' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
+            [`${prefix}.time`, 'state', { name: { de: 'Zeitpunkt', en: 'Time' }, type: 'number', role: 'value.time', read: true, write: false }],
+            [`${prefix}.timeIso`, 'state', { name: { de: 'Zeitpunkt (ISO 8601)', en: 'Time (ISO 8601)' }, type: 'string', role: 'text', read: true, write: false }],
+            [`${prefix}.extractionSeconds`, 'state', { name: { de: 'Extraktionsdauer', en: 'Extraction time' }, type: 'number', role: 'value', unit: 's', read: true, write: false }],
+            [`${prefix}.doseMode`, 'state', { name: { de: 'Dosiermodus', en: 'Dose mode' }, type: 'string', role: 'text', read: true, write: false }],
+            [`${prefix}.doseIndex`, 'state', { name: { de: 'Dosierindex', en: 'Dose index' }, type: 'string', role: 'text', read: true, write: false }],
+            [`${prefix}.doseValueNumerator`, 'state', { name: { de: 'Dosierwert', en: 'Dose value' }, type: 'string', role: 'text', read: true, write: false }],
+        ];
     }
 
     async discoverMachine() {
@@ -421,6 +550,14 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const steamReady = !steamEnabled || steam.status === 'Ready';
         const ready = power && coffeeReady && steamReady && !waterEmpty;
 
+        // The upstream MachineState enum still reports "Brewing", so a finished
+        // extraction is detectable without adding a websocket.
+        const machineStatus = String(machine.status || '');
+        if (this.lastMachineStatus === BREWING_MACHINE_STATUS && machineStatus !== BREWING_MACHINE_STATUS) {
+            this.schedulePostBrewStatisticsRefresh();
+        }
+        this.lastMachineStatus = machineStatus;
+
         const updates = [
             this.setStateAsync('control.power', power, true),
             this.setStateAsync('control.steam', steamEnabled, true),
@@ -460,6 +597,240 @@ class LaMarzoccoAdapter extends utils.Adapter {
         await Promise.all(updates);
     }
 
+    scheduleStatisticsPolling() {
+        this.clearStatisticsTimer();
+        if (this.stopping || !this.isStatisticsEnabled()) {
+            return;
+        }
+        const intervalMs = this.statisticsIntervalSeconds() * 1000;
+        // Recursive timeout instead of an interval: a slow cloud answer must
+        // never cause two overlapping statistics runs.
+        const run = async () => {
+            this.statisticsTimer = null;
+            await this.refreshStatistics({ reason: 'schedule' });
+            if (!this.stopping && this.isStatisticsEnabled()) {
+                this.statisticsTimer = this.setTimeout(() => {
+                    void run();
+                }, intervalMs);
+            }
+        };
+        this.statisticsTimer = this.setTimeout(() => {
+            void run();
+        }, intervalMs);
+    }
+
+    clearStatisticsTimer() {
+        if (this.statisticsTimer) {
+            this.clearTimeout(this.statisticsTimer);
+            this.statisticsTimer = null;
+        }
+    }
+
+    clearPostBrewTimer() {
+        if (this.postBrewTimer) {
+            this.clearTimeout(this.postBrewTimer);
+            this.postBrewTimer = null;
+        }
+    }
+
+    clearStatisticsTimers() {
+        this.clearStatisticsTimer();
+        this.clearPostBrewTimer();
+        this.statisticsQueued = false;
+    }
+
+    schedulePostBrewStatisticsRefresh() {
+        if (this.stopping || !this.isStatisticsEnabled()) {
+            return;
+        }
+        // Debounces several quick transitions into a single refresh.
+        this.clearPostBrewTimer();
+        this.postBrewTimer = this.setTimeout(() => {
+            this.postBrewTimer = null;
+            void this.refreshStatistics({ reason: 'post-brew' });
+        }, POST_BREW_STATISTICS_DELAY_MS);
+    }
+
+    statisticsErrorText(error) {
+        // Deliberately message-only: no response bodies, headers or tokens.
+        const message = error?.message ? String(error.message) : String(error);
+        const withoutSerial = this.serialNumber
+            ? message.split(this.serialNumber).join('<serial>')
+            : message;
+        return withoutSerial.length > STATISTICS_ERROR_TEXT_LIMIT
+            ? `${withoutSerial.slice(0, STATISTICS_ERROR_TEXT_LIMIT)}…`
+            : withoutSerial;
+    }
+
+    async refreshStatistics({ reason = 'schedule' } = {}) {
+        if (this.stopping || !this.isStatisticsEnabled() || !this.client || !this.serialNumber) {
+            return false;
+        }
+        if (this.statisticsInProgress) {
+            // At most one follow-up run is remembered, never a growing queue.
+            this.statisticsQueued = true;
+            return false;
+        }
+
+        this.statisticsInProgress = true;
+        try {
+            return await this.runStatisticsRefresh(reason);
+        } catch (error) {
+            // A statistics failure must never escape into the caller and must
+            // never touch info.connection.
+            this.log.error(`Statistikabruf fehlgeschlagen: ${this.statisticsErrorText(error)}`);
+            return false;
+        } finally {
+            this.statisticsInProgress = false;
+            if (this.statisticsQueued && !this.stopping) {
+                this.statisticsQueued = false;
+                queueMicrotask(() => {
+                    void this.refreshStatistics({ reason: 'queued' });
+                });
+            }
+        }
+    }
+
+    async runStatisticsRefresh(reason) {
+        const days = this.statisticsDays();
+        const maximumEntries = this.statisticsMaxEntries();
+        const trendEnabled = this.isStatisticsTrendEnabled();
+        const timezone = resolveStatisticsTimezone(this.config.statisticsTimezone, this.log);
+
+        await this.setStateAsync('statistics.lastAttempt', Date.now(), true);
+
+        const requests = [
+            this.client.getCoffeeAndFlushCounter(this.serialNumber),
+            this.client.getLastCoffee(this.serialNumber, days),
+        ];
+        if (trendEnabled) {
+            requests.push(this.client.getCoffeeAndFlushTrend(this.serialNumber, days, timezone));
+        }
+        const settled = await Promise.allSettled(requests);
+
+        const failures = [];
+        const readResult = (index, label, parse) => {
+            const entry = settled[index];
+            if (!entry) {
+                return null;
+            }
+            if (entry.status === 'rejected') {
+                failures.push(`${label}: ${this.statisticsErrorText(entry.reason)}`);
+                return null;
+            }
+            try {
+                return parse(entry.value);
+            } catch (error) {
+                failures.push(`${label}: ${this.statisticsErrorText(error)}`);
+                return null;
+            }
+        };
+
+        const counter = readResult(0, 'Zähler', (output) => parseCoffeeAndFlushCounter(output));
+        const recent = readResult(1, 'Letzte Bezüge', (output) => parseLastCoffees(output, maximumEntries));
+        const trend = trendEnabled
+            ? readResult(2, 'Verlauf', (output) => parseCoffeeAndFlushTrend(output))
+            : null;
+
+        await this.applyStatistics({ counter, recent, trend, trendEnabled });
+
+        const complete = counter !== null && recent !== null && (!trendEnabled || trend !== null);
+        if (failures.length === 0) {
+            this.lastStatisticsErrorText = null;
+            await this.setStateAsync('statistics.lastError', '', true);
+        } else {
+            const summary = failures.join(' | ');
+            await this.setStateAsync('statistics.lastError', summary, true);
+            // Identical repeating failures must not flood the log each interval.
+            if (summary !== this.lastStatisticsErrorText) {
+                this.lastStatisticsErrorText = summary;
+                this.log.warn(`Statistikabruf (${reason}) unvollständig: ${summary}`);
+            }
+        }
+
+        if (counter !== null && recent !== null) {
+            await this.setStateAsync('statistics.lastUpdate', Date.now(), true);
+        }
+        return complete;
+    }
+
+    async applyStatistics({ counter, recent, trend, trendEnabled }) {
+        const updates = [
+            this.setStateAsync('statistics.counterAvailable', counter !== null, true),
+            this.setStateAsync('statistics.recentAvailable', recent !== null, true),
+            this.setStateAsync('statistics.trendAvailable', trendEnabled && trend !== null, true),
+            this.setStateAsync('statistics.available', counter !== null && recent !== null, true),
+        ];
+
+        // Only successful parts are written; a failure keeps the previous values
+        // instead of overwriting them with zeroes.
+        if (counter !== null) {
+            updates.push(this.setStateAsync('statistics.totalCoffee', counter.totalCoffee, true));
+            updates.push(this.setStateAsync('statistics.totalFlush', counter.totalFlush, true));
+        }
+        if (trend !== null) {
+            updates.push(this.setStateAsync('statistics.trend.days', trend.days, true));
+            updates.push(this.setStateAsync('statistics.trend.timezone', trend.timezone, true));
+            updates.push(this.setStateAsync('statistics.trend.json', JSON.stringify(trend.coffees), true));
+        }
+        await Promise.all(updates);
+
+        if (recent !== null) {
+            await this.applyRecentEspressos(recent);
+        }
+    }
+
+    async applyRecentEspressos(entries) {
+        const updates = [
+            this.setStateAsync('statistics.recent.count', entries.length, true),
+            this.setStateAsync('statistics.recent.slotCount', this.statisticsSlotCount, true),
+            this.setStateAsync('statistics.recent.json', JSON.stringify(entries), true),
+        ];
+
+        const newest = entries[0] || null;
+        updates.push(...this.espressoStateUpdates('statistics.lastEspresso', newest));
+
+        for (let slot = 1; slot <= this.statisticsSlotCount; slot += 1) {
+            const id = `statistics.recent.${LaMarzoccoAdapter.espressoSlotId(slot)}`;
+            // Unused slots are emptied so no stale extraction survives.
+            updates.push(...this.espressoStateUpdates(id, entries[slot - 1] || null));
+        }
+
+        await Promise.all(updates);
+    }
+
+    espressoStateUpdates(prefix, entry) {
+        const values = entry
+            ? {
+                valid: true,
+                time: entry.time,
+                timeIso: entry.timeIso,
+                extractionSeconds: entry.extractionSeconds,
+                doseMode: entry.doseMode,
+                doseIndex: entry.doseIndex,
+                doseValueNumerator: entry.doseValueNumerator === null ? '' : entry.doseValueNumerator,
+            }
+            : EMPTY_ESPRESSO_FIELDS;
+        return Object.entries(values).map(([key, value]) => this.setStateAsync(`${prefix}.${key}`, value, true));
+    }
+
+    async blankObsoleteEspressoSlots() {
+        // A reduced slot count must not leave stale values behind, but foreign
+        // objects are never deleted here.
+        for (let slot = this.statisticsSlotCount + 1; slot <= STATISTICS_MAX_SLOTS; slot += 1) {
+            const id = `statistics.recent.${LaMarzoccoAdapter.espressoSlotId(slot)}`;
+            let existing;
+            try {
+                existing = await this.getObjectAsync(`${id}.valid`);
+            } catch {
+                existing = null;
+            }
+            if (existing) {
+                await Promise.all(this.espressoStateUpdates(id, null));
+            }
+        }
+    }
+
     async onStateChange(id, state) {
         if (!state || state.ack || this.stopping) {
             return;
@@ -478,6 +849,24 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     return;
                 }
                 await this.pollDashboard();
+                return;
+            }
+
+            if (localId === 'commands.refreshStatistics') {
+                const requested = normalizeBoolean(state.val, localId);
+                await this.setStateAsync('commands.refreshStatistics', false, true);
+                if (!requested) {
+                    return;
+                }
+                if (!this.isStatisticsEnabled()) {
+                    this.log.warn('Ignoring commands.refreshStatistics: statistics are disabled in the adapter configuration.');
+                    return;
+                }
+                if (!this.client || !this.serialNumber) {
+                    await this.initializeConnection();
+                    return;
+                }
+                await this.refreshStatistics({ reason: 'manual' });
                 return;
             }
 
@@ -708,6 +1097,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 this.clearTimeout(this.commandRefreshTimer);
                 this.commandRefreshTimer = null;
             }
+            this.clearStatisticsTimers();
             if (this.reconnectTimer) {
                 this.clearTimeout(this.reconnectTimer);
                 this.reconnectTimer = null;

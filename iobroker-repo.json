@@ -1,12 +1,16 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.1.8",
+    "version": "0.2.0",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.2.0": {
+        "en": "Added statistics support for total coffee and flush counters, recent espresso extractions, extraction times, and an optional statistics trend.",
+        "de": "Statistikunterstützung für Kaffee- und Flush-Gesamtzähler, letzte Espressobezüge, Extraktionszeiten und optionalen Statistikverlauf ergänzt."
+      },
       "0.1.8": {
         "en": "The adapter now creates its objects before writing any state, fixing the js-controller warning about info.connection having no object.",
         "de": "Der Adapter legt seine Objekte jetzt an, bevor er States schreibt; die js-controller-Warnung zu info.connection ohne Objekt ist damit behoben."

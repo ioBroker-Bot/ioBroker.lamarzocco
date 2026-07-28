@@ -9,16 +9,16 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
-test('release metadata consistently describes version 0.1.8', () => {
+test('release metadata consistently describes version 0.2.0', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.1.8');
-    assert.equal(ioPackage.common.version, '0.1.8');
+    assert.equal(packageJson.version, '0.2.0');
+    assert.equal(ioPackage.common.version, '0.2.0');
     assert.deepEqual(ioPackage.common.titleLang, {
         de: 'La Marzocco',
         en: 'La Marzocco',
     });
-    assert.ok(ioPackage.common.news['0.1.8']);
+    assert.ok(ioPackage.common.news['0.2.0']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -145,8 +145,8 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.1\.8/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.1\.8\.tgz/);
+    assert.match(readme, /Version 0\.2\.0/);
+    assert.match(installation, /iobroker\.lamarzocco-0\.2\.0\.tgz/);
     assert.match(readme, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
@@ -160,4 +160,85 @@ test('release documentation references the current package and branding', () => 
     for (const document of [readme, installation, notices]) {
         assert.doesNotMatch(document, /example\.invalid/);
     }
+});
+
+test('the package lock is in sync with the package version', () => {
+    const lock = JSON.parse(fs.readFileSync(path.join(adapterDir, 'package-lock.json'), 'utf8'));
+    assert.equal(lock.version, packageJson.version);
+    assert.equal(lock.packages[''].version, packageJson.version);
+});
+
+test('the statistics configuration ships with safe defaults', () => {
+    // Statistics stay off after an update so no installation starts making
+    // extra cloud requests unasked.
+    assert.equal(ioPackage.native.statisticsEnabled, false);
+    assert.equal(ioPackage.native.statisticsTrendEnabled, false);
+    assert.equal(ioPackage.native.statisticsInterval, 300);
+    assert.equal(ioPackage.native.statisticsDays, 7);
+    assert.equal(ioPackage.native.statisticsMaxEntries, 10);
+    assert.equal(ioPackage.native.statisticsTimezone, '');
+
+    const jsonConfig = JSON.parse(
+        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+    );
+    const panel = jsonConfig.items.statistics;
+    assert.equal(panel.type, 'panel');
+    for (const language of ['de', 'en']) {
+        assert.ok(panel.label[language], `the statistics panel needs a ${language} label`);
+    }
+
+    // Every configurable statistics field exists, is bilingual and stays hidden
+    // until statistics are switched on.
+    for (const key of ['statisticsInterval', 'statisticsDays', 'statisticsMaxEntries', 'statisticsTrendEnabled']) {
+        const item = panel.items[key];
+        assert.ok(item, `${key} is missing from the statistics panel`);
+        assert.match(item.hidden, /!data\.statisticsEnabled/);
+        for (const language of ['de', 'en']) {
+            assert.ok(item.label[language], `${key} needs a ${language} label`);
+        }
+    }
+    assert.match(panel.items.statisticsTimezone.hidden, /statisticsTrendEnabled/);
+    for (const language of ['de', 'en']) {
+        assert.ok(panel.items.statisticsTimezone.help[language], `the time zone help needs ${language}`);
+    }
+    for (const key of Object.keys(panel.items)) {
+        if (!key.startsWith('_')) {
+            assert.ok(Object.hasOwn(ioPackage.native, key), `${key} needs a default in io-package native`);
+        }
+    }
+});
+
+test('the statistics parser module is part of the published package', () => {
+    assert.ok(packageJson.files.includes('lib/'), 'lib/ must be packaged');
+    assert.ok(fs.existsSync(path.join(adapterDir, 'lib', 'statistics.js')));
+});
+
+test('no test fixture carries credentials or secrets', () => {
+    const suspicious = /(github_pat_|ghp_|-----BEGIN [A-Z ]*PRIVATE KEY|accessToken"\s*:\s*"(?!must-not|access|new-access))/;
+    const roots = ['test', 'test-package', 'lib', 'tools'];
+    const offenders = [];
+
+    const walk = (directory) => {
+        for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+            const full = path.join(directory, entry.name);
+            if (entry.isDirectory()) {
+                walk(full);
+            } else if (/\.(js|json|mjs)$/.test(entry.name) && full !== __filename) {
+                // This file is skipped: it carries the search patterns itself.
+                const content = fs.readFileSync(full, 'utf8');
+                if (suspicious.test(content)) {
+                    offenders.push(full);
+                }
+                // The synthetic fixtures must not contain a real account.
+                if (/@(gmail|gmx|web)\.(com|de)/.test(content)) {
+                    offenders.push(`${full} (real looking mail address)`);
+                }
+            }
+        }
+    };
+    for (const root of roots) {
+        walk(path.join(adapterDir, root));
+    }
+
+    assert.deepEqual(offenders, []);
 });

@@ -14,6 +14,7 @@ class MockAdapter extends EventEmitter {
         this.states = new Map();
         this.stateWrites = [];
         this.objectExtensions = [];
+        this.objects = new Map();
         this.operations = [];
         this.subscriptions = [];
         this.intervals = [];
@@ -39,7 +40,12 @@ class MockAdapter extends EventEmitter {
 
     async extendObjectAsync(id, object) {
         this.objectExtensions.push({ id, object });
+        this.objects.set(id, object);
         this.operations.push({ id, type: 'object' });
+    }
+
+    async getObjectAsync(id) {
+        return this.objects.get(id) || null;
     }
 
     async subscribeStatesAsync(pattern) {
@@ -321,7 +327,9 @@ test('ensureObjects creates complete bilingual names and suitable UI roles', asy
 
     await adapter.ensureObjects();
 
-    assert.equal(adapter.objectExtensions.length, 26);
+    // 26 base objects plus the statistics tree; indexed slots only exist
+    // when statistics are enabled, which they are not in this fixture.
+    assert.equal(adapter.objectExtensions.length, 53);
     for (const { id, object } of adapter.objectExtensions) {
         assert.equal(typeof object.common.name, 'object', `${id} must have a translated name`);
         assert.ok(object.common.name.de, `${id} must have a German name`);
@@ -629,4 +637,445 @@ test('startHttpApi discards a server that fails to listen', async () => {
 
     assert.equal(server.closed, true);
     assert.equal(adapter.httpServer, null);
+});
+
+// ---------------------------------------------------------------------------
+// Statistics (0.2.0)
+// ---------------------------------------------------------------------------
+
+const STATS_TIME = 1785143220000;
+
+function statisticsClient(overrides = {}) {
+    const calls = { counter: 0, recent: 0, trend: 0 };
+    const client = {
+        calls,
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+        async getCoffeeAndFlushCounter() {
+            calls.counter += 1;
+            return { totalCoffee: 440, totalFlush: 437 };
+        },
+        async getLastCoffee() {
+            calls.recent += 1;
+            return {
+                lastCoffees: [
+                    { time: STATS_TIME - 60_000, extractionSeconds: 31, doseMode: 'Continuous', doseIndex: 'Continuous' },
+                    { time: STATS_TIME, extractionSeconds: 38, doseMode: 'Continuous', doseIndex: 'Continuous', doseValueNumerator: null },
+                ],
+            };
+        },
+        async getCoffeeAndFlushTrend() {
+            calls.trend += 1;
+            return { days: 7, timezone: 'UTC', coffees: [{ timestamp: STATS_TIME, value: 4 }] };
+        },
+        ...overrides,
+    };
+    clientFactory = () => client;
+    return client;
+}
+
+function statisticsAdapter(config = {}) {
+    return configuredAdapter({
+        statisticsEnabled: true,
+        statisticsInterval: 300,
+        statisticsDays: 7,
+        statisticsMaxEntries: 3,
+        statisticsTrendEnabled: false,
+        statisticsTimezone: '',
+        ...config,
+    });
+}
+
+test('disabled statistics never reach the statistics endpoints', async () => {
+    const client = statisticsClient();
+    const adapter = statisticsAdapter({ statisticsEnabled: false });
+
+    await adapter.onReady();
+    await adapter.onStateChange(`${adapter.namespace}.commands.refreshStatistics`, { val: true, ack: false });
+
+    assert.deepEqual(client.calls, { counter: 0, recent: 0, trend: 0 });
+    assert.equal(adapter.statisticsTimer, null, 'no statistics timer is armed');
+    assert.equal(adapter.states.get('info.connection').val, true, 'the machine still works normally');
+    assert.equal(adapter.states.get('commands.refreshStatistics').val, false);
+    assert.ok(adapter.logMessages.warn.some((message) => /statistics are disabled/.test(message)));
+});
+
+test('enabled statistics fetch once on startup and publish the parsed values', async () => {
+    const client = statisticsClient();
+    const adapter = statisticsAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(client.calls.counter, 1);
+    assert.equal(client.calls.recent, 1);
+    assert.equal(client.calls.trend, 0, 'the trend stays off unless enabled');
+
+    assert.equal(adapter.states.get('statistics.available').val, true);
+    assert.equal(adapter.states.get('statistics.counterAvailable').val, true);
+    assert.equal(adapter.states.get('statistics.recentAvailable').val, true);
+    assert.equal(adapter.states.get('statistics.trendAvailable').val, false);
+    assert.equal(adapter.states.get('statistics.totalCoffee').val, 440);
+    assert.equal(adapter.states.get('statistics.totalFlush').val, 437);
+    assert.equal(adapter.states.get('statistics.recent.count').val, 2);
+    assert.equal(adapter.states.get('statistics.recent.slotCount').val, 3);
+    assert.equal(adapter.states.get('statistics.lastError').val, '');
+    assert.ok(adapter.states.get('statistics.lastAttempt').val > 0);
+    assert.ok(adapter.states.get('statistics.lastUpdate').val > 0);
+    assert.ok(adapter.statisticsTimer, 'the recurring statistics timer is armed');
+
+    // recent.json carries only the whitelisted fields.
+    const recent = JSON.parse(adapter.states.get('statistics.recent.json').val);
+    assert.equal(recent.length, 2);
+    assert.deepEqual(Object.keys(recent[0]).sort(), [
+        'doseIndex', 'doseMode', 'doseValueNumerator', 'extractionSeconds', 'time', 'timeIso',
+    ]);
+    assert.equal(recent[0].time, STATS_TIME, 'newest first');
+});
+
+test('lastEspresso mirrors the newest entry and unused slots are emptied', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(adapter.states.get('statistics.lastEspresso.valid').val, true);
+    assert.equal(adapter.states.get('statistics.lastEspresso.time').val, STATS_TIME);
+    assert.equal(adapter.states.get('statistics.lastEspresso.extractionSeconds').val, 38);
+    assert.equal(adapter.states.get('statistics.lastEspresso.timeIso').val, new Date(STATS_TIME).toISOString());
+    assert.equal(adapter.states.get('statistics.lastEspresso.doseValueNumerator').val, '');
+
+    // Two entries, three configured slots.
+    assert.equal(adapter.states.get('statistics.recent.espresso01.valid').val, true);
+    assert.equal(adapter.states.get('statistics.recent.espresso01.time').val, STATS_TIME);
+    assert.equal(adapter.states.get('statistics.recent.espresso02.valid').val, true);
+    assert.equal(adapter.states.get('statistics.recent.espresso02.extractionSeconds').val, 31);
+    assert.equal(adapter.states.get('statistics.recent.espresso03.valid').val, false);
+    assert.equal(adapter.states.get('statistics.recent.espresso03.time').val, 0);
+    assert.equal(adapter.states.get('statistics.recent.espresso03.timeIso').val, '');
+    assert.equal(adapter.states.get('statistics.recent.espresso03.doseMode').val, '');
+});
+
+test('an empty extraction list is not an error', async () => {
+    statisticsClient({
+        async getLastCoffee() {
+            return { lastCoffees: [] };
+        },
+    });
+    const adapter = statisticsAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(adapter.states.get('statistics.available').val, true);
+    assert.equal(adapter.states.get('statistics.recent.count').val, 0);
+    assert.equal(adapter.states.get('statistics.lastEspresso.valid').val, false);
+    assert.equal(adapter.states.get('statistics.lastError').val, '');
+});
+
+test('a statistics failure never marks the cloud connection as broken', async () => {
+    statisticsClient({
+        async getCoffeeAndFlushCounter() {
+            throw new Error('stats gateway timeout');
+        },
+        async getLastCoffee() {
+            throw new Error('stats gateway timeout');
+        },
+    });
+    const adapter = statisticsAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(adapter.states.get('info.connection').val, true, 'the dashboard poll succeeded');
+    assert.equal(adapter.states.get('statistics.available').val, false);
+    assert.match(adapter.states.get('statistics.lastError').val, /gateway timeout/);
+    assert.equal(adapter.states.get('statistics.lastUpdate'), undefined, 'no successful update recorded');
+    assert.ok(adapter.states.get('statistics.lastAttempt').val > 0, 'the attempt is still recorded');
+});
+
+test('a counter failure keeps the successfully fetched extractions', async () => {
+    statisticsClient({
+        async getCoffeeAndFlushCounter() {
+            throw new Error('counter unavailable');
+        },
+    });
+    const adapter = statisticsAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(adapter.states.get('statistics.counterAvailable').val, false);
+    assert.equal(adapter.states.get('statistics.recentAvailable').val, true);
+    assert.equal(adapter.states.get('statistics.available').val, false);
+    assert.equal(adapter.states.get('statistics.recent.count').val, 2);
+    assert.equal(adapter.states.get('statistics.totalCoffee'), undefined, 'no zero overwrite');
+    assert.match(adapter.states.get('statistics.lastError').val, /counter unavailable/);
+});
+
+test('a recent failure keeps the successfully fetched counters', async () => {
+    statisticsClient({
+        async getLastCoffee() {
+            throw new Error('recent unavailable');
+        },
+    });
+    const adapter = statisticsAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(adapter.states.get('statistics.counterAvailable').val, true);
+    assert.equal(adapter.states.get('statistics.recentAvailable').val, false);
+    assert.equal(adapter.states.get('statistics.totalCoffee').val, 440);
+    assert.equal(adapter.states.get('statistics.recent.count'), undefined, 'previous list untouched');
+    assert.match(adapter.states.get('statistics.lastError').val, /recent unavailable/);
+});
+
+test('a trend failure discards neither counters nor extractions', async () => {
+    statisticsClient({
+        async getCoffeeAndFlushTrend() {
+            throw new Error('trend unavailable');
+        },
+    });
+    const adapter = statisticsAdapter({ statisticsTrendEnabled: true });
+
+    await adapter.onReady();
+
+    assert.equal(adapter.states.get('statistics.available').val, true, 'counter and recent decide availability');
+    assert.equal(adapter.states.get('statistics.totalCoffee').val, 440);
+    assert.equal(adapter.states.get('statistics.recent.count').val, 2);
+    assert.equal(adapter.states.get('statistics.trendAvailable').val, false);
+    assert.ok(adapter.states.get('statistics.lastUpdate').val > 0);
+    assert.match(adapter.states.get('statistics.lastError').val, /trend unavailable/);
+});
+
+test('an enabled trend is fetched with days and the resolved time zone', async () => {
+    let received = null;
+    const client = statisticsClient({
+        async getCoffeeAndFlushTrend(serialNumber, days, timezone) {
+            client.calls.trend += 1;
+            received = { serialNumber, days, timezone };
+            return { days, timezone, coffees: [{ timestamp: STATS_TIME, value: 4 }] };
+        },
+    });
+    const adapter = statisticsAdapter({ statisticsTrendEnabled: true, statisticsTimezone: 'Europe/Berlin' });
+
+    await adapter.onReady();
+
+    assert.deepEqual(received, { serialNumber: 'MR123456', days: 7, timezone: 'Europe/Berlin' });
+    assert.equal(adapter.states.get('statistics.trendAvailable').val, true);
+    assert.equal(adapter.states.get('statistics.trend.days').val, 7);
+    assert.equal(adapter.states.get('statistics.trend.timezone').val, 'Europe/Berlin');
+    assert.deepEqual(JSON.parse(adapter.states.get('statistics.trend.json').val), [
+        { timestamp: STATS_TIME, timeIso: new Date(STATS_TIME).toISOString(), value: 4 },
+    ]);
+});
+
+test('an invalid time zone falls back to UTC without breaking the run', async () => {
+    let received = null;
+    const client = statisticsClient({
+        async getCoffeeAndFlushTrend(serialNumber, days, timezone) {
+            client.calls.trend += 1;
+            received = timezone;
+            return { days, timezone, coffees: [] };
+        },
+    });
+    const adapter = statisticsAdapter({ statisticsTrendEnabled: true, statisticsTimezone: 'Nicht/Existent' });
+
+    await adapter.onReady();
+
+    assert.equal(received, 'UTC');
+    assert.equal(adapter.states.get('statistics.available').val, true);
+});
+
+test('concurrent refreshes never run two cloud rounds in parallel', async () => {
+    let concurrent = 0;
+    let maximumConcurrent = 0;
+    let release = null;
+    const gate = new Promise((resolve) => {
+        release = resolve;
+    });
+    const client = statisticsClient({
+        async getCoffeeAndFlushCounter() {
+            client.calls.counter += 1;
+            concurrent += 1;
+            maximumConcurrent = Math.max(maximumConcurrent, concurrent);
+            await gate;
+            concurrent -= 1;
+            return { totalCoffee: 440, totalFlush: 437 };
+        },
+    });
+    const adapter = statisticsAdapter();
+    adapter.client = client;
+    adapter.serialNumber = 'MR123456';
+    await adapter.ensureObjects();
+
+    const first = adapter.refreshStatistics({ reason: 'manual' });
+    const second = adapter.refreshStatistics({ reason: 'manual' });
+    release();
+    await Promise.all([first, second]);
+    await waitFor(() => !adapter.statisticsInProgress, 'the queued follow-up run to finish');
+
+    assert.equal(maximumConcurrent, 1, 'never two parallel statistics rounds');
+    assert.equal(client.calls.counter, 2, 'the second request is queued, not dropped or duplicated');
+});
+
+test('the manual refresh button resets itself and triggers exactly one run', async () => {
+    const client = statisticsClient();
+    const adapter = statisticsAdapter();
+    await adapter.onReady();
+    const before = client.calls.counter;
+
+    await adapter.onStateChange(`${adapter.namespace}.commands.refreshStatistics`, { val: true, ack: false });
+
+    assert.equal(client.calls.counter, before + 1);
+    const write = adapter.stateWrites.filter((entry) => entry.id === 'commands.refreshStatistics').pop();
+    assert.deepEqual(write, { id: 'commands.refreshStatistics', val: false, ack: true });
+
+    // A written false must not trigger another cloud round.
+    await adapter.onStateChange(`${adapter.namespace}.commands.refreshStatistics`, { val: false, ack: false });
+    assert.equal(client.calls.counter, before + 1);
+});
+
+test('a finished extraction schedules a post-brew refresh that onUnload clears', async () => {
+    const client = statisticsClient();
+    const adapter = statisticsAdapter();
+    await adapter.onReady();
+    const before = client.calls.counter;
+
+    await adapter.applyDashboard(validDashboard({
+        widgets: [
+            { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'Brewing' } },
+            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready', targetTemperature: 93 } },
+            { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready', targetLevel: 'Level2' } },
+        ],
+    }));
+    assert.equal(adapter.postBrewTimer, null, 'still brewing, nothing scheduled yet');
+
+    await adapter.applyDashboard(validDashboard());
+    assert.ok(adapter.postBrewTimer, 'leaving Brewing schedules a refresh');
+
+    await adapter.postBrewTimer.callback();
+    await waitFor(() => client.calls.counter > before, 'the post-brew refresh to run');
+
+    await adapter.applyDashboard(validDashboard({
+        widgets: [
+            { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'Brewing' } },
+            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready', targetTemperature: 93 } },
+            { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready', targetLevel: 'Level2' } },
+        ],
+    }));
+    await adapter.applyDashboard(validDashboard());
+    const pending = adapter.postBrewTimer;
+    assert.ok(pending);
+
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    assert.equal(adapter.statisticsTimer, null);
+    assert.equal(adapter.postBrewTimer, null);
+    assert.equal(pending.cleared, true, 'the post-brew timer is cleared on unload');
+});
+
+test('the statistics timer is recursive and stops after unload', async () => {
+    const client = statisticsClient();
+    const adapter = statisticsAdapter();
+    await adapter.onReady();
+
+    const firstTimer = adapter.statisticsTimer;
+    assert.equal(firstTimer.delay, 300_000, 'uses the configured interval');
+    const before = client.calls.counter;
+
+    await firstTimer.callback();
+    await waitFor(() => client.calls.counter > before, 'the scheduled statistics run');
+    await waitFor(() => adapter.statisticsTimer !== null, 'the next run to be armed again');
+
+    const armed = adapter.statisticsTimer;
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    assert.equal(armed.cleared, true);
+    assert.equal(adapter.statisticsTimer, null);
+
+    const afterUnload = client.calls.counter;
+    await adapter.refreshStatistics({ reason: 'manual' });
+    assert.equal(client.calls.counter, afterUnload, 'no statistics requests after the adapter stopped');
+});
+
+test('statistics writes use ack true and never precede their objects', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({ statisticsTrendEnabled: true });
+
+    await adapter.onReady();
+
+    const statisticsWrites = adapter.stateWrites.filter((entry) => entry.id.startsWith('statistics.'));
+    assert.ok(statisticsWrites.length > 20, 'the run covers the statistics states');
+    for (const write of statisticsWrites) {
+        assert.equal(write.ack, true, `${write.id} must be acknowledged`);
+    }
+
+    const created = new Set();
+    for (const operation of adapter.operations) {
+        if (operation.type === 'object') {
+            created.add(operation.id);
+        } else {
+            assert.ok(created.has(operation.id), `${operation.id} was written before its object existed`);
+        }
+    }
+});
+
+test('the regular dashboard poll keeps running independently of statistics', async () => {
+    let dashboardPolls = 0;
+    const client = statisticsClient({
+        async getDashboard() {
+            dashboardPolls += 1;
+            return validDashboard();
+        },
+        async getCoffeeAndFlushCounter() {
+            throw new Error('counter unavailable');
+        },
+    });
+    const adapter = statisticsAdapter();
+    await adapter.onReady();
+
+    assert.equal(dashboardPolls, 1);
+    assert.ok(adapter.pollTimer, 'the dashboard timer is independent of statistics');
+
+    await adapter.pollDashboard();
+    assert.equal(dashboardPolls, 2);
+    assert.equal(adapter.states.get('info.connection').val, true);
+    assert.equal(client.calls.recent, 1, 'a dashboard poll does not trigger statistics');
+});
+
+test('repeated identical statistics failures are logged only once', async () => {
+    statisticsClient({
+        async getCoffeeAndFlushCounter() {
+            throw new Error('counter unavailable');
+        },
+    });
+    const adapter = statisticsAdapter();
+    await adapter.onReady();
+
+    const afterFirst = adapter.logMessages.warn.filter((message) => /counter unavailable/.test(message)).length;
+    await adapter.refreshStatistics({ reason: 'manual' });
+    const afterSecond = adapter.logMessages.warn.filter((message) => /counter unavailable/.test(message)).length;
+
+    assert.equal(afterFirst, 1);
+    assert.equal(afterSecond, 1, 'the identical failure is not repeated in the log');
+    assert.match(adapter.states.get('statistics.lastError').val, /counter unavailable/);
+});
+
+test('statistics errors never expose the serial number or a response body', async () => {
+    statisticsClient({
+        async getCoffeeAndFlushCounter() {
+            const error = new Error('La Marzocco API returned HTTP 500 for MR123456');
+            error.responseBody = { accessToken: 'must-not-leak' };
+            throw error;
+        },
+    });
+    const adapter = statisticsAdapter();
+
+    await adapter.onReady();
+
+    const lastError = adapter.states.get('statistics.lastError').val;
+    assert.doesNotMatch(lastError, /MR123456/);
+    assert.doesNotMatch(lastError, /must-not-leak/);
+    assert.match(lastError, /<serial>/);
 });

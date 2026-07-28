@@ -137,6 +137,273 @@
         }
       }
     },
+    "help": {
+      "type": "panel",
+      "label": {
+        "en": "Guide",
+        "de": "Anleitung"
+      },
+      "items": {
+        "helpLanguage": {
+          "type": "select",
+          "label": {
+            "en": "Language of this guide",
+            "de": "Sprache dieser Anleitung"
+          },
+          "options": [
+            { "label": "Deutsch", "value": "de" },
+            { "label": "English", "value": "en" }
+          ],
+          "newLine": true,
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 3,
+          "xl": 3
+        },
+
+        "_deSetupHeader": {
+          "type": "header",
+          "size": 2,
+          "text": "1. Einrichtung in vier Schritten",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deSetup": {
+          "type": "staticText",
+          "text": "1) Reiter Haftungsausschluss lesen und bestätigen — ohne Haken bleibt die Instanz untätig. 2) Reiter La Marzocco Cloud: E-Mail und Passwort der offiziellen App eintragen, Seriennummer nur bei mehreren Maschinen. 3) Speichern; die Instanz startet neu und meldet sich an. 4) Unter Objekte prüfen, ob info.connection auf true steht.",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deControlHeader": {
+          "type": "header",
+          "size": 2,
+          "text": "2. Steuern und Ablesen",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deControl": {
+          "type": "staticText",
+          "text": "Beschreibbar sind nur zwei Datenpunkte: control.power schaltet zwischen Betrieb und Standby, control.steam schaltet den Dampfboiler. Alles unter status. ist reine Anzeige: status.ready meldet Brühbereitschaft, status.heating das Aufheizen, status.waterEmpty den leeren Tank, status.coffeeTargetTemperature die Solltemperatur. commands.refresh holt den Status sofort, statt auf das Abfrageintervall zu warten. Wichtig: Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben, sonst ist sie über die Cloud nicht erreichbar.",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deStatsHeader": {
+          "type": "header",
+          "size": 2,
+          "text": "3. Statistiken",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deStats": {
+          "type": "staticText",
+          "text": "Standardmäßig aus, damit keine zusätzlichen Cloud-Anfragen ungefragt entstehen. Nach dem Aktivieren liefern statistics.totalCoffee und statistics.totalFlush die Gesamtzähler, statistics.lastEspresso den neuesten Bezug mit Extraktionsdauer in Sekunden. Die letzten Bezüge liegen zusätzlich einzeln unter statistics.recent.espresso01 bis espressoNN, wobei espresso01 immer der neueste ist. Zeitpunkte gibt es doppelt: time als Millisekunden für Rechnungen, timeIso als lesbaren Text. doseMode und doseIndex geben den Dosiermodus wieder; Continuous bedeutet, dass der Bezug manuell per Taste gestartet und gestoppt wurde, statt eine programmierte Dosis zu verwenden.",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deStatsUse": {
+          "type": "staticText",
+          "text": "Intervall zunächst bei 300 Sekunden belassen; kürzer belastet die Cloud unnötig und kann zu Sperren führen. statistics.available zeigt an, ob Zähler und letzte Bezüge geladen wurden; ein Statistikfehler beeinflusst weder die Maschinensteuerung noch info.connection. Über commands.refreshStatistics lässt sich jederzeit manuell aktualisieren. Nach einem Bezug wird ohnehin automatisch etwa zwölf Sekunden später nachgeladen.",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deMacHeader": {
+          "type": "header",
+          "size": 2,
+          "text": "4. Mac-Kurzbefehl einrichten",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deMac": {
+          "type": "staticText",
+          "text": "Gedacht ist das so: Der Adapter öffnet im Heimnetz einen kleinen HTTP-Endpunkt, den die Kurzbefehle-App des Mac aufrufen kann. Damit schaltest du die Maschine per Tastendruck ein, ohne ioBroker zu öffnen. Im Reiter Mac-Menüleisten-Kurzbefehl aktivieren, Bind-Adresse 0.0.0.0 belassen und ein Token mit mindestens 24 Zeichen setzen, zum Beispiel erzeugt mit: openssl rand -hex 24",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deMacSteps": {
+          "type": "staticText",
+          "text": "Die fertige Adresse steht danach im Datenpunkt info.httpApiUrl. In der Kurzbefehle-App einen neuen Kurzbefehl anlegen, die Aktion Inhalte von URL abrufen einfügen, als URL http://IOBROKER-IP:32123/api/power/on eintragen, Methode GET wählen und unter Header den Schlüssel Authorization mit dem Wert Bearer DEIN_TOKEN ergänzen. Das Token gehört in den Header und nicht in die URL, weil URLs in Protokollen auftauchen. Verfügbare Pfade: /api/power/on, /api/power/off, /api/steam/on, /api/steam/off und /api/status. Für Standby den Kurzbefehl duplizieren und power/on durch power/off ersetzen.",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+        "_deSecurity": {
+          "type": "staticText",
+          "text": "Sicherheitshinweis: Diese Verbindung läuft bewusst ohne Verschlüsselung und gehört ausschließlich ins vertrauenswürdige Heimnetz. Gib den Port niemals im Router nach außen frei.",
+          "hidden": "data.helpLanguage === 'en'",
+          "newLine": true
+        },
+
+        "_enSetupHeader": {
+          "type": "header",
+          "size": 2,
+          "text": "1. Setup in four steps",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enSetup": {
+          "type": "staticText",
+          "text": "1) Read and accept the Disclaimer tab — without the tick the instance stays idle. 2) On the La Marzocco Cloud tab enter the e-mail and password of the official app; the serial number is only needed when the account holds several machines. 3) Save; the instance restarts and signs in. 4) Check under Objects that info.connection is true.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enControlHeader": {
+          "type": "header",
+          "size": 2,
+          "text": "2. Controlling and reading",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enControl": {
+          "type": "staticText",
+          "text": "Only two data points are writable: control.power switches between operation and standby, control.steam switches the steam boiler. Everything below status. is read-only: status.ready reports brew readiness, status.heating the warm-up, status.waterEmpty an empty tank, status.coffeeTargetTemperature the target temperature. commands.refresh fetches the status immediately instead of waiting for the polling interval. Important: the machine must stay switched on at its mechanical main switch, otherwise the cloud cannot reach it.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enStatsHeader": {
+          "type": "header",
+          "size": 2,
+          "text": "3. Statistics",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enStats": {
+          "type": "staticText",
+          "text": "Disabled by default so no extra cloud requests appear unasked. Once enabled, statistics.totalCoffee and statistics.totalFlush hold the lifetime counters and statistics.lastEspresso the newest extraction including its duration in seconds. Recent extractions are also available individually under statistics.recent.espresso01 to espressoNN, where espresso01 is always the newest. Timestamps come twice: time in milliseconds for calculations, timeIso as readable text. doseMode and doseIndex describe the dosing mode; Continuous means the shot was started and stopped manually instead of using a programmed dose.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enStatsUse": {
+          "type": "staticText",
+          "text": "Keep the interval at 300 seconds at first; shorter intervals load the cloud needlessly and may trigger rate limiting. statistics.available shows whether counters and recent extractions were loaded; a statistics failure affects neither machine control nor info.connection. Use commands.refreshStatistics to update manually at any time. After an extraction the adapter reloads automatically about twelve seconds later anyway.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enMacHeader": {
+          "type": "header",
+          "size": 2,
+          "text": "4. Setting up the Mac shortcut",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enMac": {
+          "type": "staticText",
+          "text": "The idea is this: the adapter opens a small HTTP endpoint on the home network that the macOS Shortcuts app can call. That lets you switch the machine on with a keystroke without opening ioBroker. Enable it on the macOS menu bar shortcut tab, keep the bind address 0.0.0.0 and set a token of at least 24 characters, for example generated with: openssl rand -hex 24",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enMacSteps": {
+          "type": "staticText",
+          "text": "The resulting address then appears in the data point info.httpApiUrl. In the Shortcuts app create a new shortcut, add the Get Contents of URL action, enter http://IOBROKER-IP:32123/api/power/on as the URL, choose method GET and add a header with key Authorization and value Bearer YOUR_TOKEN. The token belongs in the header rather than the URL because URLs end up in logs. Available paths: /api/power/on, /api/power/off, /api/steam/on, /api/steam/off and /api/status. For standby duplicate the shortcut and replace power/on with power/off.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        },
+        "_enSecurity": {
+          "type": "staticText",
+          "text": "Security note: this connection deliberately runs without encryption and belongs on a trusted home network only. Never forward the port through your router.",
+          "hidden": "data.helpLanguage !== 'en'",
+          "newLine": true
+        }
+      }
+    },
+    "statistics": {
+      "type": "panel",
+      "label": {
+        "en": "Statistics",
+        "de": "Statistiken"
+      },
+      "items": {
+        "_statisticsInfo": {
+          "type": "staticText",
+          "text": {
+            "en": "Reads coffee and flush counters, recent extractions and an optional trend from an undocumented cloud endpoint. Disabled by default so an update does not create additional cloud requests unasked.",
+            "de": "Liest Kaffee- und Spülzähler, die letzten Bezüge sowie optional einen Verlauf über eine nicht dokumentierte Cloud-Schnittstelle. Standardmäßig deaktiviert, damit ein Update nicht ungefragt zusätzliche Cloud-Anfragen erzeugt."
+          }
+        },
+        "statisticsEnabled": {
+          "type": "checkbox",
+          "label": {
+            "en": "Enable statistics",
+            "de": "Statistiken aktivieren"
+          },
+          "newLine": true
+        },
+        "statisticsInterval": {
+          "type": "number",
+          "label": {
+            "en": "Statistics interval in seconds",
+            "de": "Statistikintervall in Sekunden"
+          },
+          "min": 60,
+          "max": 3600,
+          "step": 30,
+          "hidden": "!data.statisticsEnabled",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "statisticsDays": {
+          "type": "number",
+          "label": {
+            "en": "Period in days",
+            "de": "Zeitraum in Tagen"
+          },
+          "min": 1,
+          "max": 30,
+          "hidden": "!data.statisticsEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "statisticsMaxEntries": {
+          "type": "number",
+          "label": {
+            "en": "Maximum recent extractions",
+            "de": "Maximale Anzahl letzter Bezüge"
+          },
+          "min": 1,
+          "max": 20,
+          "hidden": "!data.statisticsEnabled",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "statisticsTrendEnabled": {
+          "type": "checkbox",
+          "label": {
+            "en": "Also read the statistics trend",
+            "de": "Statistikverlauf zusätzlich abrufen"
+          },
+          "hidden": "!data.statisticsEnabled",
+          "newLine": true
+        },
+        "statisticsTimezone": {
+          "type": "text",
+          "label": {
+            "en": "Time zone",
+            "de": "Zeitzone"
+          },
+          "help": {
+            "en": "Optional IANA time zone, for example Europe/Berlin. Leave empty for automatic detection; invalid values fall back to UTC.",
+            "de": "Optionale IANA-Zeitzone, zum Beispiel Europe/Berlin. Leer bedeutet automatische Erkennung; bei ungültiger Eingabe wird UTC verwendet."
+          },
+          "hidden": "!data.statisticsEnabled || !data.statisticsTrendEnabled",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        }
+      }
+    },
     "macApi": {
       "type": "panel",
       "label": {
