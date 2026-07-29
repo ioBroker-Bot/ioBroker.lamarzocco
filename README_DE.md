@@ -32,17 +32,41 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 
 - Node.js 22 oder neuer
 - js-controller 6.0.11 oder neuer
-- Admin-Adapter 7.6.17 oder neuer
+- Admin-Adapter 7.6.20 oder neuer
 - Ein Konto der offiziellen La-Marzocco-App
 - Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben
 
 ## Installation
 
-Der Adapter ist nicht auf npm veröffentlicht. Die Installation erfolgt aus der mitgelieferten `.tgz`-Datei; die ausführliche Anleitung steht in [INSTALL_DE.md](INSTALL_DE.md).
+Wähle die Installationsquelle, die aktuell verfügbar ist. Beim Release-Audit am **29.07.2026** lieferte die öffentliche npm-Registry für `iobroker.lamarzocco` noch `E404`. Das ist ein datierter Status und keine dauerhafte Installationsvorgabe; mit `npm view iobroker.lamarzocco version` lässt sich die aktuelle Verfügbarkeit prüfen.
+
+### Nach der Veröffentlichung über npm
 
 ```bash
-cd /opt/iobroker && sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.6.0.tgz && sudo -u iobroker iobroker upload lamarzocco
+cd /opt/iobroker
+sudo -u iobroker npm install iobroker.lamarzocco@latest
+sudo -u iobroker iobroker upload lamarzocco
 ```
+
+### Alternativ über GitHub
+
+```bash
+cd /opt/iobroker
+sudo -u iobroker npm install 'github:mrandreschmitz/ioBroker.lamarzocco#main'
+sudo -u iobroker iobroker upload lamarzocco
+```
+
+### Aus einem lokalen Archiv
+
+Kopiere das ausgewählte Release-Archiv unter dem eindeutigen Namen `/tmp/iobroker.lamarzocco-current.tgz` auf den ioBroker-Rechner. Dieser unversionierte Zielname vermeidet einen mehrdeutigen Shell-Platzhalter.
+
+```bash
+cd /opt/iobroker
+sudo -u iobroker npm install /tmp/iobroker.lamarzocco-current.tgz
+sudo -u iobroker iobroker upload lamarzocco
+```
+
+Bei einer Erstinstallation anschließend mit `sudo -u iobroker iobroker add lamarzocco` die Instanz anlegen. Bei einem Upgrade **keine** weitere Instanz hinzufügen: den Installationsbefehl der gewählten Quelle und den Upload ausführen, die vorhandene Instanz neu starten und die Admin-Oberfläche neu laden. Die ausführliche Anleitung steht in [INSTALL_DE.md](INSTALL_DE.md).
 
 ## Konfiguration
 
@@ -168,7 +192,7 @@ Standardmäßig deaktiviert. Nach jedem Bezug verschickt der Adapter eine Nachri
 | Signal | `signal-cmb` | Telefonnummer, z. B. `+49…` |
 | Pushover | `pushover` | leer lassen |
 | E-Mail | `email` | E-Mail-Adresse |
-| Discord | `discord` | Kanal- oder Benutzer-ID |
+| Discord | `discord` | Benutzer-ID oder `serverId/channelId` |
 
 Der Adapter verschickt nicht selbst, sondern übergibt die Nachricht per `sendTo` an den jeweiligen ioBroker-Adapter — dieser muss installiert und eingerichtet sein. Die **Ziel-Instanz wird automatisch vorbelegt**, und ein Knopf mit dem Namen des benötigten Adapters führt zur Adapterliste.
 
@@ -204,13 +228,17 @@ Optional, für macOS-Kurzbefehle. Nach der Aktivierung im Reiter **Mac-Kurzbefeh
 
 **Schaltende Adressen erfordern `POST`**, `/api/status` erfordert `GET`. Eine falsche Methode ergibt `405` mit passendem `Allow`-Header — damit kann weder ein versehentlicher Browseraufruf noch ein vorausladendes `HEAD` die Maschine schalten.
 
+Die API akzeptiert keinen Anfragekörper: Jede Aktion ist vollständig durch ihren Pfad festgelegt. Ein Anfragekörper oder `Transfer-Encoding` ergibt deshalb `413`. Gleichzeitig dürfen höchstens acht Schaltanfragen ausstehen; solange alle acht Plätze belegt sind, ergibt eine weitere Schaltanfrage `429` und kann später erneut versucht werden.
+
 Das Token gehört ausschließlich in die Kopfzeile. **Ein Token in der URL wird nicht mehr akzeptiert**, weil URLs in Verläufen, Proxy-Protokollen und Referrer-Kopfzeilen landen:
 
 ```text
 Authorization: Bearer DEIN_TOKEN
 ```
 
-Ohne gültiges Token antwortet der Endpunkt mit `401`, bei unbekanntem Pfad mit `404`, bei falscher Methode mit `405` und bei fehlender Cloud-Verbindung mit `503`. Interne Fehler liefern ausschließlich `{"ok":false,"error":"internal_error"}` — Einzelheiten stehen nur im Protokoll.
+Ohne gültiges Token antwortet der Endpunkt mit `401`, bei unbekanntem Pfad mit `404`, bei falscher Methode mit `405`, bei einem Anfragekörper mit `413`, bei voller Schaltwarteschlange mit `429` und bei fehlender Cloud-Verbindung mit `503`. Interne Fehler liefern ausschließlich `{"ok":false,"error":"internal_error"}` — Einzelheiten stehen nur im Protokoll.
+
+Als Bind-Adresse sind ein Hostname, eine IPv4-Adresse oder ein IPv6-Literal zulässig. IPv6-Literale wie `2001:db8::10` können mit oder ohne eckige Klammern eingegeben werden; `info.httpApiUrl` ergänzt die für eine URL nötigen Klammern. Der Port muss eine ganze Zahl von `1024` bis `65535` sein und ist mit `32123` vorbelegt. Bei einer ungültigen Bind-Adresse oder einem ungültigen Port startet die HTTP-API nicht und `info.httpApiUrl` bleibt leer.
 
 Beispiel für einen macOS-Kurzbefehl:
 
@@ -221,7 +249,7 @@ Header:  Authorization
 Wert:    Bearer DEIN_LANGES_TOKEN
 ```
 
-**Sicherheit:** Die Verbindung läuft bewusst ohne TLS und gehört ausschließlich ins vertrauenswürdige Heimnetz. Gib den Port niemals im Router nach außen frei. Wer das Token kennt, kann die Maschine schalten. Benutzername, Passwort und API-Token werden von ioBroker als `encryptedNative` und `protectedNative` behandelt.
+**Sicherheit:** Die Verbindung läuft bewusst ohne TLS und gehört ausschließlich ins vertrauenswürdige Heimnetz. Gib den Port niemals im Router nach außen frei. Wer das Token kennt, kann die Maschine schalten. Passwort und API-Token werden von ioBroker als `encryptedNative` und `protectedNative` behandelt; der Benutzername wird normal gespeichert.
 
 ## Sprachen
 
@@ -235,15 +263,17 @@ Der Reiter **Anleitung** hat zusätzlich ein eigenes Auswahlfeld, mit dem sich d
 npm install        # Entwicklungsabhängigkeiten
 npm run lint       # ESLint
 npm test           # Unit-Tests (node --test) und ioBroker-Paketprüfung (mocha)
+npm run test:integration  # Adapter mit aktuellem ioBroker-Controller starten
 ```
 
-Lint und beide Testläufe laufen bei jedem Push über GitHub Actions gegen Node.js 22 und 24.
+GitHub Actions führt Lint und Paketprüfung unter Ubuntu mit Node.js 22 aus. Unit- und Integrationstests laufen unter Ubuntu mit Node.js 22 und 24 sowie unter Windows und macOS mit Node.js 24.
 
-Drei Dateien werden erzeugt und dürfen nicht von Hand bearbeitet werden — jeweils abgesichert durch einen Abgleichtest:
+Erzeugte Artefakte sind durch Abgleichtests abgesichert. Nach Änderungen an ihren Quellen sind diese Befehle auszuführen:
 
 ```bash
 node tools/make-repo-json.js
 node tools/make-help-panel.js
+node tools/normalize-json-config.js
 python3 tools/make-icon.py admin/lamarzocco.png
 ```
 
@@ -258,13 +288,11 @@ An einer echten Linea Micra mit Node.js 22 und js-controller 7 überprüft:
 
 Nicht unter realen Bedingungen erprobt sind die Zustellwege für WhatsApp, Signal, Pushover, E-Mail und Discord. Deren Nachrichtenformate sind durch Tests abgedeckt, aber nicht an einem laufenden Dienst überprüft.
 
-Version 0.6.0 ist der aktuelle Stand. Sie stammt aus einem unabhängigen Audit und ändert das Verhalten der lokalen HTTP-API: Schaltbefehle verlangen jetzt `POST`, und das Token wird ausschließlich aus der Kopfzeile gelesen. Bestehende Kurzbefehle mit `GET` oder `?token=` müssen angepasst werden.
+Der aktuelle Stand stammt aus einem unabhängigen Audit und ändert das Verhalten der lokalen HTTP-API: Schaltbefehle verlangen jetzt `POST`, und das Token wird ausschließlich aus der Kopfzeile gelesen. Anfragekörper werden mit `413` und eine neunte gleichzeitig anstehende Schaltanfrage mit `429` abgewiesen; Bind-Adresse, Port und IPv6-URLs werden streng geprüft beziehungsweise korrekt formatiert. Bestehende Kurzbefehle mit `GET` oder `?token=` müssen angepasst werden.
 
 Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
 
-## Veröffentlichungshinweis
-
-Das Paket ist nicht auf npm veröffentlicht. Der Repository-Eintrag in ioBroker zeigt daher zwar die verfügbare Version an, kann den Adapter aber nicht installieren — dafür dient die `.tgz`-Datei.
+## Namensnennung und Marken
 
 Als Adapter-Symbol dient eine eigens für dieses Projekt erstellte Espressotasse in einer neutralen Schwarz-Weiß-Palette; das Erzeugungsskript liegt unter `tools/make-icon.py`. Es wird kein Bildmaterial von La Marzocco verwendet. La Marzocco und das Marzocco-Löwenzeichen sind Marken von La Marzocco S.r.l. Dieses inoffizielle Projekt ist weder mit La Marzocco S.r.l. verbunden noch von ihr unterstützt.
 

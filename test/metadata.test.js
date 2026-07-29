@@ -12,11 +12,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.6.0', () => {
+test('release metadata consistently describes version 0.6.1', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.6.0');
-    assert.equal(ioPackage.common.version, '0.6.0');
+    assert.equal(packageJson.version, '0.6.1');
+    assert.equal(ioPackage.common.version, '0.6.1');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -24,7 +24,7 @@ test('release metadata consistently describes version 0.6.0', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.6.0']);
+    assert.ok(ioPackage.common.news['0.6.1']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -33,12 +33,10 @@ test('release metadata consistently describes version 0.6.0', () => {
 });
 
 test('the release metadata stays within what the ioBroker repository accepts', () => {
-    // The repository builder truncates common.news after seven entries, so
-    // anything beyond that is silently dropped. The full history lives in
-    // CHANGELOG.md.
+    // This is the first public npm release. Older tagged development snapshots
+    // stay in CHANGELOG.md instead of being presented as published releases.
     const releases = Object.keys(ioPackage.common.news);
-    assert.ok(releases.length <= 7, `common.news carries ${releases.length} entries, at most 7 are kept`);
-    assert.equal(releases[0], ioPackage.common.version, 'the newest release has to come first');
+    assert.deepEqual(releases, [ioPackage.common.version]);
     // Every entry has to carry every language, otherwise the repository shows
     // an empty release note to part of its users.
     for (const release of releases) {
@@ -52,9 +50,10 @@ test('the release metadata stays within what the ioBroker repository accepts', (
 });
 
 const REPOSITORY_URL = 'https://github.com/mrandreschmitz/ioBroker.lamarzocco';
+const REPOSITORY_GIT_URL = 'git+https://github.com/mrandreschmitz/ioBroker.lamarzocco.git';
 
 test('publication metadata points at the project repository', () => {
-    assert.equal(packageJson.repository.url, REPOSITORY_URL);
+    assert.equal(packageJson.repository.url, REPOSITORY_GIT_URL);
     assert.equal(packageJson.homepage, REPOSITORY_URL);
     assert.equal(packageJson.bugs.url, `${REPOSITORY_URL}/issues`);
     assert.ok(packageJson.author.email, 'the npm author needs a contact address');
@@ -75,12 +74,12 @@ test('the adapter is categorised as the household device it drives', () => {
     assert.equal(ioPackage.common.connectionType, 'cloud');
     assert.equal(ioPackage.common.dataSource, 'poll');
 
-    // 7.6.17 is the lowest version the adapter checker accepts. Going lower
+    // 7.6.20 is the current repository checker's recommended floor. Going lower
     // would let installations in whose Admin cannot render the jsonConfig.
     const admin = ioPackage.common.globalDependencies
         .map((dependency) => dependency.admin)
         .find(Boolean);
-    assert.equal(admin, '>=7.6.17');
+    assert.equal(admin, '>=7.6.20');
 });
 
 test('Admin config attributes that must be plain strings are not translation objects', () => {
@@ -172,9 +171,12 @@ test('release documentation references the current package and branding', () => 
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readmeDe, /Version 0\.6\.0/);
-    assert.match(installation, /iobroker\.lamarzocco-0\.6\.0\.tgz/);
-    assert.match(readme, /iobroker\.lamarzocco-0\.6\.0\.tgz/);
+    for (const document of [readme, readmeDe, installation]) {
+        assert.match(document, /npm install iobroker\.lamarzocco@latest/);
+        assert.match(document, /github:mrandreschmitz\/ioBroker\.lamarzocco#main/);
+        assert.match(document, /iobroker\.lamarzocco-current\.tgz/);
+        assert.doesNotMatch(document, /iobroker\.lamarzocco-\d+\.\d+\.\d+\.tgz/);
+    }
     assert.match(readmeDe, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
@@ -211,6 +213,25 @@ test('README.md meets what the ioBroker adapter checker requires of it', () => {
     // Both directions of the language switch have to keep working.
     assert.match(readme, /\[Deutsch\]\(README_DE\.md\)/);
     assert.match(readmeDe, /\[English\]\(README\.md\)/);
+});
+
+test('the CI workflow uses ioBroker checks without publishing or secrets', () => {
+    const workflow = fs.readFileSync(
+        path.join(adapterDir, '.github', 'workflows', 'test-and-release.yml'),
+        'utf8',
+    );
+
+    assert.match(workflow, /ioBroker\/testing-action-check@v1/);
+    assert.match(workflow, /ioBroker\/testing-action-adapter@v1/);
+    assert.match(workflow, /node-version:\s*'22\.x'/);
+    assert.match(workflow, /node-version:\s*[\s\S]*'24\.x'/);
+    for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) {
+        assert.match(workflow, new RegExp(os));
+    }
+    assert.match(workflow, /npm pack --dry-run/);
+    assert.doesNotMatch(workflow, /\bnpm publish\b/);
+    assert.doesNotMatch(workflow, /\bsecrets\./);
+    assert.doesNotMatch(workflow, /\bdeploy:/);
 });
 
 test('the package lock is in sync with the package version', () => {
@@ -295,7 +316,7 @@ test('no test fixture carries credentials or secrets', () => {
 
 const GUIDE_LANGUAGES = ['de', 'en', 'it', 'es', 'fr'];
 
-test('every Admin text exists in all five languages', () => {
+test('every inline Admin translation covers all repository languages', () => {
     // Admin renders each label in the language of its own interface, so a
     // missing translation silently falls back to English for that user.
     const jsonConfig = JSON.parse(
@@ -311,7 +332,7 @@ test('every Admin text exists in all five languages', () => {
             const isTranslatable = ['label', 'text', 'help'].includes(key)
                 && value !== null && typeof value === 'object' && !Array.isArray(value) && !value.type;
             if (isTranslatable) {
-                for (const language of GUIDE_LANGUAGES) {
+                for (const language of REPOSITORY_LANGUAGES) {
                     if (!value[language] || String(value[language]).trim() === '') {
                         gaps.push(`${trail}/${key}: ${language}`);
                     }
@@ -332,15 +353,15 @@ test('the guide panel is in sync with its generator', () => {
         fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
     );
 
-    assert.deepEqual(jsonConfig.items.help, buildHelpPanel());
+    assert.deepEqual(jsonConfig.items.guide, buildHelpPanel());
     assert.deepEqual(LANGUAGES.map((entry) => entry.code), GUIDE_LANGUAGES);
 
     // The switch must offer exactly the supported languages and every language
     // must carry the same number of guide blocks.
-    const options = jsonConfig.items.help.items.helpLanguage.options.map((option) => option.value);
+    const options = jsonConfig.items.guide.items.helpLanguage.options.map((option) => option.value);
     assert.deepEqual(options, GUIDE_LANGUAGES);
 
-    const counts = GUIDE_LANGUAGES.map((language) => Object.keys(jsonConfig.items.help.items)
+    const counts = GUIDE_LANGUAGES.map((language) => Object.keys(jsonConfig.items.guide.items)
         .filter((key) => key.startsWith(`_${language}_`)).length);
     assert.equal(new Set(counts).size, 1, `guide blocks differ per language: ${counts.join(', ')}`);
     assert.ok(counts[0] > 20, 'the guide should be reasonably detailed');
@@ -350,10 +371,54 @@ test('the guide panel is in sync with its generator', () => {
     const { SECTIONS } = require('../tools/make-help-panel');
     const firstSection = SECTIONS[0].id;
     for (const language of GUIDE_LANGUAGES) {
-        const item = jsonConfig.items.help.items[`_${language}_${firstSection}_heading`];
+        const item = jsonConfig.items.guide.items[`_${language}_${firstSection}_heading`];
         assert.ok(item, `the guide is missing the opening section for ${language}`);
         assert.equal(item.hidden, `data.helpLanguage !== '${language}'`);
     }
+
+    const pushSection = SECTIONS.find((section) => section.id === 'push');
+    const recipientHelp = pushSection.paragraphs.find((paragraph) => paragraph.en.includes('"Recipient"'));
+    for (const language of GUIDE_LANGUAGES) {
+        assert.match(recipientHelp[language], /\//, `Discord channel notation is incomplete in ${language}`);
+    }
+    assert.match(recipientHelp.en, /user ID/);
+    assert.match(recipientHelp.en, /serverId\/channelId/);
+
+    const macPrepSection = SECTIONS.find((section) => section.id === 'macprep');
+    const bindHelp = macPrepSection.paragraphs.find((paragraph) => paragraph.en.includes('"Bind address"'));
+    assert.match(bindHelp.en, /LAN IP/);
+    assert.match(bindHelp.en, /IPv6/);
+    assert.doesNotMatch(bindHelp.en, /Only then/);
+});
+
+test('the Admin config is normalized for responsive repository checks', () => {
+    const { normalizeJsonConfig, RESPONSIVE_ATTRIBUTES, RESPONSIVE_TYPES } = require('../tools/normalize-json-config');
+    const jsonConfig = JSON.parse(
+        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+    );
+    const normalized = normalizeJsonConfig(JSON.parse(JSON.stringify(jsonConfig)));
+    assert.deepEqual(normalized, jsonConfig, 'run tools/normalize-json-config.js after editing Admin config');
+
+    const gaps = [];
+    const walk = (node, trail) => {
+        if (!node || typeof node !== 'object') {
+            return;
+        }
+        if (!Array.isArray(node) && RESPONSIVE_TYPES.has(node.type)) {
+            for (const attribute of RESPONSIVE_ATTRIBUTES) {
+                if (node[attribute] === undefined) {
+                    gaps.push(`${trail}/${attribute}`);
+                }
+            }
+        }
+        for (const [key, value] of Object.entries(node)) {
+            if (value && typeof value === 'object') {
+                walk(value, `${trail}/${key}`);
+            }
+        }
+    };
+    walk(jsonConfig.items, '');
+    assert.deepEqual(gaps, []);
 });
 
 test('the mode and notification defaults are safe out of the box', () => {

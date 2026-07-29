@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,96 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.6.0": {
-        "en": "Hardened the local HTTP API to require POST and header-based authentication for control commands. Diagnostic output, shutdown handling, notifications, the Discord payload and several edge cases were also improved.",
-        "de": "Die lokale HTTP-API wurde abgesichert und verwendet für Schaltbefehle jetzt ausschließlich POST mit einem Token im Header. Außerdem wurden Diagnoseausgaben, Shutdown-Verhalten, Benachrichtigungen, die Discord-Nutzlast und mehrere Randfälle gehärtet.",
-        "ru": "Локальный HTTP-API усилен: команды переключения теперь только POST с токеном в заголовке. Также улучшены диагностика, завершение работы, уведомления и обработка Discord.",
-        "pt": "A API HTTP local foi reforçada: os comandos de comutação exigem agora POST com o token no cabeçalho. Diagnóstico, encerramento, notificações e Discord também foram melhorados.",
-        "nl": "De lokale HTTP-API is beveiligd: schakelopdrachten vereisen nu POST met het token in de header. Ook diagnose, afsluiten, meldingen en Discord zijn verbeterd.",
-        "fr": "L'API HTTP locale a été renforcée : les commandes de commutation exigent désormais POST avec le jeton dans l'en-tête. Le diagnostic, l'arrêt, les notifications et Discord ont également été améliorés.",
-        "it": "L'API HTTP locale è stata rafforzata: i comandi di commutazione richiedono ora POST con il token nell'intestazione. Migliorati anche diagnostica, arresto, notifiche e Discord.",
-        "es": "Se ha reforzado la API HTTP local: los comandos de conmutación requieren ahora POST con el token en la cabecera. También se han mejorado el diagnóstico, el apagado, las notificaciones y Discord.",
-        "pl": "Wzmocniono lokalne API HTTP: polecenia przełączania wymagają teraz POST z tokenem w nagłówku. Poprawiono także diagnostykę, zamykanie, powiadomienia i Discord.",
-        "uk": "Локальний HTTP-API посилено: команди перемикання тепер лише POST із токеном у заголовку. Також покращено діагностику, завершення роботи, сповіщення та Discord.",
-        "zh-cn": "强化了本地 HTTP API：控制命令现在仅接受 POST 且令牌须放在请求头中。同时改进了诊断输出、关闭流程、通知和 Discord 支持。"
-      },
-      "0.5.0": {
-        "en": "Removed the daily trend including its settings and states; existing installations are cleaned up on start. Counters and recent extractions are unaffected.",
-        "de": "Tagesverlauf samt Einstellungen und Datenpunkten entfernt; bestehende Installationen werden beim Start aufgeräumt. Zähler und letzte Bezüge bleiben unverändert.",
-        "ru": "Дневной тренд удалён вместе с настройками и объектами; существующие установки очищаются при запуске. Счётчики и последние проливы не затронуты.",
-        "pt": "A tendência diária foi removida, incluindo as definições e os estados; as instalações existentes são limpas no arranque. Os contadores e as extrações recentes não são afetados.",
-        "nl": "De dagtrend is verwijderd, inclusief instellingen en datapunten; bestaande installaties worden bij het starten opgeruimd. Tellers en recente shots blijven ongewijzigd.",
-        "fr": "La tendance journalière a été supprimée, avec ses réglages et ses états ; les installations existantes sont nettoyées au démarrage. Les compteurs et les dernières extractions ne changent pas.",
-        "it": "L'andamento giornaliero è stato rimosso insieme a impostazioni e stati; le installazioni esistenti vengono ripulite all'avvio. Contatori ed estrazioni recenti restano invariati.",
-        "es": "Se ha eliminado la tendencia diaria junto con sus ajustes y estados; las instalaciones existentes se limpian al iniciar. Los contadores y las últimas extracciones no cambian.",
-        "pl": "Usunięto trend dzienny wraz z ustawieniami i stanami; istniejące instalacje są czyszczone przy starcie. Liczniki i ostatnie parzenia pozostają bez zmian.",
-        "uk": "Денний тренд вилучено разом із налаштуваннями та станами; наявні встановлення очищуються під час запуску. Лічильники та останні проливи не змінюються.",
-        "zh-cn": "移除了每日趋势及其设置和数据点，现有安装会在启动时自动清理。计数器和最近的萃取记录不受影响。"
-      },
-      "0.4.1": {
-        "en": "Pending cloud requests are now aborted on shutdown, and the connection state is no longer written before its object exists.",
-        "de": "Laufende Cloud-Anfragen werden beim Beenden abgebrochen, und der Verbindungsstatus wird nicht mehr geschrieben, bevor sein Objekt existiert.",
-        "ru": "Незавершённые облачные запросы прерываются при остановке, а состояние соединения больше не записывается до создания объекта.",
-        "pt": "Os pedidos de nuvem pendentes são cancelados ao encerrar e o estado da ligação já não é escrito antes de o seu objeto existir.",
-        "nl": "Lopende cloudverzoeken worden bij het afsluiten afgebroken en de verbindingsstatus wordt niet meer geschreven voordat het object bestaat.",
-        "fr": "Les requêtes cloud en cours sont interrompues à l'arrêt, et l'état de connexion n'est plus écrit avant l'existence de son objet.",
-        "it": "Le richieste cloud in corso vengono interrotte allo spegnimento e lo stato della connessione non viene più scritto prima che l'oggetto esista.",
-        "es": "Las peticiones a la nube en curso se cancelan al detener el adaptador, y el estado de conexión ya no se escribe antes de que exista su objeto.",
-        "pl": "Trwające żądania do chmury są przerywane przy zatrzymaniu, a stan połączenia nie jest już zapisywany przed utworzeniem obiektu.",
-        "uk": "Незавершені хмарні запити перериваються під час зупинки, а стан з’єднання більше не записується до створення об’єкта.",
-        "zh-cn": "停止时会中止仍在进行的云请求，连接状态也不再在其对象创建之前写入。"
-      },
-      "0.4.0": {
-        "en": "Focused the notification services on Telegram, WhatsApp, Signal, Pushover, e-mail and Discord, pre-filled the target instance per service, and added a button leading to the required adapter.",
-        "de": "Benachrichtigungsdienste auf Telegram, WhatsApp, Signal, Pushover, E-Mail und Discord fokussiert, Ziel-Instanz je Dienst vorbelegt und einen Knopf zum benötigten Adapter ergänzt.",
-        "ru": "Службы уведомлений сведены к Telegram, WhatsApp, Signal, Pushover, электронной почте и Discord, целевой экземпляр заполняется автоматически, добавлена кнопка к нужному адаптеру.",
-        "pt": "Os serviços de notificação foram reduzidos a Telegram, WhatsApp, Signal, Pushover, e-mail e Discord, a instância de destino é preenchida automaticamente e foi acrescentado um botão para o adaptador necessário.",
-        "nl": "De meldingsdiensten zijn beperkt tot Telegram, WhatsApp, Signal, Pushover, e-mail en Discord, de doelinstantie wordt automatisch ingevuld en er is een knop naar de benodigde adapter.",
-        "fr": "Les services de notification se limitent à Telegram, WhatsApp, Signal, Pushover, e-mail et Discord, l'instance cible est préremplie et un bouton mène à l'adaptateur requis.",
-        "it": "I servizi di notifica sono limitati a Telegram, WhatsApp, Signal, Pushover, e-mail e Discord, l'istanza di destinazione viene precompilata ed è stato aggiunto un pulsante verso l'adapter necessario.",
-        "es": "Los servicios de notificación se limitan a Telegram, WhatsApp, Signal, Pushover, correo electrónico y Discord, la instancia de destino se rellena automáticamente y hay un botón hacia el adaptador necesario.",
-        "pl": "Usługi powiadomień ograniczono do Telegrama, WhatsAppa, Signala, Pushover, e-maila i Discorda, instancja docelowa jest wypełniana automatycznie, dodano przycisk do wymaganego adaptera.",
-        "uk": "Служби сповіщень обмежено Telegram, WhatsApp, Signal, Pushover, електронною поштою та Discord, цільовий екземпляр заповнюється автоматично, додано кнопку до потрібного адаптера.",
-        "zh-cn": "通知服务精简为 Telegram、WhatsApp、Signal、Pushover、电子邮件和 Discord，目标实例自动预填，并新增了指向所需适配器的按钮。"
-      },
-      "0.3.2": {
-        "en": "Corrected the guide on writing values manually: use the value column, and remove the acknowledged tick, otherwise the adapter ignores the write.",
-        "de": "Anleitung zum manuellen Schreiben von Werten korrigiert: über die Wertespalte gehen und den Haken „Bestätigt\" entfernen, sonst ignoriert der Adapter die Eingabe.",
-        "ru": "Исправлено описание ручной записи значений: используйте столбец значения и снимите флажок «подтверждено», иначе адаптер проигнорирует ввод.",
-        "pt": "Correção do guia sobre escrever valores manualmente: use a coluna do valor e retire a marca «confirmado», caso contrário o adaptador ignora a escrita.",
-        "nl": "De uitleg over handmatig schrijven is gecorrigeerd: gebruik de waardekolom en haal het vinkje «bevestigd» weg, anders negeert de adapter de invoer.",
-        "fr": "Guide corrigé pour l'écriture manuelle des valeurs : passer par la colonne de la valeur et décocher « confirmé », sinon l'adaptateur ignore la saisie.",
-        "it": "Guida corretta per la scrittura manuale dei valori: usare la colonna del valore e togliere la spunta «confermato», altrimenti l'adapter ignora l'inserimento.",
-        "es": "Se ha corregido la guía para escribir valores a mano: usar la columna del valor y quitar la marca «confirmado», de lo contrario el adaptador ignora la entrada.",
-        "pl": "Poprawiono instrukcję ręcznego zapisu wartości: należy użyć kolumny wartości i usunąć znacznik „potwierdzone”, inaczej adapter zignoruje wpis.",
-        "uk": "Виправлено пояснення щодо ручного запису значень: використовуйте стовпець значення та зніміть позначку «підтверджено», інакше адаптер проігнорує введення.",
-        "zh-cn": "修正了手动写入数值的说明：请通过数值列写入，并取消“已确认”勾选，否则适配器会忽略该输入。"
-      },
-      "0.3.1": {
-        "en": "Added a test notification button, because the read-only state that had to be edited for testing cannot be changed in Admin.",
-        "de": "Testknopf für Benachrichtigungen ergänzt, da der zum Testen nötige schreibgeschützte Datenpunkt im Admin nicht änderbar ist.",
-        "ru": "Добавлена кнопка тестового уведомления, так как нужный для проверки объект доступен только для чтения и не изменяется в Admin.",
-        "pt": "Foi acrescentado um botão de notificação de teste, porque o estado só de leitura necessário para testar não pode ser alterado no Admin.",
-        "nl": "Er is een testknop voor meldingen toegevoegd, omdat het alleen-lezen datapunt dat daarvoor nodig is niet in Admin te wijzigen is.",
-        "fr": "Un bouton de notification de test a été ajouté, car l'état en lecture seule nécessaire au test n'est pas modifiable dans Admin.",
-        "it": "È stato aggiunto un pulsante per la notifica di prova, perché lo stato in sola lettura necessario al test non è modificabile in Admin.",
-        "es": "Se ha añadido un botón de notificación de prueba, porque el estado de solo lectura necesario para probar no se puede cambiar en Admin.",
-        "pl": "Dodano przycisk powiadomienia testowego, ponieważ potrzebnego do testu stanu tylko do odczytu nie można zmienić w Admin.",
-        "uk": "Додано кнопку тестового сповіщення, оскільки потрібний для перевірки об’єкт лише для читання і не змінюється в Admin.",
-        "zh-cn": "新增了测试通知按钮，因为测试所需的只读数据点无法在 Admin 中修改。"
-      },
-      "0.3.0": {
-        "en": "Added espresso and cappuccino modes with an automatic steam restore on standby, plus push notifications with the extraction time via Telegram, Pushover, Gotify, Signal, WhatsApp, e-mail, Discord or Matrix.",
-        "de": "Espresso- und Cappuccino-Modus mit automatischer Dampf-Rückstellung beim Standby ergänzt sowie Push-Nachrichten mit der Extraktionsdauer über Telegram, Pushover, Gotify, Signal, WhatsApp, E-Mail, Discord oder Matrix.",
-        "ru": "Добавлены режимы эспрессо и капучино с автоматическим восстановлением пара при переходе в ожидание, а также push-уведомления с временем пролива.",
-        "pt": "Foram acrescentados os modos espresso e cappuccino com reposição automática do vapor ao entrar em espera, bem como notificações push com o tempo de extração.",
-        "nl": "Espresso- en cappuccinomodus toegevoegd met automatisch herstel van de stoomboiler bij stand-by, plus pushberichten met de extractietijd.",
-        "fr": "Ajout des modes espresso et cappuccino avec rétablissement automatique de la vapeur à la mise en veille, ainsi que des notifications push avec le temps d'extraction.",
-        "it": "Aggiunte le modalità espresso e cappuccino con ripristino automatico del vapore allo standby, oltre alle notifiche push con il tempo di estrazione.",
-        "es": "Se han añadido los modos espresso y capuchino con restablecimiento automático del vapor al pasar a espera, además de notificaciones push con el tiempo de extracción.",
-        "pl": "Dodano tryby espresso i cappuccino z automatycznym przywracaniem pary przy przejściu w stan czuwania oraz powiadomienia push z czasem parzenia.",
-        "uk": "Додано режими еспресо та капучино з автоматичним відновленням пари під час переходу в очікування, а також push-сповіщення з часом проливу.",
-        "zh-cn": "新增浓缩咖啡和卡布奇诺模式，待机时自动恢复蒸汽锅炉，并支持带萃取时间的推送通知。"
+      "0.6.1": {
+        "en": "Made steam restoration restart-safe, retried complete initialization after object database failures, hardened IPv4/IPv6 HTTP startup and shutdown, and added real cross-platform ioBroker integration tests.",
+        "de": "Die Dampf-Wiederherstellung ist jetzt neustartsicher, die vollständige Initialisierung wird nach Objektdatenbankfehlern wiederholt, HTTP-Start und -Shutdown für IPv4/IPv6 wurden gehärtet und echte plattformübergreifende ioBroker-Integrationstests ergänzt.",
+        "ru": "Восстановление пара стало устойчивым к перезапускам, полная инициализация повторяется после ошибок базы объектов, усилены запуск и остановка HTTP для IPv4/IPv6 и добавлены реальные кроссплатформенные интеграционные тесты ioBroker.",
+        "pt": "O restauro de vapor tornou-se seguro após reinícios, a inicialização completa é repetida após falhas da base de objetos, o arranque e encerramento HTTP para IPv4/IPv6 foram reforçados e foram adicionados testes reais de integração ioBroker multiplataforma.",
+        "nl": "Stoomherstel is nu herstartbestendig, de volledige initialisatie wordt na objectdatabasefouten herhaald, HTTP-start en -afsluiting voor IPv4/IPv6 zijn verstevigd en echte platformoverschrijdende ioBroker-integratietests zijn toegevoegd.",
+        "fr": "La restauration de la vapeur résiste désormais aux redémarrages, l'initialisation complète est relancée après une erreur de base d'objets, le démarrage et l'arrêt HTTP IPv4/IPv6 sont renforcés et de vrais tests d'intégration ioBroker multiplateformes ont été ajoutés.",
+        "it": "Il ripristino del vapore ora resiste ai riavvii, l'inizializzazione completa viene ritentata dopo errori del database oggetti, avvio e arresto HTTP per IPv4/IPv6 sono stati rafforzati e sono stati aggiunti veri test di integrazione ioBroker multipiattaforma.",
+        "es": "La restauración de vapor ahora resiste reinicios, la inicialización completa se reintenta tras fallos de la base de objetos, se reforzaron el inicio y cierre HTTP para IPv4/IPv6 y se añadieron pruebas reales de integración ioBroker multiplataforma.",
+        "pl": "Przywracanie pary jest teraz odporne na restarty, pełna inicjalizacja jest ponawiana po błędach bazy obiektów, wzmocniono uruchamianie i zamykanie HTTP dla IPv4/IPv6 oraz dodano rzeczywiste wieloplatformowe testy integracyjne ioBroker.",
+        "uk": "Відновлення пари стало стійким до перезапусків, повна ініціалізація повторюється після помилок бази об'єктів, посилено запуск і зупинку HTTP для IPv4/IPv6 та додано справжні кросплатформні інтеграційні тести ioBroker.",
+        "zh-cn": "蒸汽恢复现在可安全跨越重启；对象数据库出错后会重试完整初始化；强化了 IPv4/IPv6 HTTP 启停流程，并加入真实的跨平台 ioBroker 集成测试。"
       }
     },
     "desc": {
@@ -156,12 +78,12 @@
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.6.17"
+        "admin": ">=7.6.20"
       }
     ],
     "messagebox": true,
     "meta": "https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main/io-package.json",
-    "published": "2026-07-26T00:00:00.000Z",
-    "versionDate": "2026-07-26T00:00:00.000Z"
+    "published": "2026-07-29T00:00:00.000Z",
+    "versionDate": "2026-07-29T00:00:00.000Z"
   }
 }

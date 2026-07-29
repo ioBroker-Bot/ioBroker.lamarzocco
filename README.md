@@ -32,17 +32,41 @@ The disclaimer has to be accepted in the **Disclaimer** tab of the adapter confi
 
 - Node.js 22 or newer
 - js-controller 6.0.11 or newer
-- Admin adapter 7.6.17 or newer
+- Admin adapter 7.6.20 or newer
 - An account of the official La Marzocco app
 - The machine has to stay switched on at its mechanical main switch
 
 ## Installation
 
-The adapter is not published on npm. It is installed from the supplied `.tgz` file; a detailed walkthrough in German is in [INSTALL_DE.md](INSTALL_DE.md).
+Choose the installation source that is currently available. During the release audit on **2026-07-29**, the public npm registry still returned `E404` for `iobroker.lamarzocco`. This is a dated status, not a permanent installation requirement; you can check the current availability with `npm view iobroker.lamarzocco version`.
+
+### From npm after publication
 
 ```bash
-cd /opt/iobroker && sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.6.0.tgz && sudo -u iobroker iobroker upload lamarzocco
+cd /opt/iobroker
+sudo -u iobroker npm install iobroker.lamarzocco@latest
+sudo -u iobroker iobroker upload lamarzocco
 ```
+
+### Alternatively from GitHub
+
+```bash
+cd /opt/iobroker
+sudo -u iobroker npm install 'github:mrandreschmitz/ioBroker.lamarzocco#main'
+sudo -u iobroker iobroker upload lamarzocco
+```
+
+### From a local archive
+
+Copy the selected release archive to the ioBroker host as `/tmp/iobroker.lamarzocco-current.tgz`. Giving the selected file this unversioned, exact destination name avoids an ambiguous shell wildcard.
+
+```bash
+cd /opt/iobroker
+sudo -u iobroker npm install /tmp/iobroker.lamarzocco-current.tgz
+sudo -u iobroker iobroker upload lamarzocco
+```
+
+For a first installation, create the instance afterwards with `sudo -u iobroker iobroker add lamarzocco`. For an upgrade, do **not** add another instance: run the installation command for the chosen source, upload the adapter, restart the existing instance and reload the Admin interface. A detailed walkthrough in German is in [INSTALL_DE.md](INSTALL_DE.md).
 
 ## Configuration
 
@@ -168,7 +192,7 @@ Disabled by default. After every extraction the adapter sends a message containi
 | Signal | `signal-cmb` | phone number, e.g. `+49…` |
 | Pushover | `pushover` | leave empty |
 | E-mail | `email` | e-mail address |
-| Discord | `discord` | user ID, or `server ID/channel ID` |
+| Discord | `discord` | user ID, or `serverId/channelId` |
 
 The adapter does not send anything itself; it hands the message to the respective ioBroker adapter via `sendTo` — that adapter has to be installed and configured. The **target instance is pre-filled automatically**, and a button carrying the name of the required adapter leads to the adapter list.
 
@@ -204,13 +228,17 @@ Optional, for macOS shortcuts. After enabling it in the **Mac shortcut** tab, th
 
 **Switching paths require `POST`**, `/api/status` requires `GET`. A wrong method returns `405` with a matching `Allow` header — so neither an accidental visit from a browser nor a prefetching `HEAD` can switch the machine.
 
+The API does not accept a request body: every action is completely defined by its path. A body or `Transfer-Encoding` therefore returns `413`. At most eight switching requests may be pending; while all eight slots are occupied, another switching request returns `429` and can be retried later.
+
 The token belongs in the header and nowhere else. **A token in the URL is no longer accepted**, because URLs end up in histories, proxy logs and referrer headers:
 
 ```text
 Authorization: Bearer YOUR_TOKEN
 ```
 
-Without a valid token the endpoint answers `401`, for an unknown path `404`, for a wrong method `405`, and without a cloud connection `503`. Internal failures return nothing but `{"ok":false,"error":"internal_error"}` — the details stay in the log.
+Without a valid token the endpoint answers `401`, for an unknown path `404`, for a wrong method `405`, for a request body `413`, when the switching queue is full `429`, and without a cloud connection `503`. Internal failures return nothing but `{"ok":false,"error":"internal_error"}` — the details stay in the log.
+
+The bind setting accepts a host name, an IPv4 address or an IPv6 literal. IPv6 literals such as `2001:db8::10` may be entered with or without square brackets; `info.httpApiUrl` adds the brackets required in a URL. The port has to be an integer from `1024` through `65535` and defaults to `32123`. An invalid bind address or port prevents the HTTP API from starting and leaves `info.httpApiUrl` empty.
 
 Example for a macOS shortcut:
 
@@ -221,7 +249,7 @@ Header:  Authorization
 Value:   Bearer YOUR_LONG_TOKEN
 ```
 
-**Security:** the connection deliberately runs without TLS and belongs into a trusted home network only. Never forward the port in your router. Anyone who knows the token can switch the machine. User name, password and API token are treated by ioBroker as `encryptedNative` and `protectedNative`.
+**Security:** the connection deliberately runs without TLS and belongs into a trusted home network only. Never forward the port in your router. Anyone who knows the token can switch the machine. Password and API token are treated by ioBroker as `encryptedNative` and `protectedNative`; the user name is stored normally.
 
 ## Languages
 
@@ -235,15 +263,17 @@ The **Guide** tab additionally has its own selector that switches the guide text
 npm install        # development dependencies
 npm run lint       # ESLint
 npm test           # unit tests (node --test) and the ioBroker package check (mocha)
+npm run test:integration  # start the adapter with the latest ioBroker controller
 ```
 
-Lint and both test runs are executed by GitHub Actions on every push against Node.js 22 and 24.
+GitHub Actions runs lint and the package check on Ubuntu with Node.js 22. Unit and integration tests run on Ubuntu with Node.js 22 and 24, and on Windows and macOS with Node.js 24.
 
-Three files are generated and must not be edited by hand — each one guarded by a synchronisation test:
+Generated artifacts are guarded by synchronisation tests. After changing their sources, run:
 
 ```bash
 node tools/make-repo-json.js
 node tools/make-help-panel.js
+node tools/normalize-json-config.js
 python3 tools/make-icon.py admin/lamarzocco.png
 ```
 
@@ -260,7 +290,18 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 ## Changelog
 
-The complete history including the German wording is in [CHANGELOG.md](CHANGELOG.md).
+The complete history is in [CHANGELOG.md](CHANGELOG.md).
+
+### 0.6.1 (2026-07-29)
+
+Follow-up hardening after the tagged 0.6.0 development snapshot. This is the intended first public npm release.
+
+- Steam restoration is restart-safe, single-flight and transactional; failed restores retain their marker, while concurrent mode changes and older in-flight restores cannot clear a newer espresso session.
+- Failed object creation retries the complete startup before cloud access, without parallel initialization or duplicate retry timers.
+- Boolean configuration is fail-closed; HTTP bind addresses, ports and IPv6 URLs are validated, and transient server failures retry independently.
+- Request bodies and excess pending controls are rejected, and shutdown fences all in-flight cloud, command, statistics and notification work.
+- CI uses official ioBroker checks and real cross-platform js-controller startup tests on Node.js 22 and 24.
+- Admin metadata, dependencies, documentation and package validation were brought in line with the current release checks.
 
 ### 0.6.0 (2026-07-29)
 
@@ -291,21 +332,19 @@ Result of an independent audit. The behaviour of the local HTTP API changed.
 
 - Focused the notification services on Telegram, WhatsApp, Signal, Pushover, e-mail and Discord, pre-filled the target instance per service, and added a button leading to the required adapter.
 
-### 0.3.2 (2026-07-27)
+### 0.3.2 (2026-07-28)
 
 - Corrected the guide on writing values manually: use the value column, and remove the acknowledged tick, otherwise the adapter ignores the write.
 
-### 0.3.1 (2026-07-27)
+### 0.3.1 (2026-07-28)
 
 - Added a test notification button, because the read-only state that had to be edited for testing cannot be changed in Admin.
 
-### 0.3.0 (2026-07-27)
+### 0.3.0 (2026-07-28)
 
 - Added espresso and cappuccino modes with an automatic steam restore on standby, plus push notifications with the extraction time.
 
-## Publication note
-
-The package is not published on npm. The ioBroker repository entry therefore shows the available version, but cannot install the adapter — that is what the `.tgz` file is for.
+## Attribution and trademarks
 
 The adapter icon is an espresso cup created specifically for this project in a neutral black and white palette; the generating script is in `tools/make-icon.py`. No artwork of La Marzocco is used. La Marzocco and the Marzocco lion are trademarks of La Marzocco S.r.l. This unofficial project is neither affiliated with nor endorsed by La Marzocco S.r.l.
 

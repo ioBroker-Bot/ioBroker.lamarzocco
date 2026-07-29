@@ -11,7 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const RAW_BASE = 'https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main';
-const PUBLISHED = '2026-07-26T00:00:00.000Z';
+const PUBLISHED = '2026-07-29T00:00:00.000Z';
 
 function buildCatalog(ioPackage) {
     const common = ioPackage.common;

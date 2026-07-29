@@ -324,15 +324,35 @@ test('the published HTTP API URL is reachable instead of a wildcard address', as
         apiToken: 'y'.repeat(32),
         httpBind: '0.0.0.0',
         httpEnabled: true,
-        httpPort: 0,
+        httpPort: 32130,
     });
+    const server = new EventEmitter();
+    server.listening = false;
+    server.listen = (port, bind, callback) => {
+        server.port = port;
+        server.bind = bind;
+        server.listening = true;
+        callback();
+    };
+    server.close = (callback) => {
+        server.listening = false;
+        callback?.();
+    };
+    const originalCreateServer = http.createServer;
+    http.createServer = () => server;
+    try {
+        await adapter.onReady();
+        const url = adapter.states.get('info.httpApiUrl').val;
 
-    await adapter.onReady();
-    const url = adapter.states.get('info.httpApiUrl').val;
-    await new Promise((resolve) => adapter.onUnload(resolve));
-
-    assert.doesNotMatch(url, /0\.0\.0\.0/);
-    assert.match(url, /^http:\/\/.+\/api$/);
+        assert.equal(server.bind, '0.0.0.0', 'the wildcard remains the actual bind address');
+        assert.equal(server.port, 32130);
+        assert.doesNotMatch(url, /0\.0\.0\.0/);
+        assert.match(url, /^http:\/\/.+\/api$/);
+        assert.doesNotThrow(() => new URL(url));
+    } finally {
+        await new Promise((resolve) => adapter.onUnload(resolve));
+        http.createServer = originalCreateServer;
+    }
 });
 
 test('the disclaimer gate only accepts an explicit true', async () => {
@@ -425,6 +445,173 @@ test('onReady retries a transient initialization failure and reconnects', async 
     assert.ok(adapter.pollTimer);
     assert.equal(adapter.serialNumber, 'MR123456');
     assert.deepEqual(adapter.subscriptions, ['control.*', 'commands.*']);
+});
+
+test('a first object creation failure is logged without writing an unknown error state', async () => {
+    let clientsCreated = 0;
+    clientFactory = () => {
+        clientsCreated += 1;
+        return {};
+    };
+    const adapter = configuredAdapter();
+    const extendObject = adapter.extendObjectAsync.bind(adapter);
+    adapter.extendObjectAsync = async (id, object) => {
+        if (adapter.objectExtensions.length === 0) {
+            throw new Error('objects database unavailable');
+        }
+        await extendObject(id, object);
+    };
+
+    await adapter.onReady();
+
+    assert.equal(adapter.objectsReady, false);
+    assert.equal(clientsCreated, 0, 'cloud initialization must not start');
+    assert.equal(adapter.states.has('info.lastError'), false, 'the object is not known to exist');
+    assert.ok(adapter.logMessages.error.some((message) => /objects database unavailable/.test(message)));
+    assert.ok(adapter.reconnectTimer, 'object creation itself is retried');
+});
+
+test('a full initialization retry rebuilds objects before entering the cloud', async () => {
+    const phases = [];
+    const client = {
+        async registerClientIfNeeded() {
+            phases.push({ phase: 'cloud', objectsReady: adapter.objectsReady });
+        },
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+    };
+    clientFactory = () => client;
+    const adapter = configuredAdapter();
+    const extendObject = adapter.extendObjectAsync.bind(adapter);
+    let failed = false;
+    adapter.extendObjectAsync = async (id, object) => {
+        phases.push({ id, phase: 'object' });
+        if (!failed && id === 'status.machineStatus') {
+            failed = true;
+            throw new Error('middle object failed');
+        }
+        await extendObject(id, object);
+    };
+
+    await adapter.onReady();
+
+    assert.equal(adapter.objectsReady, false);
+    assert.equal(phases.some((entry) => entry.phase === 'cloud'), false);
+    const retry = adapter.reconnectTimer;
+    assert.ok(retry);
+    retry.callback();
+    await waitFor(
+        () => !adapter.initializationInProgress && adapter.states.get('info.connection')?.val === true,
+        'the complete initialization retry',
+    );
+
+    const cloudPhase = phases.find((entry) => entry.phase === 'cloud');
+    assert.equal(cloudPhase.objectsReady, true);
+    assert.equal(adapter.objectsReady, true);
+    assert.ok(adapter.objects.has('status.machineStatus'));
+    assert.ok(adapter.pollTimer);
+});
+
+test('parallel initialization callers share the complete startup attempt', async () => {
+    let releaseFirstObject;
+    const firstObjectGate = new Promise((resolve) => {
+        releaseFirstObject = resolve;
+    });
+    let registrations = 0;
+    clientFactory = () => ({
+        async registerClientIfNeeded() {
+            registrations += 1;
+        },
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+    });
+    const adapter = configuredAdapter();
+    const extendObject = adapter.extendObjectAsync.bind(adapter);
+    let firstObject = true;
+    adapter.extendObjectAsync = async (id, object) => {
+        if (firstObject) {
+            firstObject = false;
+            await firstObjectGate;
+        }
+        await extendObject(id, object);
+    };
+
+    const first = adapter.initializeConnection();
+    const second = adapter.initializeConnection();
+    assert.equal(first, second, 'the in-flight promise is published synchronously');
+    releaseFirstObject();
+    assert.equal(await first, true);
+
+    assert.equal(registrations, 1);
+    assert.equal(adapter.objectsReady, true);
+});
+
+test('parallel initialization failures arm only one retry timer', async () => {
+    let registrationAttempts = 0;
+    clientFactory = () => ({
+        async registerClientIfNeeded() {
+            registrationAttempts += 1;
+            throw new Error('temporary startup failure');
+        },
+    });
+    const adapter = configuredAdapter();
+
+    const first = adapter.initializeConnection();
+    const second = adapter.initializeConnection();
+    await Promise.all([first, second]);
+
+    assert.equal(registrationAttempts, 1);
+    assert.equal(adapter.timeouts.filter((timer) => !timer.cleared).length, 1);
+    assert.equal(adapter.reconnectTimer, adapter.timeouts.find((timer) => !timer.cleared));
+});
+
+test('object creation retries even before credentials have been configured', async () => {
+    clientFactory = () => {
+        assert.fail('the cloud client must not be constructed');
+    };
+    const adapter = configuredAdapter({ password: '', username: '' });
+    adapter.extendObjectAsync = async () => {
+        throw new Error('objects database unavailable');
+    };
+
+    await adapter.onReady();
+
+    assert.ok(adapter.reconnectTimer);
+    assert.equal(adapter.objectsReady, false);
+});
+
+test('unload cancels an object retry and prevents a later cloud start', async () => {
+    let cloudStarts = 0;
+    clientFactory = () => {
+        cloudStarts += 1;
+        return {};
+    };
+    const adapter = configuredAdapter();
+    adapter.extendObjectAsync = async () => {
+        throw new Error('objects database unavailable');
+    };
+    await adapter.onReady();
+    const retry = adapter.reconnectTimer;
+    assert.ok(retry);
+
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    retry.callback();
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(retry.cleared, true);
+    assert.equal(adapter.reconnectTimer, null);
+    assert.equal(cloudStarts, 0);
+    assert.equal(adapter.stopping, true);
 });
 
 test('discoverMachine rejects account entries without a usable serial number', async () => {
@@ -587,6 +774,192 @@ test('onUnload clears all timers and marks the connection as closed', async () =
     assert.equal(commandRefreshTimer.cleared, true);
     assert.equal(reconnectTimer.cleared, true);
     assert.equal(adapter.stopping, true);
+});
+
+test('a recovered dashboard poll cancels a stale reconnect', async () => {
+    const adapter = configuredAdapter();
+    await adapter.ensureObjects();
+    adapter.serialNumber = 'MR123456';
+    adapter.client = {
+        async getDashboard() {
+            return validDashboard();
+        },
+    };
+    adapter.scheduleReconnect();
+    const reconnect = adapter.reconnectTimer;
+
+    assert.equal(await adapter.pollDashboard(), true);
+
+    assert.equal(reconnect.cleared, true);
+    assert.equal(adapter.reconnectTimer, null);
+});
+
+test('an ioBroker state failure cannot escape the polling recovery path', async () => {
+    const adapter = configuredAdapter();
+    await adapter.ensureObjects();
+    adapter.serialNumber = 'MR123456';
+    adapter.consecutivePollFailures = 4;
+    adapter.client = {
+        async getDashboard() {
+            throw new Error('cloud unavailable');
+        },
+    };
+    const setState = adapter.setStateAsync.bind(adapter);
+    adapter.setStateAsync = async (id, value, ack) => {
+        if (id === 'info.connection' || id === 'info.lastError') {
+            throw new Error('states database unavailable');
+        }
+        await setState(id, value, ack);
+    };
+
+    assert.equal(await adapter.pollDashboard(), false);
+
+    assert.ok(adapter.reconnectTimer, 'the rediscovery threshold is still evaluated');
+    assert.ok(adapter.logMessages.warn.some((message) => /states database unavailable/.test(message)));
+});
+
+test('unload stops startup after an in-flight object write returns', async () => {
+    let releaseObject;
+    const objectGate = new Promise((resolve) => {
+        releaseObject = resolve;
+    });
+    let cloudStarts = 0;
+    clientFactory = () => {
+        cloudStarts += 1;
+        return {};
+    };
+    const adapter = configuredAdapter();
+    const extendObject = adapter.extendObjectAsync.bind(adapter);
+    let objectWrites = 0;
+    adapter.extendObjectAsync = async (id, object) => {
+        objectWrites += 1;
+        if (objectWrites === 1) {
+            await objectGate;
+        }
+        await extendObject(id, object);
+    };
+
+    const ready = adapter.onReady();
+    await waitFor(() => objectWrites === 1, 'the first object write');
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    releaseObject();
+    await ready;
+
+    assert.equal(objectWrites, 1, 'no further object is written after unload');
+    assert.equal(adapter.stateWrites.length, 0);
+    assert.equal(cloudStarts, 0);
+    assert.equal(adapter.objectsReady, false);
+});
+
+test('unload during the initial dashboard poll cannot start later services', async () => {
+    let releaseDashboard;
+    const dashboardGate = new Promise((resolve) => {
+        releaseDashboard = resolve;
+    });
+    let dashboardStarted = false;
+    modeClient({
+        async getDashboard() {
+            dashboardStarted = true;
+            await dashboardGate;
+            return validDashboard();
+        },
+    });
+    const adapter = configuredAdapter();
+    let httpStarts = 0;
+    adapter.startHttpApiResilient = async () => {
+        httpStarts += 1;
+        return true;
+    };
+
+    const ready = adapter.onReady();
+    await waitFor(() => dashboardStarted, 'the initial dashboard poll');
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    releaseDashboard();
+    await ready;
+
+    assert.equal(httpStarts, 0);
+    assert.equal(adapter.pollTimer, null);
+    assert.equal(adapter.statisticsTimer, null);
+});
+
+test('a cloud command completing after unload writes no state and arms no refresh timer', async () => {
+    let releaseCommand;
+    const commandGate = new Promise((resolve) => {
+        releaseCommand = resolve;
+    });
+    let commandStarted = false;
+    const adapter = configuredAdapter();
+    await adapter.ensureObjects();
+    adapter.serialNumber = 'MR123456';
+    adapter.client = {
+        async setPower() {
+            commandStarted = true;
+            await commandGate;
+        },
+    };
+    adapter.stateWrites.length = 0;
+
+    const command = adapter.executeControlCommand('power', true);
+    await waitFor(() => commandStarted, 'the in-flight power command');
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    releaseCommand();
+
+    await assert.rejects(command, /Adapter wird beendet/);
+    assert.equal(adapter.stateWrites.some((entry) => entry.id === 'control.power'), false);
+    assert.equal(adapter.commandRefreshTimer, null);
+    assert.equal(adapter.timeouts.some((timer) => timer.delay === 2_500 && !timer.cleared), false);
+});
+
+test('unload closes HTTP and has a native deadline when the state database hangs', async () => {
+    const adapter = configuredAdapter();
+    adapter.objectsReady = true;
+    adapter.setStateAsync = async () => new Promise(() => {});
+    const server = {
+        listening: true,
+        closed: false,
+        close(callback) {
+            this.closed = true;
+            this.listening = false;
+            callback();
+        },
+        closeAllConnections() {},
+    };
+    adapter.httpServer = server;
+    let callbacks = 0;
+    let deadline;
+    const originalSetTimeout = globalThis.setTimeout;
+    const originalClearTimeout = globalThis.clearTimeout;
+    globalThis.setTimeout = (callback, delay) => {
+        deadline = {
+            callback,
+            cleared: false,
+            delay,
+            unref() {},
+        };
+        return deadline;
+    };
+    globalThis.clearTimeout = (handle) => {
+        handle.cleared = true;
+    };
+
+    try {
+        adapter.onUnload(() => {
+            callbacks += 1;
+        });
+        await new Promise((resolve) => setImmediate(resolve));
+
+        assert.equal(server.closed, true, 'HTTP closes independently of the state write');
+        assert.equal(deadline.delay, 2_000);
+        assert.equal(adapter.timeouts.some((timer) => timer.delay === 2_000), false);
+        assert.equal(callbacks, 0);
+        deadline.callback();
+        deadline.callback();
+        assert.equal(callbacks, 1, 'the unload callback stays exactly-once');
+        assert.equal(deadline.cleared, true);
+    } finally {
+        globalThis.setTimeout = originalSetTimeout;
+        globalThis.clearTimeout = originalClearTimeout;
+    }
 });
 
 test('/api/status only reports states whose value is the boolean true', async () => {
@@ -962,6 +1335,151 @@ test('the statistics timer is recursive and stops after unload', async () => {
     assert.equal(client.calls.counter, afterUnload, 'no statistics requests after the adapter stopped');
 });
 
+test('an in-flight statistics round performs no follow-up writes after unload', async () => {
+    let releaseRequests;
+    const requestGate = new Promise((resolve) => {
+        releaseRequests = resolve;
+    });
+    let counterStarted = false;
+    let recentStarted = false;
+    const client = statisticsClient({
+        async getCoffeeAndFlushCounter() {
+            counterStarted = true;
+            await requestGate;
+            return { totalCoffee: 440, totalFlush: 437 };
+        },
+        async getLastCoffee() {
+            recentStarted = true;
+            await requestGate;
+            return { lastCoffees: [] };
+        },
+    });
+    const adapter = statisticsAdapter();
+    adapter.client = client;
+    adapter.serialNumber = 'MR123456';
+    await adapter.ensureObjects();
+    adapter.stateWrites.length = 0;
+
+    const refresh = adapter.refreshStatistics({ reason: 'manual' });
+    await waitFor(() => counterStarted && recentStarted, 'both statistics requests');
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    const writesAfterUnload = adapter.stateWrites.length;
+    releaseRequests();
+
+    assert.equal(await refresh, false);
+    assert.equal(adapter.stateWrites.length, writesAfterUnload);
+    assert.equal(adapter.statisticsInProgress, false);
+});
+
+test('unload during statistics availability writes prevents recent data and notifications', async () => {
+    const adapter = statisticsAdapter({ notificationsEnabled: true });
+    await adapter.ensureObjects();
+    adapter.lastNotifiedExtraction = STATS_TIME - 120_000;
+    let releaseAvailability;
+    const availabilityGate = new Promise((resolve) => {
+        releaseAvailability = resolve;
+    });
+    let availabilityStarted = false;
+    const setState = adapter.setStateAsync.bind(adapter);
+    adapter.setStateAsync = async (id, value, ack) => {
+        if (id === 'statistics.available') {
+            availabilityStarted = true;
+            await availabilityGate;
+        }
+        await setState(id, value, ack);
+    };
+    let notifications = 0;
+    adapter.sendNotification = async () => {
+        notifications += 1;
+        return true;
+    };
+    const recent = [{
+        time: STATS_TIME,
+        timeIso: new Date(STATS_TIME).toISOString(),
+        extractionSeconds: 38,
+        doseMode: 'Continuous',
+        doseIndex: 'Continuous',
+        doseValueNumerator: null,
+    }];
+
+    const apply = adapter.applyStatistics({
+        counter: { totalCoffee: 440, totalFlush: 437 },
+        recent,
+    });
+    await waitFor(() => availabilityStarted, 'the availability state write');
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    releaseAvailability();
+
+    assert.equal(await apply, false);
+    assert.equal(notifications, 0);
+    assert.equal(adapter.stateWrites.some((entry) => entry.id === 'statistics.recent.count'), false);
+});
+
+test('unload during the statistics error-state write prevents a later update timestamp', async () => {
+    const client = statisticsClient();
+    const adapter = statisticsAdapter();
+    adapter.client = client;
+    adapter.serialNumber = 'MR123456';
+    await adapter.ensureObjects();
+    adapter.stateWrites.length = 0;
+    let releaseLastError;
+    const lastErrorGate = new Promise((resolve) => {
+        releaseLastError = resolve;
+    });
+    let lastErrorStarted = false;
+    const setState = adapter.setStateAsync.bind(adapter);
+    adapter.setStateAsync = async (id, value, ack) => {
+        if (id === 'statistics.lastError') {
+            lastErrorStarted = true;
+            await lastErrorGate;
+        }
+        await setState(id, value, ack);
+    };
+
+    const refresh = adapter.refreshStatistics({ reason: 'manual' });
+    await waitFor(() => lastErrorStarted, 'the statistics lastError write');
+    await new Promise((resolve) => adapter.onUnload(resolve));
+    releaseLastError();
+
+    assert.equal(await refresh, false);
+    assert.equal(adapter.stateWrites.some((entry) => entry.id === 'statistics.lastUpdate'), false);
+});
+
+test('rescheduling during a running statistics tick cannot arm a duplicate timer', async () => {
+    let releaseCounter;
+    const counterGate = new Promise((resolve) => {
+        releaseCounter = resolve;
+    });
+    let counterStarted = false;
+    const client = statisticsClient({
+        async getCoffeeAndFlushCounter() {
+            counterStarted = true;
+            await counterGate;
+            return { totalCoffee: 440, totalFlush: 437 };
+        },
+    });
+    const adapter = statisticsAdapter();
+    adapter.client = client;
+    adapter.serialNumber = 'MR123456';
+    await adapter.ensureObjects();
+    adapter.scheduleStatisticsPolling();
+    const oldTimer = adapter.statisticsTimer;
+
+    oldTimer.callback();
+    await waitFor(() => counterStarted && adapter.statisticsInProgress, 'the old statistics tick');
+    adapter.scheduleStatisticsPolling();
+    const replacement = adapter.statisticsTimer;
+    const timersBeforeCompletion = adapter.timeouts.length;
+
+    releaseCounter();
+    await waitFor(() => !adapter.statisticsInProgress, 'the old statistics tick to finish');
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(adapter.statisticsTimer, replacement);
+    assert.equal(adapter.timeouts.length, timersBeforeCompletion, 'the stale run must not append another timer');
+    assert.equal(replacement.cleared, false);
+});
+
 test('statistics writes use ack true and never precede their objects', async () => {
     statisticsClient();
     const adapter = statisticsAdapter();
@@ -1099,6 +1617,75 @@ test('espresso mode switches on without steam and arms the restore', async () =>
     assert.deepEqual(button, { id: 'commands.modeEspresso', val: false, ack: true });
 });
 
+test('espresso persists the restore marker before switching steam off', async () => {
+    const events = [];
+    modeClient({
+        async setPower(serial, enabled) {
+            events.push(`power:${enabled}`);
+        },
+        async setSteam(serial, enabled) {
+            events.push(`steam:${enabled}`);
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    events.length = 0;
+    const setState = adapter.setStateAsync.bind(adapter);
+    adapter.setStateAsync = async (id, value, ack) => {
+        if (id === 'control.steamRestorePending' && value === true) {
+            events.push('restore-marker:true');
+        }
+        await setState(id, value, ack);
+    };
+
+    await adapter.activateMode('espresso');
+
+    assert.deepEqual(events, ['power:true', 'restore-marker:true', 'steam:false']);
+});
+
+test('espresso leaves steam untouched when the restore marker cannot be persisted', async () => {
+    const client = modeClient();
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+    const setState = adapter.setStateAsync.bind(adapter);
+    adapter.setStateAsync = async (id, value, ack) => {
+        if (id === 'control.steamRestorePending' && value === true) {
+            throw new Error('states database unavailable');
+        }
+        await setState(id, value, ack);
+    };
+
+    await assert.rejects(adapter.activateMode('espresso'), /states database unavailable/);
+
+    assert.deepEqual(client.commands, [{ command: 'power', enabled: true }]);
+    assert.equal(adapter.steamRestorePending, false);
+    assert.equal(adapter.steamRestoreWaitsForPowerOn, false);
+});
+
+test('espresso keeps the persisted restore marker when switching steam off fails', async () => {
+    const client = modeClient({
+        async setSteam(serial, enabled) {
+            client.commands.push({ command: 'steam', enabled });
+            if (!enabled) {
+                throw new Error('steam command unavailable');
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    await assert.rejects(adapter.activateMode('espresso'), /steam command unavailable/);
+
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: false },
+    ]);
+    assert.equal(adapter.steamRestorePending, true);
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
+});
+
 test('cappuccino mode switches on with steam and disarms the restore', async () => {
     const client = modeClient();
     const adapter = configuredAdapter({ espressoRestoreSteam: true });
@@ -1113,6 +1700,42 @@ test('cappuccino mode switches on with steam and disarms the restore', async () 
         { command: 'steam', enabled: true },
     ]);
     assert.equal(adapter.steamRestorePending, false, 'cappuccino cancels a pending restore');
+});
+
+test('concurrent mode changes keep the complete transaction order', async () => {
+    let releaseCappuccinoSteam;
+    const cappuccinoSteamGate = new Promise((resolve) => {
+        releaseCappuccinoSteam = resolve;
+    });
+    let cappuccinoSteamStarted = false;
+    const client = modeClient({
+        async setSteam(serial, enabled) {
+            client.commands.push({ command: 'steam', enabled });
+            if (enabled && !cappuccinoSteamStarted) {
+                cappuccinoSteamStarted = true;
+                await cappuccinoSteamGate;
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    const cappuccinoMode = adapter.activateMode('cappuccino');
+    const espressoMode = adapter.activateMode('espresso');
+    await waitFor(() => cappuccinoSteamStarted, 'the first mode steam command');
+    await new Promise(setImmediate);
+    releaseCappuccinoSteam();
+    await Promise.all([cappuccinoMode, espressoMode]);
+
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: true },
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: false },
+    ]);
+    assert.equal(adapter.steamRestorePending, true, 'the later espresso mode owns the final marker');
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
 });
 
 test('the steam boiler comes back on when the machine reaches standby', async () => {
@@ -1137,6 +1760,59 @@ test('the steam boiler comes back on when the machine reaches standby', async ()
     await adapter.applyDashboard(validDashboard());
     await adapter.applyDashboard(standbyDashboard());
     assert.equal(client.commands.length, 1);
+});
+
+test('a fresh espresso marker ignores stale standby until power-on was observed', async () => {
+    const client = modeClient({
+        async getDashboard() {
+            return standbyDashboard();
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    assert.equal(adapter.lastPowerState, false);
+    client.commands.length = 0;
+
+    await adapter.activateMode('espresso');
+    client.commands.length = 0;
+    assert.equal(adapter.steamRestoreWaitsForPowerOn, true);
+
+    await adapter.applyDashboard(standbyDashboard());
+    assert.deepEqual(client.commands, [], 'the stale standby result must not undo espresso mode');
+    assert.equal(adapter.steamRestorePending, true);
+
+    await adapter.applyDashboard(validDashboard());
+    assert.equal(adapter.steamRestoreWaitsForPowerOn, false);
+    await adapter.applyDashboard(standbyDashboard());
+
+    assert.deepEqual(client.commands, [{ command: 'steam', enabled: true }]);
+    assert.equal(adapter.steamRestorePending, false);
+});
+
+test('a reconnect preserves the fresh espresso wait-for-power phase', async () => {
+    const client = modeClient({
+        async getDashboard() {
+            return standbyDashboard();
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    assert.equal(adapter.persistedFlagsRestored, true);
+
+    await adapter.activateMode('espresso');
+    client.commands.length = 0;
+    assert.equal(adapter.steamRestoreWaitsForPowerOn, true);
+
+    await adapter.initializeConnection();
+
+    assert.deepEqual(client.commands, [], 'a reconnect standby must not undo fresh espresso mode');
+    assert.equal(adapter.steamRestorePending, true);
+    assert.equal(adapter.steamRestoreWaitsForPowerOn, true);
+
+    await adapter.applyDashboard(validDashboard());
+    await adapter.applyDashboard(standbyDashboard());
+    assert.deepEqual(client.commands, [{ command: 'steam', enabled: true }]);
+    assert.equal(adapter.steamRestorePending, false);
 });
 
 test('without a pending espresso session standby changes nothing', async () => {
@@ -1175,6 +1851,179 @@ test('a pending restore survives an adapter restart', async () => {
     restarted.states.set('control.steamRestorePending', { val: true, ack: true });
     await restarted.restorePersistedFlags();
     assert.equal(restarted.steamRestorePending, true);
+});
+
+test('a restart with a pending restore acts on an initial standby observation', async () => {
+    const client = modeClient({
+        async getDashboard() {
+            return standbyDashboard();
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    adapter.states.set('control.steamRestorePending', { val: true, ack: true });
+
+    await adapter.onReady();
+
+    assert.deepEqual(client.commands, [{ command: 'steam', enabled: true }]);
+    assert.equal(adapter.steamRestorePending, false);
+    assert.equal(adapter.states.get('control.steamRestorePending').val, false);
+});
+
+test('a restart with a pending restore waits while the machine is still on', async () => {
+    const client = modeClient();
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    adapter.states.set('control.steamRestorePending', { val: true, ack: true });
+
+    await adapter.onReady();
+
+    assert.deepEqual(client.commands, []);
+    assert.equal(adapter.steamRestorePending, true);
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
+});
+
+test('a failed standby restore is retried by the next identical standby status', async () => {
+    let restoreAttempts = 0;
+    const client = modeClient({
+        async setSteam(serial, enabled) {
+            client.commands.push({ command: 'steam', enabled });
+            if (enabled) {
+                restoreAttempts += 1;
+                if (restoreAttempts === 1) {
+                    throw new Error('temporary steam outage');
+                }
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+    await adapter.setSteamRestorePending(true);
+
+    await adapter.applyDashboard(standbyDashboard());
+    assert.equal(restoreAttempts, 1);
+    assert.equal(adapter.steamRestorePending, true, 'failure keeps the marker');
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
+
+    await adapter.applyDashboard(standbyDashboard());
+    assert.equal(restoreAttempts, 2);
+    assert.equal(adapter.steamRestorePending, false);
+    assert.equal(adapter.states.get('control.steamRestorePending').val, false);
+
+    await adapter.applyDashboard(standbyDashboard());
+    assert.equal(restoreAttempts, 2, 'success prevents a duplicate command');
+});
+
+test('nearly simultaneous standby observations share one steam restore', async () => {
+    let releaseRestore;
+    const restoreGate = new Promise((resolve) => {
+        releaseRestore = resolve;
+    });
+    let restoreCalls = 0;
+    modeClient({
+        async setSteam(serial, enabled) {
+            if (enabled) {
+                restoreCalls += 1;
+                await restoreGate;
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    await adapter.setSteamRestorePending(true);
+
+    const first = adapter.applyDashboard(standbyDashboard());
+    const second = adapter.applyDashboard(standbyDashboard());
+    await waitFor(() => restoreCalls === 1, 'the shared steam restore to start');
+    assert.equal(adapter.steamRestorePending, true, 'the marker stays set until the API call succeeds');
+
+    releaseRestore();
+    await Promise.all([first, second]);
+
+    assert.equal(restoreCalls, 1);
+    assert.equal(adapter.steamRestorePending, false);
+    assert.equal(adapter.states.get('control.steamRestorePending').val, false);
+});
+
+test('a stale standby restore cannot clear a marker armed by a concurrent espresso mode', async () => {
+    let releaseOldRestore;
+    const oldRestoreGate = new Promise((resolve) => {
+        releaseOldRestore = resolve;
+    });
+    let oldRestoreStarted = false;
+    const client = modeClient({
+        async setSteam(serial, enabled) {
+            client.commands.push({ command: 'steam', enabled });
+            if (enabled && !oldRestoreStarted) {
+                oldRestoreStarted = true;
+                await oldRestoreGate;
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+    await adapter.setSteamRestorePending(true);
+
+    // Calling restore first schedules its operation in a microtask. The mode
+    // call can therefore queue power-on before the stale steam-on command.
+    const staleRestore = adapter.restoreSteamAfterStandby();
+    const espressoMode = adapter.activateMode('espresso');
+    await waitFor(
+        () => oldRestoreStarted && adapter.states.get('control.steamRestorePending')?.val === true,
+        'the old restore and the new marker',
+    );
+
+    releaseOldRestore();
+    await Promise.all([staleRestore, espressoMode]);
+
+    assert.equal(adapter.steamRestorePending, true, 'the new espresso session still needs its restore');
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
+    assert.equal(
+        client.commands.filter(({ command, enabled }) => command === 'power' && enabled).length,
+        1,
+    );
+    assert.equal(
+        client.commands.filter(({ command, enabled }) => command === 'steam' && enabled).length,
+        1,
+    );
+    assert.deepEqual(client.commands.at(-1), { command: 'steam', enabled: false });
+});
+
+test('standby observed during espresso activation cannot overtake its steam-off command', async () => {
+    let releaseSteamOff;
+    const steamOffGate = new Promise((resolve) => {
+        releaseSteamOff = resolve;
+    });
+    let steamOffStarted = false;
+    const client = modeClient({
+        async setSteam(serial, enabled) {
+            client.commands.push({ command: 'steam', enabled });
+            if (!enabled && !steamOffStarted) {
+                steamOffStarted = true;
+                await steamOffGate;
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    const espressoMode = adapter.activateMode('espresso');
+    await waitFor(
+        () => steamOffStarted && adapter.states.get('control.steamRestorePending')?.val === true,
+        'the persisted marker and pending steam-off command',
+    );
+    const staleStandby = adapter.applyDashboard(standbyDashboard());
+
+    releaseSteamOff();
+    await Promise.all([espressoMode, staleStandby]);
+
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: false },
+    ]);
+    assert.equal(adapter.steamRestorePending, true);
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
 });
 
 test('the mode endpoints are reachable over the HTTP API', async () => {
@@ -1413,7 +2262,8 @@ test('no connection state is written before the objects exist', async () => {
     await new Promise((resolve) => adapter.onUnload(resolve));
 
     assert.equal(adapter.states.has('info.connection'), false, 'nothing was written');
-    assert.match(adapter.states.get('info.lastError').val, /boom/);
+    assert.equal(adapter.states.has('info.lastError'), false, 'the error object is not known to exist yet');
+    assert.ok(adapter.logMessages.error.some((message) => /boom/.test(message)), 'the error is still logged');
 });
 
 test('once the objects exist the connection state is written again', async () => {

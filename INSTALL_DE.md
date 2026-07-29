@@ -4,24 +4,58 @@
 
 - Node.js 22 oder neuer
 - js-controller 6.0.11 oder neuer
-- Admin-Adapter 7.6.17 oder neuer
+- Admin-Adapter 7.6.20 oder neuer
 
-## Variante A: Paket auf den ioBroker-Rechner kopieren
+Beim Release-Audit am **29.07.2026** lieferte die öffentliche npm-Registry für `iobroker.lamarzocco` noch `E404`. Dieser datierte Hinweis bleibt auch nach einer späteren Veröffentlichung sachlich korrekt. Prüfe vor der Installation die aktuelle Verfügbarkeit:
 
-1. Die Datei `iobroker.lamarzocco-0.6.0.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
+```bash
+npm view iobroker.lamarzocco version
+```
+
+Gibt der Befehl eine Version aus, kann Variante A verwendet werden. Bei `E404` stehen GitHub und das lokale Archiv zur Verfügung.
+
+## Variante A: Nach der Veröffentlichung über npm
+
+```bash
+cd /opt/iobroker
+sudo -u iobroker npm install iobroker.lamarzocco@latest
+sudo -u iobroker iobroker upload lamarzocco
+```
+
+## Variante B: Alternativ über GitHub
+
+Diese Variante installiert den aktuellen Stand des Branches `main`:
+
+```bash
+cd /opt/iobroker
+sudo -u iobroker npm install 'github:mrandreschmitz/ioBroker.lamarzocco#main'
+sudo -u iobroker iobroker upload lamarzocco
+```
+
+## Variante C: Lokales Release-Archiv
+
+1. Das gewünschte Release-Archiv auf den ioBroker-Rechner kopieren und dort eindeutig `/tmp/iobroker.lamarzocco-current.tgz` nennen. Der feste Zielname ist absichtlich unversioniert und vermeidet, dass ein Shell-Platzhalter versehentlich mehrere Archive auswählt.
 2. Per SSH anmelden.
 3. Ausführen:
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.6.0.tgz
+sudo -u iobroker npm install /tmp/iobroker.lamarzocco-current.tgz
 sudo -u iobroker iobroker upload lamarzocco
+```
+
+## Erstinstallation und Upgrade
+
+Nur bei einer Erstinstallation anschließend eine Instanz anlegen:
+
+```bash
+cd /opt/iobroker
 sudo -u iobroker iobroker add lamarzocco
 ```
 
-4. ioBroker Admin öffnen, die zunächst deaktivierte Instanz `lamarzocco.0` konfigurieren, anschließend aktivieren und starten.
+Danach ioBroker Admin öffnen, die zunächst deaktivierte Instanz `lamarzocco.0` konfigurieren, aktivieren und starten.
 
-Bei einem Update einer vorhandenen Instanz nur `npm install` und `iobroker upload lamarzocco` ausführen. `iobroker add lamarzocco` darf dann entfallen; die vorhandene Instanz anschließend neu starten und die Admin-Oberfläche neu laden.
+Bei einem Upgrade einer vorhandenen Instanz nur den Installationsbefehl der gewählten Variante und `iobroker upload lamarzocco` ausführen. `iobroker add lamarzocco` muss entfallen, damit keine zusätzliche Instanz entsteht. Anschließend die vorhandene Instanz neu starten und die Admin-Oberfläche neu laden.
 
 ## Konfiguration
 
@@ -31,6 +65,8 @@ Bei einem Update einer vorhandenen Instanz nur `npm install` und `iobroker uploa
 - Intervall 30 Sekunden belassen.
 - Für den Mac-Kurzbefehl die lokale HTTP-Steuerung aktivieren und ein zufälliges Token mit mindestens 24 Zeichen setzen.
 
+Für die lokale HTTP-API muss die Bind-Adresse ein Hostname, eine IPv4-Adresse oder ein IPv6-Literal sein. Ein IPv6-Literal kann mit oder ohne eckige Klammern eingegeben werden. Der Port muss ganzzahlig zwischen `1024` und `65535` liegen; voreingestellt ist `32123`. Bei ungültigen Werten startet die API nicht. Die verwendbare Adresse steht nach dem Start in `lamarzocco.0.info.httpApiUrl`; enthält sie ein IPv6-Literal, sind die nötigen eckigen Klammern bereits enthalten.
+
 Ein Token kann auf dem Mac im Terminal erzeugt werden:
 
 ```bash
@@ -39,7 +75,7 @@ openssl rand -hex 24
 
 ## Statistiken einrichten
 
-1. Adapter wie oben beschrieben auf 0.5.0 aktualisieren und die Instanz neu starten.
+1. Adapter wie oben beschrieben auf den aktuellen Stand bringen und die Instanz neu starten.
 2. In der Adapterkonfiguration den Reiter **Statistiken** öffnen und **Statistiken aktivieren** ankreuzen.
 3. **Statistikintervall** zunächst bei 300 Sekunden belassen.
 4. **Zeitraum** auf 7 Tage setzen.
@@ -67,7 +103,7 @@ Hinweis: Die Statistiken nutzen eine nicht öffentlich dokumentierte Cloud-Schni
 
 ## Anleitung im Adapter
 
-Die Adapterkonfiguration enthält einen Reiter **Anleitung**, der Einrichtung, Datenpunkte, Statistiken und den Mac-Kurzbefehl erklärt. Über das Auswahlfeld oben lässt sich die Anleitung zwischen Deutsch und Englisch umschalten.
+Die Adapterkonfiguration enthält einen Reiter **Anleitung**, der Einrichtung, Datenpunkte, Statistiken und den Mac-Kurzbefehl erklärt. Über das Auswahlfeld oben lässt sich die Anleitung zwischen Deutsch, Englisch, Italienisch, Spanisch und Französisch umschalten.
 
 ## macOS-Kurzbefehl
 
@@ -79,7 +115,9 @@ Die Adapterkonfiguration enthält einen Reiter **Anleitung**, der Einrichtung, D
 http://IOBROKER-IP:32123/api/power/on
 ```
 
-4. Methode **POST** verwenden und unter Header `Authorization` mit dem Wert `Bearer DEIN_TOKEN` eintragen. Ein Token in der URL wird seit 0.6.0 nicht mehr akzeptiert.
+4. Methode **POST** verwenden, keinen Anfragekörper mitsenden und unter Header `Authorization` mit dem Wert `Bearer DEIN_TOKEN` eintragen. Ein Token in der URL wird nicht akzeptiert.
 5. In den Details des Kurzbefehls `In Menüleiste anheften` aktivieren.
 
 Für Standby denselben Kurzbefehl duplizieren und `/power/off` verwenden.
+
+Jede Aktion ist vollständig durch ihre URL festgelegt. Deshalb lehnt die API einen Anfragekörper mit `413` ab. Sind bereits acht Schaltanfragen gleichzeitig in Bearbeitung, antwortet eine weitere mit `429`; der Kurzbefehl kann sie später erneut versuchen. `/api/status` wird mit `GET` und ebenfalls ohne Anfragekörper aufgerufen.

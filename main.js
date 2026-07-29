@@ -2,7 +2,9 @@
 
 const http = require('node:http');
 const crypto = require('node:crypto');
+const net = require('node:net');
 const os = require('node:os');
+const { format: formatUrl } = require('node:url');
 const utils = require('@iobroker/adapter-core');
 const { LaMarzoccoClient } = require('./lib/lamarzocco-client');
 const { parseCoffeeAndFlushCounter, parseLastCoffees } = require('./lib/statistics');
@@ -29,6 +31,10 @@ const OBSOLETE_OBJECT_IDS = [
     'statistics.trendAvailable',
 ];
 const ERROR_TEXT_LIMIT = 200;
+const HTTP_MAX_PENDING_COMMANDS = 8;
+const HTTP_REQUEST_TIMEOUT_MS = 15_000;
+const HTTP_RETRY_DELAY_MS = 15_000;
+const SHUTDOWN_TIMEOUT_MS = 2_000;
 // Only these keys of a cloud error body may be quoted in diagnostics.
 const SAFE_ERROR_BODY_KEYS = new Set(['error', 'message', 'code', 'statuscode', 'title', 'detail', 'reason']);
 const EMPTY_ESPRESSO_FIELDS = {
@@ -59,6 +65,34 @@ function resolveApiHost(bind) {
         }
     }
     return os.hostname();
+}
+
+class HttpConfigurationError extends Error {}
+
+function normalizeHttpBind(value) {
+    const configured = String(value ?? '').trim() || '0.0.0.0';
+    const unwrapped = configured.startsWith('[') && configured.endsWith(']')
+        ? configured.slice(1, -1)
+        : configured;
+    if (
+        !unwrapped
+        || unwrapped.includes('[')
+        || unwrapped.includes(']')
+        || /[\s/?#@]/.test(unwrapped)
+        || (net.isIP(unwrapped) === 0 && unwrapped.includes(':'))
+    ) {
+        throw new HttpConfigurationError(`Ungültige HTTP-Bind-Adresse: ${configured}`);
+    }
+    return unwrapped;
+}
+
+function buildHttpApiUrl(host, port) {
+    return formatUrl({
+        protocol: 'http:',
+        hostname: host,
+        port,
+        pathname: '/api',
+    });
 }
 
 function safeErrorBodyDetails(responseBody) {
@@ -109,28 +143,40 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.commandRefreshTimer = null;
         this.reconnectTimer = null;
         this.httpServer = null;
+        this.httpRetryTimer = null;
+        this.httpStartPromise = null;
         this.pollInProgress = false;
         this.pollQueued = false;
         this.consecutivePollFailures = 0;
         this.queuedPollClearError = true;
         this.initializationInProgress = false;
+        this.initializationPromise = null;
         this.statesSubscribed = false;
         this.reconnectAttempts = 0;
         this.errorGeneration = 0;
         this.stopping = false;
         this.objectsReady = false;
         this.commandQueue = Promise.resolve();
+        this.modeQueue = Promise.resolve();
+        this.modeTransactionsPending = 0;
 
         this.statisticsTimer = null;
         this.postBrewTimer = null;
         this.statisticsInProgress = false;
         this.statisticsQueued = false;
+        this.statisticsScheduleGeneration = 0;
         this.statisticsSlotCount = 0;
         this.lastStatisticsErrorText = null;
+        this.persistedFlagsRestored = false;
         this.lastMachineStatus = null;
         this.steamRestorePending = false;
+        this.steamRestoreWaitsForPowerOn = false;
         this.lastPowerState = null;
+        this.steamRestorePromise = null;
+        this.steamRestoreMarkerQueue = Promise.resolve();
+        this.steamRestoreGeneration = 0;
         this.lastNotifiedExtraction = null;
+        this.httpPendingCommands = 0;
 
         this.on('ready', this.onReady.bind(this));
         this.on('message', this.onMessage.bind(this));
@@ -139,46 +185,35 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     async onReady() {
-        try {
-            this.stopping = false;
-            // Objects first: every state write below needs its object to exist,
-            // and relying on io-package instanceObjects alone is not enough.
-            await this.ensureObjects();
-            await this.setConnectionState(false);
-            await this.setStateAsync('statistics.recent.slotCount', this.statisticsSlotCount, true);
-            await this.blankObsoleteEspressoSlots();
-            await this.removeObsoleteObjects();
-            await this.restorePersistedFlags();
-
-            if (!await this.ensureDisclaimerAccepted()) {
-                return;
-            }
-
-            if (!this.config.username || !this.config.password) {
-                await this.setError('Bitte Benutzername und Passwort in der Adapterkonfiguration eintragen.');
-                this.log.warn('La Marzocco credentials are missing.');
-                return;
-            }
-
-            await this.initializeConnection();
-        } catch (error) {
-            await this.handleError(error, 'Initialisierung fehlgeschlagen');
-            if (this.config.username && this.config.password) {
-                this.scheduleReconnect();
-            }
-        }
+        this.stopping = false;
+        await this.initializeConnection();
     }
 
     async restorePersistedFlags() {
+        if (this.persistedFlagsRestored) {
+            return true;
+        }
         // Both survive a restart, so a pending steam restore is not lost and a
         // known extraction is not announced a second time.
-        const pending = await this.getStateAsync('control.steamRestorePending');
-        this.steamRestorePending = pending?.val === true;
+        const [pending, notified] = await Promise.all([
+            this.getStateAsync('control.steamRestorePending'),
+            this.getStateAsync('notifications.lastNotified'),
+        ]);
+        if (this.stopping) {
+            return false;
+        }
 
-        const notified = await this.getStateAsync('notifications.lastNotified');
+        this.steamRestorePending = pending?.val === true;
+        // A marker loaded after a restart is already armed. In particular, the
+        // first valid observation may be StandBy because the session ended
+        // while this adapter was offline.
+        this.steamRestoreWaitsForPowerOn = false;
+
         this.lastNotifiedExtraction = typeof notified?.val === 'number' && notified.val > 0
             ? notified.val
             : null;
+        this.persistedFlagsRestored = true;
+        return true;
     }
 
     readBooleanConfig(key) {
@@ -235,19 +270,56 @@ class LaMarzoccoAdapter extends utils.Adapter {
         return false;
     }
 
-    async initializeConnection() {
-        if (this.stopping || this.initializationInProgress) {
-            return false;
+    initializeConnection() {
+        if (this.stopping) {
+            return Promise.resolve(false);
         }
-
-        // Every path into the cloud goes through here, so this is the single
-        // choke point that keeps an unconfirmed disclaimer from doing anything.
-        if (!await this.ensureDisclaimerAccepted()) {
-            return false;
+        if (this.initializationPromise) {
+            return this.initializationPromise;
         }
-
         this.initializationInProgress = true;
+        const attempt = Promise.resolve().then(() => this.runInitializationAttempt());
+        const tracked = attempt.finally(() => {
+            if (this.initializationPromise === tracked) {
+                this.initializationPromise = null;
+                this.initializationInProgress = false;
+            }
+        });
+        this.initializationPromise = tracked;
+        return tracked;
+    }
+
+    async runInitializationAttempt() {
         try {
+            // Retrying object creation is part of initialization. Cloud access
+            // must never start while only a prefix of the object tree exists.
+            if (!this.objectsReady) {
+                await this.ensureObjects();
+            }
+            if (this.stopping || !this.objectsReady) {
+                return false;
+            }
+
+            await this.setConnectionState(false);
+            await this.setStateAsync('statistics.recent.slotCount', this.statisticsSlotCount, true);
+            await this.blankObsoleteEspressoSlots();
+            await this.removeObsoleteObjects();
+            await this.restorePersistedFlags();
+            if (this.stopping) {
+                return false;
+            }
+
+            // Every path into the cloud goes through here, so this is the
+            // choke point that keeps an unconfirmed disclaimer idle.
+            if (!await this.ensureDisclaimerAccepted()) {
+                return false;
+            }
+            if (!this.config.username || !this.config.password) {
+                await this.setError('Bitte Benutzername und Passwort in der Adapterkonfiguration eintragen.');
+                this.log.warn('La Marzocco credentials are missing.');
+                return false;
+            }
+
             if (!this.statesSubscribed) {
                 await this.subscribeStatesAsync('control.*');
                 await this.subscribeStatesAsync('commands.*');
@@ -271,17 +343,22 @@ class LaMarzoccoAdapter extends utils.Adapter {
             await this.client.registerClientIfNeeded();
             await this.client.ensureAccessToken();
             await this.discoverMachine();
+            if (this.stopping) {
+                return false;
+            }
             this.reconnectAttempts = 0;
             this.clearReconnectTimer();
             this.schedulePolling();
             await this.pollDashboard();
+            if (this.stopping) {
+                return false;
+            }
 
             if (!this.httpServer?.listening) {
-                try {
-                    await this.startHttpApi();
-                } catch (error) {
-                    await this.handleError(error, 'HTTP-API konnte nicht gestartet werden', { setDisconnected: false });
-                }
+                await this.startHttpApiResilient();
+            }
+            if (this.stopping) {
+                return false;
             }
 
             // Statistics run last and swallow their own errors, so neither the
@@ -292,14 +369,11 @@ class LaMarzoccoAdapter extends utils.Adapter {
             this.scheduleStatisticsPolling();
             return true;
         } catch (error) {
-            try {
-                await this.handleError(error, 'Initialisierung fehlgeschlagen');
-            } finally {
+            await this.handleError(error, 'Initialisierung fehlgeschlagen');
+            if (!this.stopping) {
                 this.scheduleReconnect();
             }
             return false;
-        } finally {
-            this.initializationInProgress = false;
         }
     }
 
@@ -325,6 +399,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     async ensureObjects() {
+        this.objectsReady = false;
         const definitions = [
             ['info', 'channel', { name: { de: 'Information', en: 'Information' } }],
             ['info.connection', 'state', { name: { de: 'Cloud-Verbindung', en: 'Cloud connection' }, type: 'boolean', role: 'indicator.connected', read: true, write: false, def: false }],
@@ -399,11 +474,18 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         for (const [id, type, common] of definitions) {
+            if (this.stopping) {
+                return false;
+            }
             await this.extendObjectAsync(id, { type, common, native: {} });
+        }
+        if (this.stopping) {
+            return false;
         }
         // From here on every state has its object, which is what the connection
         // writes are guarded on.
         this.objectsReady = true;
+        return true;
     }
 
     static espressoSlotId(slot) {
@@ -484,6 +566,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     schedulePolling() {
+        if (this.stopping) {
+            return;
+        }
         const intervalSeconds = Math.max(15, Math.min(600, Number(this.config.pollInterval) || 30));
         if (this.pollTimer) {
             this.clearInterval(this.pollTimer);
@@ -520,11 +605,15 @@ class LaMarzoccoAdapter extends utils.Adapter {
             }
             await this.setConnectionState(true);
             this.consecutivePollFailures = 0;
+            this.clearReconnectTimer();
             if (clearError && this.errorGeneration === errorGeneration) {
                 await this.setStateAsync('info.lastError', '', true);
             }
             return true;
         } catch (error) {
+            if (this.stopping) {
+                return false;
+            }
             this.consecutivePollFailures += 1;
             await this.handleError(error, 'Statusabfrage fehlgeschlagen');
             // Polling alone never recovers from a stale machine selection or an
@@ -600,10 +689,15 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
         this.lastMachineStatus = machineStatus;
 
-        // Leaving operation for standby is what ends a one-off espresso session.
-        const wentToStandby = this.lastPowerState === true && power === false;
+        // A newly selected espresso mode must first be observed as powered on:
+        // the cloud can briefly return the old StandBy status after accepting
+        // the power command. A marker loaded after a restart is already armed,
+        // so an initial StandBy observation still restores it.
         this.lastPowerState = power;
-        if (wentToStandby) {
+        if (power && this.steamRestorePending) {
+            this.steamRestoreWaitsForPowerOn = false;
+        }
+        if (!power && this.steamRestorePending && !this.steamRestoreWaitsForPowerOn) {
             await this.restoreSteamAfterStandby();
         }
 
@@ -641,43 +735,104 @@ class LaMarzoccoAdapter extends utils.Adapter {
         await Promise.all(updates);
     }
 
-    async activateMode(mode) {
-        // Cappuccino is the normal state, espresso is a one-off: the steam
-        // boiler comes back on by itself once the machine reaches standby.
-        const withSteam = mode === 'cappuccino';
-        await this.executeControlCommand('power', true);
-        await this.executeControlCommand('steam', withSteam);
+    activateMode(mode) {
+        this.modeTransactionsPending += 1;
+        const operation = async () => {
+            // Cappuccino is the normal state, espresso is a one-off: the steam
+            // boiler comes back on by itself once the machine reaches standby.
+            const withSteam = mode === 'cappuccino';
+            await this.executeControlCommand('power', true);
+            const restore = !withSteam && this.readBooleanConfig('espressoRestoreSteam');
+            if (restore) {
+                // Arm and persist the safety net before switching steam off. If the
+                // state database rejects this write, steam remains untouched.
+                await this.setSteamRestorePending(true, {
+                    waitForPowerOn: this.lastPowerState !== true,
+                });
+            }
+            await this.executeControlCommand('steam', withSteam);
+            if (!restore) {
+                await this.setSteamRestorePending(false);
+            }
+            this.log.info(`Mode ${mode} activated${restore ? '; steam will be restored on standby' : ''}.`);
+        };
 
-        const restore = !withSteam && this.readBooleanConfig('espressoRestoreSteam');
-        await this.setSteamRestorePending(restore);
-        this.log.info(`Mode ${mode} activated${restore ? '; steam will be restored on standby' : ''}.`);
+        // A mode spans power, marker persistence and steam. Serialising only
+        // the individual cloud commands lets two modes interleave and allows
+        // an older cappuccino transaction to clear a newer espresso marker.
+        const result = this.modeQueue.then(operation, operation);
+        const tracked = result.finally(() => {
+            this.modeTransactionsPending = Math.max(0, this.modeTransactionsPending - 1);
+        });
+        this.modeQueue = tracked.catch(() => {});
+        return tracked;
     }
 
-    async setSteamRestorePending(pending) {
-        this.steamRestorePending = pending === true;
-        // Persisted as a state so the pending restore survives an adapter restart.
-        await this.setStateAsync('control.steamRestorePending', this.steamRestorePending, true);
+    setSteamRestorePending(pending, { waitForPowerOn = false, expectedGeneration = null } = {}) {
+        const desired = pending === true;
+        const operation = async () => {
+            if (
+                expectedGeneration !== null
+                && this.steamRestoreGeneration !== expectedGeneration
+            ) {
+                return false;
+            }
+            // Persist first: an espresso mode does not switch steam off until
+            // its safety net is durable, and a restore marker stays armed when
+            // clearing it fails.
+            await this.setStateAsync('control.steamRestorePending', desired, true);
+            this.steamRestorePending = desired;
+            this.steamRestoreWaitsForPowerOn = desired && waitForPowerOn === true;
+            this.steamRestoreGeneration += 1;
+            return true;
+        };
+
+        // Marker writes are a transaction of their own. Without this queue, an
+        // old standby restore could persist false after a concurrent espresso
+        // mode had already persisted its new true marker.
+        const result = this.steamRestoreMarkerQueue.then(operation, operation);
+        this.steamRestoreMarkerQueue = result.catch(() => {});
+        return result;
     }
 
-    async restoreSteamAfterStandby() {
-        if (!this.steamRestorePending) {
-            return false;
+    restoreSteamAfterStandby() {
+        if (this.stopping || !this.steamRestorePending || this.modeTransactionsPending > 0) {
+            return Promise.resolve(false);
         }
-        try {
-            await this.executeControlCommand('steam', true);
-        } catch (error) {
-            // The flag deliberately survives a failure: clearing it first would
-            // silently drop the restore, and the espresso session would keep
-            // the steam boiler off for good.
-            await this.handleError(error, 'Dampfboiler konnte nach dem Standby nicht wieder aktiviert werden', {
-                setDisconnected: false,
-            });
-            this.log.warn('The steam restore stays pending and is retried at the next standby.');
-            return false;
+        if (this.steamRestorePromise) {
+            return this.steamRestorePromise;
         }
-        await this.setSteamRestorePending(false);
-        this.log.info('Machine reached standby; the steam boiler was switched back on.');
-        return true;
+
+        const restoreGeneration = this.steamRestoreGeneration;
+        const operation = Promise.resolve().then(async () => {
+            try {
+                await this.executeControlCommand('steam', true);
+                const markerCleared = await this.setSteamRestorePending(false, {
+                    expectedGeneration: restoreGeneration,
+                });
+                if (markerCleared) {
+                    this.log.info('Machine reached standby; the steam boiler was switched back on.');
+                } else {
+                    this.log.debug('A newer espresso session superseded the completed standby steam restore.');
+                }
+                return true;
+            } catch (error) {
+                // The flag deliberately survives a failure: clearing it first
+                // would silently drop the restore.
+                await this.handleError(error, 'Dampfboiler konnte nach dem Standby nicht wieder aktiviert werden', {
+                    setDisconnected: false,
+                });
+                this.log.warn('The steam restore stays pending and is retried at the next standby.');
+                return false;
+            }
+        });
+        const tracked = operation.finally(() => {
+            if (this.steamRestorePromise === tracked) {
+                this.steamRestorePromise = null;
+            }
+        });
+        this.steamRestorePromise = tracked;
+        return tracked;
     }
 
     scheduleStatisticsPolling() {
@@ -685,13 +840,18 @@ class LaMarzoccoAdapter extends utils.Adapter {
         if (this.stopping || !this.isStatisticsEnabled()) {
             return;
         }
+        const generation = this.statisticsScheduleGeneration;
         const intervalMs = this.statisticsIntervalSeconds() * 1000;
         // Recursive timeout instead of an interval: a slow cloud answer must
         // never cause two overlapping statistics runs.
         const run = async () => {
             this.statisticsTimer = null;
             await this.refreshStatistics({ reason: 'schedule' });
-            if (!this.stopping && this.isStatisticsEnabled()) {
+            if (
+                !this.stopping
+                && generation === this.statisticsScheduleGeneration
+                && this.isStatisticsEnabled()
+            ) {
                 this.statisticsTimer = this.setTimeout(() => {
                     void run();
                 }, intervalMs);
@@ -703,6 +863,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     clearStatisticsTimer() {
+        this.statisticsScheduleGeneration += 1;
         if (this.statisticsTimer) {
             this.clearTimeout(this.statisticsTimer);
             this.statisticsTimer = null;
@@ -766,6 +927,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
         try {
             return await this.runStatisticsRefresh(reason);
         } catch (error) {
+            if (this.stopping) {
+                return false;
+            }
             // A statistics failure must never escape into the caller and must
             // never touch info.connection.
             this.log.error(`Statistikabruf fehlgeschlagen: ${this.statisticsErrorText(error)}`);
@@ -782,14 +946,23 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     async runStatisticsRefresh(reason) {
+        if (this.stopping) {
+            return false;
+        }
         const days = this.statisticsDays();
         const maximumEntries = this.statisticsMaxEntries();
         await this.setStateAsync('statistics.lastAttempt', Date.now(), true);
+        if (this.stopping) {
+            return false;
+        }
 
         const settled = await Promise.allSettled([
             this.client.getCoffeeAndFlushCounter(this.serialNumber),
             this.client.getLastCoffee(this.serialNumber, days),
         ]);
+        if (this.stopping) {
+            return false;
+        }
 
         const failures = [];
         const readResult = (index, label, parse) => {
@@ -813,14 +986,23 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const recent = readResult(1, 'Letzte Bezüge', (output) => parseLastCoffees(output, maximumEntries));
 
         await this.applyStatistics({ counter, recent });
+        if (this.stopping) {
+            return false;
+        }
 
         const complete = counter !== null && recent !== null;
         if (failures.length === 0) {
             this.lastStatisticsErrorText = null;
             await this.setStateAsync('statistics.lastError', '', true);
+            if (this.stopping) {
+                return false;
+            }
         } else {
             const summary = failures.join(' | ');
             await this.setStateAsync('statistics.lastError', summary, true);
+            if (this.stopping) {
+                return false;
+            }
             // Identical repeating failures must not flood the log each interval.
             if (summary !== this.lastStatisticsErrorText) {
                 this.lastStatisticsErrorText = summary;
@@ -835,6 +1017,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     async applyStatistics({ counter, recent }) {
+        if (this.stopping) {
+            return false;
+        }
         const updates = [
             this.setStateAsync('statistics.counterAvailable', counter !== null, true),
             this.setStateAsync('statistics.recentAvailable', recent !== null, true),
@@ -848,15 +1033,22 @@ class LaMarzoccoAdapter extends utils.Adapter {
             updates.push(this.setStateAsync('statistics.totalFlush', counter.totalFlush, true));
         }
         await Promise.all(updates);
+        if (this.stopping) {
+            return false;
+        }
 
         if (recent !== null) {
             await this.applyRecentEspressos(recent);
+            if (this.stopping) {
+                return false;
+            }
             await this.notifyAboutNewExtractions(recent, counter);
         }
+        return true;
     }
 
     async notifyAboutNewExtractions(entries, counter) {
-        if (!this.readBooleanConfig('notificationsEnabled')) {
+        if (this.stopping || !this.readBooleanConfig('notificationsEnabled')) {
             return false;
         }
         const newest = entries[0] || null;
@@ -882,8 +1074,14 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         const machineState = await this.getStateAsync('device.name');
+        if (this.stopping) {
+            return false;
+        }
         const machine = typeof machineState?.val === 'string' ? machineState.val : '';
         for (const entry of pending) {
+            if (this.stopping) {
+                return false;
+            }
             const text = buildMessage(this.config.notificationTemplate, {
                 extractionSeconds: entry.extractionSeconds,
                 time: entry.time,
@@ -899,6 +1097,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 // retried on the next statistics run.
                 return false;
             }
+            if (this.stopping) {
+                return false;
+            }
             this.lastNotifiedExtraction = entry.time;
             await this.setStateAsync('notifications.lastNotified', entry.time, true);
         }
@@ -906,6 +1107,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     async sendNotification(text) {
+        if (this.stopping) {
+            return false;
+        }
         try {
             const { instance, command, message } = buildNotification({
                 service: String(this.config.notificationService || 'telegram'),
@@ -919,12 +1123,21 @@ class LaMarzoccoAdapter extends utils.Adapter {
             } else {
                 await this.sendToAsync(instance, message);
             }
+            if (this.stopping) {
+                return false;
+            }
             await Promise.all([
                 this.setStateAsync('notifications.lastMessage', text, true),
                 this.setStateAsync('notifications.lastError', '', true),
             ]);
+            if (this.stopping) {
+                return false;
+            }
             return true;
         } catch (error) {
+            if (this.stopping) {
+                return false;
+            }
             // A messenger problem must not affect the machine or the statistics.
             const reason = this.statisticsErrorText(error);
             this.log.warn(`Benachrichtigung konnte nicht gesendet werden: ${reason}`);
@@ -1175,8 +1388,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
             } else {
                 throw new Error(`Unbekannte Steuerung: ${control}`);
             }
+            if (this.stopping) {
+                throw new Error('Der Adapter wird beendet.');
+            }
             await this.setStateAsync(`control.${control}`, desired, true);
-            this.scheduleCommandRefresh();
+            if (!this.stopping) {
+                this.scheduleCommandRefresh();
+            }
         };
 
         const result = this.commandQueue.then(operation, operation);
@@ -1185,31 +1403,60 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     scheduleCommandRefresh() {
+        if (this.stopping) {
+            return;
+        }
         if (this.commandRefreshTimer) {
             this.clearTimeout(this.commandRefreshTimer);
         }
         this.commandRefreshTimer = this.setTimeout(() => {
             this.commandRefreshTimer = null;
-            void this.pollDashboard();
+            if (!this.stopping) {
+                void this.pollDashboard();
+            }
         }, 2500);
     }
 
     async startHttpApi() {
-        if (!this.config.httpEnabled) {
-            await this.setStateAsync('info.httpApiUrl', '', true);
-            return;
+        if (this.stopping) {
+            return false;
+        }
+        await this.setStateAsync('info.httpApiUrl', '', true);
+        if (this.stopping) {
+            return false;
+        }
+        if (!this.readBooleanConfig('httpEnabled')) {
+            return true;
         }
         const token = String(this.config.apiToken || '');
         if (token.length < 24) {
-            throw new Error('HTTP-Steuerung ist aktiviert, aber das API-Token ist kürzer als 24 Zeichen.');
+            throw new HttpConfigurationError('HTTP-Steuerung ist aktiviert, aber das API-Token ist kürzer als 24 Zeichen.');
         }
 
-        const bind = String(this.config.httpBind || '0.0.0.0');
-        const port = Math.max(1024, Math.min(65535, Number(this.config.httpPort) || 32123));
+        const bind = normalizeHttpBind(this.config.httpBind);
+        const configuredPort = this.config.httpPort;
+        const port = configuredPort === undefined || configuredPort === null || configuredPort === ''
+            ? 32123
+            : Number(configuredPort);
+        if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+            throw new HttpConfigurationError('Der HTTP-Port muss eine ganze Zahl zwischen 1024 und 65535 sein.');
+        }
 
         const server = http.createServer((request, response) => {
-            void this.handleHttpRequest(request, response);
+            void this.handleHttpRequest(request, response).catch((error) => {
+                this.log.error(`Unhandled HTTP API request error: ${this.sanitizeErrorText(error)}`);
+                if (!response.headersSent && !response.writableEnded) {
+                    response.statusCode = 500;
+                    response.setHeader('Content-Type', 'application/json; charset=utf-8');
+                    response.end(JSON.stringify({ ok: false, error: 'internal_error' }));
+                } else {
+                    response.destroy?.();
+                }
+            });
         });
+        server.requestTimeout = HTTP_REQUEST_TIMEOUT_MS;
+        server.headersTimeout = Math.min(10_000, HTTP_REQUEST_TIMEOUT_MS);
+        server.keepAliveTimeout = 5_000;
         this.httpServer = server;
         server.on('error', (error) => {
             this.log.error(`HTTP API error: ${error.message}`);
@@ -1223,32 +1470,90 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     resolve();
                 });
             });
-        } catch (error) {
-            try {
-                server.close();
-            } catch {
-                // The server may not have reached the listening state.
+            if (this.stopping) {
+                throw new Error('Der Adapter wird beendet.');
             }
-            if (this.httpServer === server) {
-                this.httpServer = null;
+            await this.setStateAsync('info.httpApiUrl', buildHttpApiUrl(resolveApiHost(bind), port), true);
+            if (this.stopping || this.httpServer !== server || !server.listening) {
+                throw new Error('Der Adapter wird beendet.');
+            }
+            this.log.info(`Local HTTP API listening on ${bind}:${port}.`);
+            return true;
+        } catch (error) {
+            await this.closeHttpServerInstance(server);
+            try {
+                await this.setStateAsync('info.httpApiUrl', '', true);
+            } catch (stateError) {
+                this.log.warn(`Could not clear info.httpApiUrl after HTTP startup failed: ${this.sanitizeErrorText(stateError)}`);
             }
             throw error;
         }
+    }
 
-        await this.setStateAsync('info.httpApiUrl', `http://${resolveApiHost(bind)}:${port}/api`, true);
-        this.log.info(`Local HTTP API listening on ${bind}:${port}.`);
+    startHttpApiResilient() {
+        if (this.stopping) {
+            return Promise.resolve(false);
+        }
+        if (this.httpServer?.listening) {
+            this.clearHttpRetryTimer();
+            return Promise.resolve(true);
+        }
+        if (this.httpStartPromise) {
+            return this.httpStartPromise;
+        }
+
+        const operation = Promise.resolve()
+            .then(() => this.startHttpApi())
+            .then((started) => {
+                if (started) {
+                    this.clearHttpRetryTimer();
+                }
+                return started;
+            })
+            .catch(async (error) => {
+                await this.handleError(error, 'HTTP-API konnte nicht gestartet werden', { setDisconnected: false });
+                if (!this.stopping && !(error instanceof HttpConfigurationError)) {
+                    this.scheduleHttpRetry();
+                }
+                return false;
+            });
+        const tracked = operation.finally(() => {
+            if (this.httpStartPromise === tracked) {
+                this.httpStartPromise = null;
+            }
+        });
+        this.httpStartPromise = tracked;
+        return tracked;
+    }
+
+    scheduleHttpRetry() {
+        if (this.stopping || this.httpRetryTimer || !this.readBooleanConfig('httpEnabled')) {
+            return;
+        }
+        this.log.warn(`Retrying the local HTTP API in ${Math.round(HTTP_RETRY_DELAY_MS / 1000)} seconds.`);
+        this.httpRetryTimer = this.setTimeout(() => {
+            this.httpRetryTimer = null;
+            void this.startHttpApiResilient();
+        }, HTTP_RETRY_DELAY_MS);
+    }
+
+    clearHttpRetryTimer() {
+        if (this.httpRetryTimer) {
+            this.clearTimeout(this.httpRetryTimer);
+            this.httpRetryTimer = null;
+        }
     }
 
     httpRoutes() {
         // One route table: the method is part of the contract, so a switching
         // endpoint can never be triggered by a GET or a prefetching HEAD.
         return {
-            '/api/power/on': { method: 'POST', run: () => this.executeControlCommand('power', true), body: { power: true } },
-            '/api/power/off': { method: 'POST', run: () => this.executeControlCommand('power', false), body: { power: false } },
-            '/api/steam/on': { method: 'POST', run: () => this.executeControlCommand('steam', true), body: { steam: true } },
-            '/api/steam/off': { method: 'POST', run: () => this.executeControlCommand('steam', false), body: { steam: false } },
-            '/api/mode/espresso': { method: 'POST', run: () => this.activateMode('espresso'), body: { mode: 'espresso', power: true, steam: false } },
-            '/api/mode/cappuccino': { method: 'POST', run: () => this.activateMode('cappuccino'), body: { mode: 'cappuccino', power: true, steam: true } },
+            '/api/power/on': { method: 'POST', control: true, run: () => this.executeControlCommand('power', true), body: { power: true } },
+            '/api/power/off': { method: 'POST', control: true, run: () => this.executeControlCommand('power', false), body: { power: false } },
+            '/api/steam/on': { method: 'POST', control: true, run: () => this.executeControlCommand('steam', true), body: { steam: true } },
+            '/api/steam/off': { method: 'POST', control: true, run: () => this.executeControlCommand('steam', false), body: { steam: false } },
+            '/api/mode/espresso': { method: 'POST', control: true, run: () => this.activateMode('espresso'), body: { mode: 'espresso', power: true, steam: false } },
+            '/api/mode/cappuccino': { method: 'POST', control: true, run: () => this.activateMode('cappuccino'), body: { mode: 'cappuccino', power: true, steam: true } },
             '/api/status': { method: 'GET', run: () => this.readStatusPayload() },
         };
     }
@@ -1273,19 +1578,21 @@ class LaMarzoccoAdapter extends utils.Adapter {
     isAuthorizedRequest(request) {
         // Header only: a token in the query string would end up in browser
         // history, proxy logs and referrer headers.
-        const bearer = String(request.headers?.authorization || '').replace(/^Bearer\s+/i, '');
+        const authorization = String(request.headers?.authorization || '');
+        const bearer = /^Bearer ([^\s]+)$/i.exec(authorization)?.[1] || '';
         const supplied = bearer || String(request.headers?.['x-api-token'] || '');
         const expected = String(this.config.apiToken || '');
-        const suppliedBuffer = Buffer.from(supplied);
-        const expectedBuffer = Buffer.from(expected);
-        return suppliedBuffer.length === expectedBuffer.length
-            && expectedBuffer.length > 0
-            && crypto.timingSafeEqual(suppliedBuffer, expectedBuffer);
+        const suppliedHash = crypto.createHash('sha256').update(supplied).digest();
+        const expectedHash = crypto.createHash('sha256').update(expected).digest();
+        return supplied.length > 0
+            && expected.length > 0
+            && crypto.timingSafeEqual(suppliedHash, expectedHash);
     }
 
     async handleHttpRequest(request, response) {
         response.setHeader('Content-Type', 'application/json; charset=utf-8');
         response.setHeader('Cache-Control', 'no-store');
+        response.setHeader('X-Content-Type-Options', 'nosniff');
 
         const send = (statusCode, payload) => {
             response.statusCode = statusCode;
@@ -1293,14 +1600,37 @@ class LaMarzoccoAdapter extends utils.Adapter {
         };
 
         try {
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(request.url || '/', 'http://localhost');
+            } catch {
+                send(400, { ok: false, error: 'bad_request' });
+                return;
+            }
+            const contentLength = request.headers?.['content-length'];
+            const hasTransferEncoding = request.headers?.['transfer-encoding'] !== undefined;
+            const hasRequestBody = hasTransferEncoding
+                || (
+                    contentLength !== undefined
+                    && (!/^\d+$/.test(String(contentLength)) || Number(contentLength) > 0)
+                );
+            if (hasRequestBody) {
+                // Start draining immediately even when authentication or route
+                // validation rejects the request first. Closing the connection
+                // prevents a slow unauthenticated body from occupying it.
+                response.setHeader('Connection', 'close');
+                request.resume?.();
+            }
+            if (parsedUrl.searchParams.has('token')) {
+                send(401, { ok: false, error: 'unauthorized' });
+                return;
+            }
             if (!this.isAuthorizedRequest(request)) {
                 send(401, { ok: false, error: 'unauthorized' });
                 return;
             }
 
-            const base = `http://${request.headers?.host || 'localhost'}`;
-            const { pathname } = new URL(request.url || '/', base);
-            const route = this.httpRoutes()[pathname];
+            const route = this.httpRoutes()[parsedUrl.pathname];
             if (!route) {
                 send(404, { ok: false, error: 'not_found' });
                 return;
@@ -1310,13 +1640,30 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 send(405, { ok: false, error: 'method_not_allowed' });
                 return;
             }
+            if (hasRequestBody) {
+                send(413, { ok: false, error: 'request_body_not_allowed' });
+                return;
+            }
             if (!this.client || !this.serialNumber) {
                 send(503, { ok: false, error: 'adapter_not_ready' });
                 return;
             }
 
-            const result = await route.run();
-            send(200, { ok: true, ...(route.body || {}), ...(result || {}) });
+            if (route.control && this.httpPendingCommands >= HTTP_MAX_PENDING_COMMANDS) {
+                send(429, { ok: false, error: 'too_many_requests' });
+                return;
+            }
+            if (route.control) {
+                this.httpPendingCommands += 1;
+            }
+            try {
+                const result = await route.run();
+                send(200, { ok: true, ...(route.body || {}), ...(result || {}) });
+            } finally {
+                if (route.control) {
+                    this.httpPendingCommands -= 1;
+                }
+            }
         } catch (error) {
             // The client gets a code only. The sanitised detail stays in the log
             // and in info.lastError, where it cannot leak to the network.
@@ -1336,39 +1683,72 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     async setError(message) {
+        if (!this.objectsReady) {
+            return;
+        }
         await this.setStateAsync('info.lastError', String(message), true);
     }
 
     async handleError(error, prefix, { setDisconnected = true } = {}) {
         const message = `${prefix}: ${this.sanitizeErrorText(error)}`;
+        if (this.stopping) {
+            this.log.debug(`${message} (ignored during shutdown)`);
+            return;
+        }
         this.errorGeneration += 1;
         this.log.error(message);
         if (setDisconnected) {
-            await this.setConnectionState(false);
+            try {
+                await this.setConnectionState(false);
+            } catch (stateError) {
+                this.log.warn(`Could not update info.connection while handling an error: ${this.sanitizeErrorText(stateError)}`);
+            }
         }
-        await this.setError(message);
+        try {
+            await this.setError(message);
+        } catch (stateError) {
+            this.log.warn(`Could not update info.lastError while handling an error: ${this.sanitizeErrorText(stateError)}`);
+        }
+    }
+
+    closeHttpServerInstance(server) {
+        if (!server) {
+            return Promise.resolve();
+        }
+        if (this.httpServer === server) {
+            this.httpServer = null;
+        }
+        return new Promise((resolve) => {
+            let settled = false;
+            const finish = () => {
+                if (!settled) {
+                    settled = true;
+                    resolve();
+                }
+            };
+            try {
+                server.close(finish);
+                server.closeAllConnections?.();
+                if (!server.listening) {
+                    finish();
+                }
+            } catch {
+                finish();
+            }
+        });
     }
 
     onUnload(callback) {
         let callbackCalled = false;
+        let shutdownTimer;
         const done = () => {
             if (!callbackCalled) {
                 callbackCalled = true;
+                if (shutdownTimer) {
+                    clearTimeout(shutdownTimer);
+                    shutdownTimer = null;
+                }
                 callback();
-            }
-        };
-        const closeHttpServer = () => {
-            const server = this.httpServer;
-            this.httpServer = null;
-            if (!server) {
-                done();
-                return;
-            }
-            try {
-                server.close(done);
-                server.closeAllConnections?.();
-            } catch {
-                done();
             }
         };
 
@@ -1393,12 +1773,25 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 this.clearTimeout(this.reconnectTimer);
                 this.reconnectTimer = null;
             }
+            this.clearHttpRetryTimer();
 
-            Promise.resolve(this.setConnectionState(false))
-                .catch(() => {})
-                .finally(closeHttpServer);
+            const server = this.httpServer;
+            const closeServer = this.closeHttpServerInstance(server);
+            const closeState = Promise.resolve(this.setConnectionState(false)).catch((error) => {
+                this.log.warn(`Could not mark the connection closed during shutdown: ${this.sanitizeErrorText(error)}`);
+            });
+            const clearHttpUrl = this.objectsReady
+                ? Promise.resolve(this.setStateAsync('info.httpApiUrl', '', true)).catch((error) => {
+                    this.log.warn(`Could not clear info.httpApiUrl during shutdown: ${this.sanitizeErrorText(error)}`);
+                })
+                : Promise.resolve();
+            // Adapter#setTimeout deliberately refuses new timers once ioBroker
+            // begins shutdown. The deadline itself therefore uses Node's timer.
+            shutdownTimer = setTimeout(done, SHUTDOWN_TIMEOUT_MS);
+            shutdownTimer?.unref?.();
+            void Promise.allSettled([closeServer, closeState, clearHttpUrl]).then(done);
         } catch {
-            closeHttpServer();
+            done();
         }
     }
 }

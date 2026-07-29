@@ -23,6 +23,15 @@ const LANGUAGES = [
     { code: 'es', label: 'Español' },
     { code: 'fr', label: 'Français' },
 ];
+const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
+const FULL_WIDTH = { xs: 12, sm: 12, md: 12, lg: 12, xl: 12 };
+
+function completeInlineTranslations(translations) {
+    return Object.fromEntries(REPOSITORY_LANGUAGES.map((language) => [
+        language,
+        translations[language] || translations.en,
+    ]));
+}
 
 // Placeholder values used consistently across the worked example.
 const IP = '192.168.1.50';
@@ -385,11 +394,11 @@ const SECTIONS = [
                 fr: 'Remarque sur WhatsApp et Signal : les deux passent par le service CallMeBot, car une connexion directe est impossible. Vous devez vous y autoriser une fois et recevez une clé à saisir dans l\'adaptateur correspondant. Comme destinataire ici, indiquez ensuite votre numéro au format international, donc avec +49.',
             },
             {
-                de: 'Das Feld „Empfänger" bleibt bei Telegram meist leer, dann geht die Nachricht an alle dort registrierten Nutzer. Bei Signal und WhatsApp gehört dort die Telefonnummer hinein, bei E-Mail die Adresse, bei Discord die Kanal-ID.',
-                en: 'The "Recipient" field usually stays empty for Telegram, so the message goes to all users registered there. For Signal and WhatsApp it takes the phone number, for e-mail the address, for Discord the channel ID.',
-                it: 'Il campo "Destinatario" per Telegram di solito resta vuoto, così il messaggio va a tutti gli utenti registrati. Per Signal e WhatsApp inserisci il numero di telefono, per l\'e-mail l\'indirizzo, per Discord l\'ID del canale.',
-                es: 'El campo "Destinatario" suele quedar vacío en Telegram, así el mensaje va a todos los usuarios registrados. Para Signal y WhatsApp se pone el número de teléfono, para el correo la dirección, para Discord el ID del canal.',
-                fr: 'Le champ « Destinataire » reste généralement vide pour Telegram, le message part alors à tous les utilisateurs enregistrés. Pour Signal et WhatsApp, indiquez le numéro de téléphone, pour l\'e-mail l\'adresse, pour Discord l\'identifiant du canal.',
+                de: 'Das Feld „Empfänger" bleibt bei Telegram meist leer, dann geht die Nachricht an alle dort registrierten Nutzer. Bei Signal und WhatsApp gehört dort die Telefonnummer hinein, bei E-Mail die Adresse. Discord erwartet eine Benutzer-ID für eine Direktnachricht oder Server-ID/Kanal-ID für einen Kanal.',
+                en: 'The "Recipient" field usually stays empty for Telegram, so the message goes to all users registered there. For Signal and WhatsApp it takes the phone number, for e-mail the address. Discord expects a user ID for a direct message, or serverId/channelId for a channel.',
+                it: 'Il campo "Destinatario" per Telegram di solito resta vuoto, così il messaggio va a tutti gli utenti registrati. Per Signal e WhatsApp inserisci il numero di telefono, per l\'e-mail l\'indirizzo. Discord richiede un ID utente per un messaggio diretto oppure serverId/channelId per un canale.',
+                es: 'El campo "Destinatario" suele quedar vacío en Telegram, así el mensaje va a todos los usuarios registrados. Para Signal y WhatsApp se pone el número de teléfono, para el correo la dirección. Discord requiere un ID de usuario para un mensaje directo o serverId/channelId para un canal.',
+                fr: 'Le champ « Destinataire » reste généralement vide pour Telegram, le message part alors à tous les utilisateurs enregistrés. Pour Signal et WhatsApp, indiquez le numéro de téléphone, pour l\'e-mail l\'adresse. Discord attend un identifiant utilisateur pour un message direct ou serverId/channelId pour un canal.',
             },
             {
                 de: 'Den Text bestimmst du selbst. Voreingestellt ist: Espresso fertig: {seconds} s um {time} Uhr. In geschweiften Klammern stehen Platzhalter, die der Adapter ersetzt: {seconds} Extraktionsdauer, {time} Uhrzeit, {timeIso} volles Datum, {totalCoffee} und {totalFlush} die Gesamtzähler, {doseMode} der Dosiermodus, {machine} der Name der Maschine.',
@@ -479,11 +488,11 @@ const SECTIONS = [
                 fr: 'Étape 1 : passez à l\'onglet « Raccourci pour Mac » et cochez « Activer le contrôle HTTP local ».',
             },
             {
-                de: 'Schritt 2: Das Feld „Bind-Adresse" auf 0.0.0.0 stehen lassen. Nur so ist der Klingelknopf vom Mac aus erreichbar.',
-                en: 'Step 2: leave the "Bind address" field at 0.0.0.0. Only then is the doorbell reachable from the Mac.',
-                it: 'Passo 2: lasciare il campo "Indirizzo di bind" su 0.0.0.0. Solo così il campanello è raggiungibile dal Mac.',
-                es: 'Paso 2: deje el campo "Dirección de enlace" en 0.0.0.0. Solo así el timbre es accesible desde el Mac.',
-                fr: 'Étape 2 : laissez le champ « Adresse de liaison » sur 0.0.0.0. Ce n\'est qu\'ainsi que la sonnette est joignable depuis le Mac.',
+                de: 'Schritt 2: Für die einfache Einrichtung im Heimnetz das Feld „Bind-Adresse" auf 0.0.0.0 stehen lassen. Alternativ kannst du gezielt eine vom Mac erreichbare LAN-IP, IPv6-Adresse oder einen Hostnamen des ioBroker-Rechners eintragen.',
+                en: 'Step 2: for the simplest home-network setup, leave the "Bind address" field at 0.0.0.0. Alternatively, enter a LAN IP, IPv6 address or host name of the ioBroker host that the Mac can reach.',
+                it: 'Passo 2: per la configurazione più semplice nella rete domestica, lasciare il campo "Indirizzo di bind" su 0.0.0.0. In alternativa si può indicare un indirizzo IP LAN, un indirizzo IPv6 o un nome host del computer ioBroker raggiungibile dal Mac.',
+                es: 'Paso 2: para la configuración más sencilla en la red doméstica, deje el campo "Dirección de enlace" en 0.0.0.0. Como alternativa, introduzca una IP LAN, una dirección IPv6 o un nombre de host del equipo ioBroker que sea accesible desde el Mac.',
+                fr: 'Étape 2 : pour la configuration la plus simple sur le réseau domestique, laissez le champ « Adresse de liaison » sur 0.0.0.0. Vous pouvez aussi saisir une adresse IP du réseau local, une adresse IPv6 ou un nom d\'hôte de la machine ioBroker accessible depuis le Mac.',
             },
             {
                 de: 'Schritt 3: Ins Feld „API-Token" ein langes Passwort eintragen, mindestens 24 Zeichen. Es verhindert, dass jemand anderes im Netz deine Maschine schaltet.',
@@ -779,13 +788,13 @@ function buildHelpPanel() {
     const items = {
         helpLanguage: {
             type: 'select',
-            label: {
+            label: completeInlineTranslations({
                 de: 'Sprache dieser Anleitung',
                 en: 'Language of this guide',
                 it: 'Lingua di questa guida',
                 es: 'Idioma de esta guía',
                 fr: 'Langue de ce guide',
-            },
+            }),
             options: LANGUAGES.map(({ code, label }) => ({ label, value: code })),
             newLine: true,
             xs: 12,
@@ -801,7 +810,12 @@ function buildHelpPanel() {
         const hidden = `data.helpLanguage !== '${code}'`;
         SECTIONS.forEach((section, sectionIndex) => {
             if (sectionIndex > 0) {
-                items[`_${code}_${section.id}_divider`] = { type: 'divider', hidden, newLine: true };
+                items[`_${code}_${section.id}_divider`] = {
+                    type: 'divider',
+                    hidden,
+                    newLine: true,
+                    ...FULL_WIDTH,
+                };
             }
             items[`_${code}_${section.id}_heading`] = {
                 type: 'header',
@@ -809,6 +823,7 @@ function buildHelpPanel() {
                 text: section.heading[code],
                 hidden,
                 newLine: true,
+                ...FULL_WIDTH,
             };
             section.paragraphs.forEach((paragraph, index) => {
                 items[`_${code}_${section.id}_p${index}`] = {
@@ -816,6 +831,7 @@ function buildHelpPanel() {
                     text: paragraph[code],
                     hidden,
                     newLine: true,
+                    ...FULL_WIDTH,
                 };
             });
         });
@@ -823,13 +839,13 @@ function buildHelpPanel() {
 
     return {
         type: 'panel',
-        label: {
+        label: completeInlineTranslations({
             de: 'Anleitung',
             en: 'Guide',
             it: 'Guida',
             es: 'Guía',
             fr: 'Guide',
-        },
+        }),
         items,
     };
 }
@@ -839,8 +855,9 @@ module.exports = { LANGUAGES, SECTIONS, buildHelpPanel };
 if (require.main === module) {
     const target = path.join(__dirname, '..', 'admin', 'jsonConfig.json');
     const config = JSON.parse(fs.readFileSync(target, 'utf8'));
-    config.items.help = buildHelpPanel();
+    config.items.guide = buildHelpPanel();
+    delete config.items.help;
     fs.writeFileSync(target, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
-    const count = Object.keys(config.items.help.items).length;
+    const count = Object.keys(config.items.guide.items).length;
     console.log(`written ${target} with ${count} guide items in ${LANGUAGES.length} languages`);
 }

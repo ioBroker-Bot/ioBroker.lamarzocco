@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.1 (2026-07-29)
+
+Follow-up hardening after the tagged 0.6.0 development snapshot. This is the intended first public npm release.
+
+- A pending steam restore now also runs when the first valid observation after an adapter restart is already standby. A fresh espresso mode first waits for a real power-on observation, the restore marker is persisted before steam is switched off, concurrent observations share one command, failures preserve the marker for retry, and older restores or mode transactions cannot clear a newer espresso session.
+- A failed object creation now retries the complete initialization before any cloud request. A single in-flight promise prevents parallel starts, early error states are not written before their objects exist, and secondary database failures no longer escape timer callbacks as unhandled rejections.
+- HTTP enablement uses fail-closed Boolean normalization. Bind addresses and ports are validated, bracketed and unbracketed IPv6 literals work, request bodies and excess pending commands are rejected, and transient startup failures retry independently of cloud reconnects.
+- Shutdown closes the HTTP server independently of ioBroker state writes and has a two-second callback deadline. In-flight cloud, command, statistics and notification work cannot publish states or arm timers after unload.
+- The workflow now uses the official ioBroker checks and real js-controller startup tests on Node.js 22 and 24 across Linux, Windows and macOS. Admin controls have responsive sizes and all repository languages.
+- `@iobroker/adapter-core`, the testing tools and Admin requirement were updated. Generated metadata, documentation and package contents are guarded by regression tests.
+- `common.news` contains only 0.6.1 because npm confirms that neither 0.6.0 nor the older tagged development snapshots were publicly released. The complete internal history stays in this file.
+
 ## 0.6.0 (2026-07-29)
 
 Result of an independent audit. Behaviour of the local HTTP API changed.
@@ -174,4 +186,4 @@ Added statistics support. The feature reads an **undocumented** cloud endpoint a
 
 ## 0.1.0 (2026-07-26)
 
-- Published the initial testable MVP for La Marzocco Home espresso machines.
+- Completed the initial testable MVP for La Marzocco Home espresso machines.
