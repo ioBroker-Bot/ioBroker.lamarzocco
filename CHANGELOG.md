@@ -17,6 +17,15 @@ Result of an independent audit. Behaviour of the local HTTP API changed.
 - Discord now uses the fields its adapter documents (`userId`, or `serverId` plus `channelId`) instead of a generic `target`, which that adapter does not know.
 - Two coffee machines in one account no longer resolve to an arbitrary first entry; the adapter stops with a clear message and logs only masked serial numbers.
 
+Findings of the official ioBroker adapter checker, as far as they could be settled without a decision of yours:
+
+- The request timeout in the client uses the adapter's own timer functions, so js-controller can clear it on unload instead of finding a stray global timer.
+- `common.news` is limited to the seven newest releases, because the repository builder truncates the rest anyway. The complete history stays here in this file.
+- Minimum Node.js version raised to 22; version 20 has been out of support since April 2026. The CI matrix now runs 22 and 24.
+- `mocha` removed from the devDependencies: it already arrives with `@iobroker/testing`, and two copies can disagree.
+- The workflow is called `test-and-release.yml`, the name the checker expects, with read-only permissions. It still does not publish anything.
+- `.commitinfo` added to `.gitignore`.
+
 ## 0.5.0 (2026-07-28)
 
 - Removed the daily trend. It fetched an additional cloud endpoint every interval to deliver per-day totals, which turned out not to be needed, and its label was easily mistaken for the list of recent extractions.

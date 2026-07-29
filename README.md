@@ -28,7 +28,7 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 
 ## Voraussetzungen
 
-- Node.js 20 oder neuer
+- Node.js 22 oder neuer
 - js-controller 6.0.11 oder neuer
 - Admin-Adapter 7.0.0 oder neuer
 - Ein Konto der offiziellen La-Marzocco-App
@@ -235,7 +235,7 @@ npm run lint       # ESLint
 npm test           # Unit-Tests (node --test) und ioBroker-Paketprüfung (mocha)
 ```
 
-Lint und beide Testläufe laufen bei jedem Push über GitHub Actions gegen Node.js 20, 22 und 24.
+Lint und beide Testläufe laufen bei jedem Push über GitHub Actions gegen Node.js 22 und 24.
 
 Drei Dateien werden erzeugt und dürfen nicht von Hand bearbeitet werden — jeweils abgesichert durch einen Abgleichtest:
 

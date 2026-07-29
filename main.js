@@ -261,6 +261,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     password: this.config.password,
                     dataDir,
                     logger: this.log,
+                    timers: {
+                        setTimeout: (handler, ms) => this.setTimeout(handler, ms),
+                        clearTimeout: (handle) => this.clearTimeout(handle),
+                    },
                 });
             }
 

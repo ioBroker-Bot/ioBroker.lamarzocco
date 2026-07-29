@@ -2,7 +2,7 @@
 
 ## Voraussetzungen
 
-- Node.js 20 oder neuer
+- Node.js 22 oder neuer
 - js-controller 6.0.11 oder neuer
 - Admin-Adapter 7.6.17 oder neuer
 

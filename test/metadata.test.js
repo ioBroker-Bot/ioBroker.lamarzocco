@@ -26,6 +26,18 @@ test('release metadata consistently describes version 0.6.0', () => {
     assert.match(packageJson.description, /La Marzocco espresso machines/);
 });
 
+test('the release metadata stays within what the ioBroker repository accepts', () => {
+    // The repository builder truncates common.news after seven entries, so
+    // anything beyond that is silently dropped. The full history lives in
+    // CHANGELOG.md.
+    const releases = Object.keys(ioPackage.common.news);
+    assert.ok(releases.length <= 7, `common.news carries ${releases.length} entries, at most 7 are kept`);
+    assert.equal(releases[0], ioPackage.common.version, 'the newest release has to come first');
+    // Node.js 20 is out of support; the adapter checker requires 22 as the
+    // lowest version an installation may run.
+    assert.equal(packageJson.engines.node, '>=22');
+});
+
 const REPOSITORY_URL = 'https://github.com/mrandreschmitz/ioBroker.lamarzocco';
 
 test('publication metadata points at the project repository', () => {
