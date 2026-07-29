@@ -25,6 +25,9 @@ Findings of the official ioBroker adapter checker, as far as they could be settl
 - `mocha` removed from the devDependencies: it already arrives with `@iobroker/testing`, and two copies can disagree.
 - The workflow is called `test-and-release.yml`, the name the checker expects, with read-only permissions. It still does not publish anything.
 - `.commitinfo` added to `.gitignore`.
+- `README.md` is now the English documentation, as the repository requires, with a `## Changelog` and a `## License` section. The complete German version moved unchanged to `README_DE.md`; both link to each other.
+- Adapter title, description and all release notes are now also available in Russian, Portuguese, Dutch, French, Italian, Spanish, Polish, Ukrainian and Chinese.
+- Minimum Admin version raised to 7.6.17. Should your Admin be older, ioBroker refuses the update with a message naming the version — the running instance keeps working until you update Admin.
 
 ## 0.5.0 (2026-07-28)
 

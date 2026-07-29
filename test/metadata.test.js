@@ -9,15 +9,21 @@ const adapterDir = path.join(__dirname, '..');
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
+// The languages the ioBroker repository expects in translated metadata.
+const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
+
 test('release metadata consistently describes version 0.6.0', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
     assert.equal(packageJson.version, '0.6.0');
     assert.equal(ioPackage.common.version, '0.6.0');
-    assert.deepEqual(ioPackage.common.titleLang, {
-        de: 'La Marzocco',
-        en: 'La Marzocco',
-    });
+    // The brand name is not translated, but the checker wants every language
+    // the repository knows to be present.
+    for (const language of REPOSITORY_LANGUAGES) {
+        assert.equal(ioPackage.common.titleLang[language], 'La Marzocco', `titleLang.${language}`);
+        assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
+    }
+    assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
     assert.ok(ioPackage.common.news['0.6.0']);
     assert.equal(
         ioPackage.common.desc.de,
@@ -33,6 +39,13 @@ test('the release metadata stays within what the ioBroker repository accepts', (
     const releases = Object.keys(ioPackage.common.news);
     assert.ok(releases.length <= 7, `common.news carries ${releases.length} entries, at most 7 are kept`);
     assert.equal(releases[0], ioPackage.common.version, 'the newest release has to come first');
+    // Every entry has to carry every language, otherwise the repository shows
+    // an empty release note to part of its users.
+    for (const release of releases) {
+        for (const language of REPOSITORY_LANGUAGES) {
+            assert.ok(ioPackage.common.news[release][language], `news.${release}.${language} is missing`);
+        }
+    }
     // Node.js 20 is out of support; the adapter checker requires 22 as the
     // lowest version an installation may run.
     assert.equal(packageJson.engines.node, '>=22');
@@ -62,11 +75,12 @@ test('the adapter is categorised as the household device it drives', () => {
     assert.equal(ioPackage.common.connectionType, 'cloud');
     assert.equal(ioPackage.common.dataSource, 'poll');
 
-    // A needlessly high Admin requirement locks out otherwise capable installations.
+    // 7.6.17 is the lowest version the adapter checker accepts. Going lower
+    // would let installations in whose Admin cannot render the jsonConfig.
     const admin = ioPackage.common.globalDependencies
         .map((dependency) => dependency.admin)
         .find(Boolean);
-    assert.equal(admin, '>=7.0.0');
+    assert.equal(admin, '>=7.6.17');
 });
 
 test('Admin config attributes that must be plain strings are not translation objects', () => {
@@ -154,12 +168,14 @@ test('static instance objects have German and English names', () => {
 
 test('release documentation references the current package and branding', () => {
     const readme = fs.readFileSync(path.join(adapterDir, 'README.md'), 'utf8');
+    const readmeDe = fs.readFileSync(path.join(adapterDir, 'README_DE.md'), 'utf8');
     const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
     const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 
-    assert.match(readme, /Version 0\.6\.0/);
+    assert.match(readmeDe, /Version 0\.6\.0/);
     assert.match(installation, /iobroker\.lamarzocco-0\.6\.0\.tgz/);
-    assert.match(readme, /Haftungsausschluss/);
+    assert.match(readme, /iobroker\.lamarzocco-0\.6\.0\.tgz/);
+    assert.match(readmeDe, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);
 
     // The icon must stay free of third-party artwork and the trademark
@@ -167,11 +183,34 @@ test('release documentation references the current package and branding', () => 
     assert.match(notices, /original espresso cup design/);
     assert.doesNotMatch(notices, /official La Marzocco app icon/);
     assert.match(notices, /trademarks of La Marzocco S\.r\.l\./);
-    assert.match(readme, /eigens für dieses Projekt erstellte Espressotasse/);
+    assert.match(readmeDe, /eigens für dieses Projekt erstellte Espressotasse/);
+    assert.match(readme, /created specifically for this project/);
 
-    for (const document of [readme, installation, notices]) {
+    for (const document of [readme, readmeDe, installation, notices]) {
         assert.doesNotMatch(document, /example\.invalid/);
     }
+});
+
+test('README.md meets what the ioBroker adapter checker requires of it', () => {
+    const readme = fs.readFileSync(path.join(adapterDir, 'README.md'), 'utf8');
+    const readmeDe = fs.readFileSync(path.join(adapterDir, 'README_DE.md'), 'utf8');
+
+    // The checker rejects a README that is not English and one without these
+    // two headings (E6003, E6004, E6015).
+    assert.match(readme, /^## Changelog$/m);
+    assert.match(readme, /^## License$/m);
+    assert.match(readme, new RegExp(`^### ${ioPackage.common.version.replace(/\./g, '\\.')} `, 'm'));
+    assert.match(readme, /^# La Marzocco for ioBroker$/m);
+
+    // A handful of words that only occur in German prose. They would show up
+    // immediately if a German paragraph were pasted back into the English file.
+    for (const german of [/\bnicht\b/, /\bwerden\b/, /\bDatenpunkt\b/, /Haftungsausschluss/]) {
+        assert.doesNotMatch(readme, german, `README.md must stay English, found ${german}`);
+    }
+
+    // Both directions of the language switch have to keep working.
+    assert.match(readme, /\[Deutsch\]\(README_DE\.md\)/);
+    assert.match(readmeDe, /\[English\]\(README\.md\)/);
 });
 
 test('the package lock is in sync with the package version', () => {

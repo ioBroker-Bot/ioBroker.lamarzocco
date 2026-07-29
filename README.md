@@ -1,142 +1,144 @@
-# La Marzocco für ioBroker
+# La Marzocco for ioBroker
 
-Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen, insbesondere der **Linea Micra**.
+[Deutsch](README_DE.md) · **English**
 
-Der Adapter nutzt dieselbe Cloud-Verbindung wie die offizielle La-Marzocco-App. Er schaltet die Maschine, liest ihren Zustand, wertet die Bezugsstatistik aus und kann nach jedem Espresso eine Push-Nachricht verschicken.
+Unofficial cloud integration for monitoring and controlling La Marzocco espresso machines, in particular the **Linea Micra**.
 
-## Haftungsausschluss
+The adapter uses the same cloud connection as the official La Marzocco app. It switches the machine, reads its state, evaluates the brewing statistics and can send a push message after every espresso.
 
-**Die Nutzung erfolgt auf eigene Gefahr.** Dieser Adapter ist ein unabhängiges, inoffizielles Projekt ohne Verbindung zu La Marzocco S.r.l. und nutzt eine nicht öffentlich dokumentierte Cloud-Schnittstelle.
+## Disclaimer
 
-Der Adapter schaltet eine netzbetriebene Espressomaschine mit beheiztem Boiler ein und aus. Das kann zu Fehlfunktionen, unbeabsichtigtem Aufheizen, Sach- oder Personenschäden, zum Verlust von Gewährleistungs- und Garantieansprüchen gegenüber dem Hersteller sowie zur Sperrung des La-Marzocco-Kontos führen. Betreibe die Maschine niemals unbeaufsichtigt.
+**Use at your own risk.** This adapter is an independent, unofficial project with no connection to La Marzocco S.r.l., and it uses a cloud interface that is not publicly documented.
 
-Die Software wird kostenlos und ohne jede Gewährleistung bereitgestellt („as is"). Der Autor übernimmt im gesetzlich zulässigen Rahmen keine Haftung für Schäden, die aus der Nutzung entstehen; der Betrieb der Maschine liegt allein in deiner Verantwortung. Einzelheiten stehen in [LICENSE](LICENSE).
+The adapter switches a mains-powered espresso machine with a heated boiler on and off. That can lead to malfunctions, unintended heating, damage to property or persons, loss of warranty and guarantee claims against the manufacturer, and to your La Marzocco account being blocked. Never operate the machine unattended.
 
-Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfiguration bestätigt werden. Ohne Bestätigung bleibt die Instanz untätig: keine Anmeldung, keine Statusabfrage, keine Befehle.
+The software is provided free of charge and without any warranty ("as is"). To the extent permitted by law the author accepts no liability for damage arising from its use; operating the machine is your responsibility alone. Details are in [LICENSE](LICENSE).
 
-## Funktionsumfang
+The disclaimer has to be accepted in the **Disclaimer** tab of the adapter configuration. Without that confirmation the instance stays idle: no login, no status request, no commands.
 
-- Anmeldung an der aktuellen La-Marzocco-Cloud-API mit signierten Anfragen und automatischer Token-Erneuerung
-- Automatische Erkennung der Maschine im Konto
-- Ein- und Ausschalten sowie Dampfboiler steuern
-- Modi **Espresso** und **Cappuccino** mit automatischer Dampf-Rückstellung beim Standby
-- Status für Maschine, Kaffee- und Dampfboiler, Wasserwarnung, Aufheizen und Bereitschaft
-- Optionale Statistiken: Gesamtzähler sowie die letzten Bezüge mit Extraktionsdauer
-- Optionale Push-Nachricht nach jedem Bezug über Telegram, WhatsApp, Signal, Pushover, E-Mail oder Discord
-- Optionaler lokaler HTTP-Endpunkt für macOS-Kurzbefehle
-- Anleitungs-Reiter in der Adapterkonfiguration, umschaltbar zwischen fünf Sprachen
+## Features
 
-## Voraussetzungen
+- Login to the current La Marzocco cloud API with signed requests and automatic token renewal
+- Automatic discovery of the machine in the account
+- Switching the machine on and off, and controlling the steam boiler
+- **Espresso** and **cappuccino** modes with an automatic steam restore on standby
+- States for the machine, coffee and steam boiler, water warning, heating and readiness
+- Optional statistics: lifetime counters and the most recent extractions with their extraction time
+- Optional push message after every extraction via Telegram, WhatsApp, Signal, Pushover, e-mail or Discord
+- Optional local HTTP endpoint for macOS shortcuts
+- A guide tab in the adapter configuration, switchable between five languages
 
-- Node.js 22 oder neuer
-- js-controller 6.0.11 oder neuer
-- Admin-Adapter 7.0.0 oder neuer
-- Ein Konto der offiziellen La-Marzocco-App
-- Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben
+## Requirements
+
+- Node.js 22 or newer
+- js-controller 6.0.11 or newer
+- Admin adapter 7.6.17 or newer
+- An account of the official La Marzocco app
+- The machine has to stay switched on at its mechanical main switch
 
 ## Installation
 
-Der Adapter ist nicht auf npm veröffentlicht. Die Installation erfolgt aus der mitgelieferten `.tgz`-Datei; die ausführliche Anleitung steht in [INSTALL_DE.md](INSTALL_DE.md).
+The adapter is not published on npm. It is installed from the supplied `.tgz` file; a detailed walkthrough in German is in [INSTALL_DE.md](INSTALL_DE.md).
 
 ```bash
 cd /opt/iobroker && sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.6.0.tgz && sudo -u iobroker iobroker upload lamarzocco
 ```
 
-## Konfiguration
+## Configuration
 
-Die Adapterkonfiguration hat sechs Reiter:
+The adapter configuration has six tabs:
 
-| Reiter | Inhalt |
+| Tab | Content |
 |---|---|
-| Haftungsausschluss | Pflichtbestätigung, ohne die nichts läuft |
-| La Marzocco Cloud | Zugangsdaten, Seriennummer, Abfrageintervall, Dampf-Rückstellung |
-| Anleitung | Schritt-für-Schritt-Erklärung in fünf Sprachen |
-| Statistiken | Standardmäßig aus; Intervall, Zeitraum, Anzahl der Bezüge |
-| Benachrichtigungen | Standardmäßig aus; Dienst, Ziel-Instanz, Nachrichtentext, Testknopf |
-| Mac-Kurzbefehl | Standardmäßig aus; lokaler HTTP-Endpunkt mit Token |
+| Disclaimer | Mandatory confirmation, without which nothing runs |
+| La Marzocco cloud | Credentials, serial number, poll interval, steam restore |
+| Guide | Step-by-step explanation in five languages |
+| Statistics | Off by default; interval, period, number of extractions |
+| Notifications | Off by default; service, target instance, message text, test button |
+| Mac shortcut | Off by default; local HTTP endpoint with a token |
 
-Statistiken und Benachrichtigungen sind bewusst abgeschaltet, damit ein Update keine zusätzlichen Cloud-Anfragen erzeugt.
+Statistics and notifications are deliberately switched off, so that an update does not start producing additional cloud requests on its own.
 
-## Datenpunkte
+## States
 
-### Steuerung
+### Control
 
-| Datenpunkt | Typ | Bedeutung |
+| State | Type | Meaning |
 |---|---|---|
-| `control.power` | boolean, schreibbar | `true` = Betrieb, `false` = Standby |
-| `control.steam` | boolean, schreibbar | Dampfboiler ein oder aus |
-| `control.steamRestorePending` | boolean | Dampf wird beim nächsten Standby reaktiviert |
+| `control.power` | boolean, writable | `true` = brewing mode, `false` = standby |
+| `control.steam` | boolean, writable | Steam boiler on or off |
+| `control.steamRestorePending` | boolean | Steam will be re-enabled at the next standby |
 
 ### Status
 
-| Datenpunkt | Bedeutung |
+| State | Meaning |
 |---|---|
-| `status.ready` | Maschine ist aufgeheizt und bereit |
-| `status.heating` | Maschine heizt gerade auf |
-| `status.waterEmpty` | Wassertank ist leer |
-| `status.machineMode` | `BrewingMode` oder `StandBy` |
-| `status.machineStatus` | Rohwert der Maschine, etwa `PoweredOn` oder `Brewing` |
-| `status.coffeeTargetTemperature` | Solltemperatur des Kaffeeboilers in °C |
-| `status.steamBoilerStatus`, `status.steamLevel` | Zustand und Stufe des Dampfboilers |
-| `status.lastUpdate` | Zeitpunkt der letzten Abfrage |
+| `status.ready` | Machine is up to temperature and ready |
+| `status.heating` | Machine is currently heating |
+| `status.waterEmpty` | Water tank is empty |
+| `status.machineMode` | `BrewingMode` or `StandBy` |
+| `status.machineStatus` | Raw machine value, such as `PoweredOn` or `Brewing` |
+| `status.coffeeTargetTemperature` | Target temperature of the coffee boiler in °C |
+| `status.steamBoilerStatus`, `status.steamLevel` | State and level of the steam boiler |
+| `status.lastUpdate` | Time of the last poll |
 
-Der frühere Datenpunkt `status.rawDashboard` wurde in 0.6.0 entfernt: Er speicherte die vollständige Cloud-Antwort, gefiltert nur über eine Liste bekannter Geheimnis-Feldnamen. Ein künftiges neues Feld wäre dadurch ungefiltert gespeichert worden. Bestehende Installationen räumen das Objekt beim Start selbst weg.
+The former state `status.rawDashboard` was removed in 0.6.0. It stored the complete cloud answer, filtered only through a list of known secret field names, so any new field the cloud might add would have been stored unfiltered. Existing installations delete the object themselves on start.
 
-### Befehle
+### Commands
 
-Alle Befehle sind Taster: Nach dem Auslösen springen sie von selbst auf `false` zurück.
+All commands are buttons: after being triggered they fall back to `false` on their own.
 
-| Datenpunkt | Wirkung |
+| State | Effect |
 |---|---|
-| `commands.refresh` | Status sofort abrufen |
-| `commands.refreshStatistics` | Statistiken sofort abrufen |
-| `commands.modeEspresso` | Einschalten ohne Dampf |
-| `commands.modeCappuccino` | Einschalten mit Dampf |
-| `commands.testNotification` | Testnachricht verschicken |
+| `commands.refresh` | Fetch the status immediately |
+| `commands.refreshStatistics` | Fetch the statistics immediately |
+| `commands.modeEspresso` | Switch on without steam |
+| `commands.modeCappuccino` | Switch on with steam |
+| `commands.testNotification` | Send a test message |
 
 ### Information
 
-`info.connection`, `info.lastError`, `info.httpApiUrl` sowie `device.serialNumber`, `device.name`, `device.model` und `device.cloudConnected`.
+`info.connection`, `info.lastError`, `info.httpApiUrl` as well as `device.serialNumber`, `device.name`, `device.model` and `device.cloudConnected`.
 
-**Beim manuellen Schalten unter „Objekte"** auf den Wert in der Spalte *Wert* klicken — nicht auf das Stift-Symbol — und im Fenster „Wert schreiben" den Haken bei **„Bestätigt" entfernen**. Ohne Haken ist der Wert ein Befehl an den Adapter, mit Haken nur eine Rückmeldung; mit gesetztem Haken passiert nichts.
+**When switching by hand under "Objects"**, click the value in the *Value* column — not the pencil icon — and in the "Write value" dialog **clear the "Acknowledged" tick**. Without the tick the value is a command to the adapter, with the tick it is only a status report; with the tick set nothing happens.
 
-## Modi Espresso und Cappuccino
+## Espresso and cappuccino modes
 
-Cappuccino ist der Normalzustand: Maschine an, Dampfboiler an. Der Espresso-Modus schaltet ein, lässt den Dampfboiler aber aus — und gilt bewusst nur für diese eine Sitzung.
+Cappuccino is the normal state: machine on, steam boiler on. Espresso mode switches the machine on but leaves the steam boiler off — and deliberately applies to that one session only.
 
-| Datenpunkt | HTTP-Adresse | Wirkung |
+| State | HTTP path | Effect |
 |---|---|---|
-| `commands.modeCappuccino` | `/api/mode/cappuccino` | an, mit Dampf |
-| `commands.modeEspresso` | `/api/mode/espresso` | an, ohne Dampf |
+| `commands.modeCappuccino` | `/api/mode/cappuccino` | on, with steam |
+| `commands.modeEspresso` | `/api/mode/espresso` | on, without steam |
 
-Sobald die Maschine anschließend in den Standby geht — von Hand, über die App oder automatisch — schaltet der Adapter den Dampfboiler von selbst wieder ein. Beim nächsten Start ist damit alles wie gewohnt, ohne dass du daran denken musst.
+As soon as the machine goes into standby afterwards — by hand, through the app or automatically — the adapter switches the steam boiler back on by itself. The next start is then as usual, without you having to remember anything.
 
-`control.steamRestorePending` zeigt, ob eine solche Rückstellung aussteht; der Merker überlebt auch einen Neustart des Adapters. Abschalten lässt sich das Verhalten im Reiter **La Marzocco Cloud**.
+`control.steamRestorePending` shows whether such a restore is outstanding; the flag survives a restart of the adapter. The behaviour can be switched off in the **La Marzocco cloud** tab.
 
-## Statistiken
+## Statistics
 
-Standardmäßig deaktiviert. Nach dem Einschalten im Reiter **Statistiken** liest der Adapter die Werte, die auch die offizielle App anzeigt.
+Disabled by default. Once enabled in the **Statistics** tab, the adapter reads the values the official app shows as well.
 
-| Feld | Standard | Grenzen |
+| Field | Default | Limits |
 |---|---|---|
-| Statistikintervall | 300 s | 60 bis 3600 |
-| Zeitraum in Tagen | 7 | 1 bis 30 |
-| Maximale Anzahl letzter Bezüge | 10 | 1 bis 20 |
+| Statistics interval | 300 s | 60 to 3600 |
+| Period in days | 7 | 1 to 30 |
+| Maximum number of recent extractions | 10 | 1 to 20 |
 
-Das Intervall sollte nicht ohne Not verkürzt werden: Es handelt sich um eine nicht dokumentierte Schnittstelle, die jederzeit ein Anfragelimit durchsetzen kann.
+The interval should not be shortened without a reason: this is an undocumented interface that can start enforcing a request limit at any time.
 
-### Wichtigste Datenpunkte
+### Most important states
 
-- `statistics.totalCoffee` und `statistics.totalFlush` — Gesamtzähler über die Lebensdauer der Maschine
-- `statistics.lastEspresso.*` — neuester Bezug mit `extractionSeconds`, `time`, `timeIso`, `doseMode`, `doseIndex`
-- `statistics.recent.espresso01` bis `espressoNN` — die letzten Bezüge einzeln, `espresso01` ist immer der neueste
-- `statistics.recent.json` — dieselbe Liste als JSON-Array
-- `statistics.available`, `statistics.counterAvailable`, `statistics.recentAvailable` — Teilstatus
-- `statistics.lastAttempt`, `statistics.lastUpdate`, `statistics.lastError` — Diagnose
+- `statistics.totalCoffee` and `statistics.totalFlush` — lifetime counters of the machine
+- `statistics.lastEspresso.*` — the newest extraction with `extractionSeconds`, `time`, `timeIso`, `doseMode`, `doseIndex`
+- `statistics.recent.espresso01` to `espressoNN` — the recent extractions individually, `espresso01` is always the newest
+- `statistics.recent.json` — the same list as a JSON array
+- `statistics.available`, `statistics.counterAvailable`, `statistics.recentAvailable` — partial status
+- `statistics.lastAttempt`, `statistics.lastUpdate`, `statistics.lastError` — diagnostics
 
-Zeitpunkte gibt es doppelt: `time` als Unix-Zeitstempel in Millisekunden für Berechnungen und `timeIso` als lesbare ISO-8601-Zeichenkette. `doseMode` und `doseIndex` stammen unverändert aus der Cloud; **Continuous** bedeutet, dass der Bezug manuell per Taste gestartet und gestoppt wurde.
+Timestamps exist twice: `time` as a Unix timestamp in milliseconds for calculations, and `timeIso` as a readable ISO 8601 string. `doseMode` and `doseIndex` come from the cloud unchanged; **Continuous** means the extraction was started and stopped manually with the button.
 
-### Beispiel `statistics.recent.json`
+### Example `statistics.recent.json`
 
 ```json
 [
@@ -151,93 +153,93 @@ Zeitpunkte gibt es doppelt: `time` als Unix-Zeitstempel in Millisekunden für Be
 ]
 ```
 
-Nach jedem Bezug lädt der Adapter etwa zwölf Sekunden später automatisch nach, erkannt am Maschinenstatus `Brewing`. Es wird **keine Cloud-Rohantwort** gespeichert; in die Datenpunkte gelangen ausschließlich die hier aufgeführten Felder.
+After every extraction the adapter reloads about twelve seconds later on its own, recognised by the machine status `Brewing`. **No raw cloud answer is stored**; only the fields listed here ever reach the states.
 
-Ein Statistikfehler beeinträchtigt weder die Maschinensteuerung noch `info.connection`. Schlägt nur ein Teil fehl, bleiben die zuletzt erfolgreichen Werte erhalten, statt mit Nullen überschrieben zu werden.
+A statistics failure affects neither the machine control nor `info.connection`. If only part of it fails, the last successful values are kept instead of being overwritten with zeros.
 
-## Push-Benachrichtigungen
+## Push notifications
 
-Standardmäßig deaktiviert. Nach jedem Bezug verschickt der Adapter eine Nachricht mit der Extraktionsdauer.
+Disabled by default. After every extraction the adapter sends a message containing the extraction time.
 
-| Dienst | Benötigter Adapter | Empfänger |
+| Service | Required adapter | Recipient |
 |---|---|---|
-| Telegram | `telegram` | leer lassen oder Benutzername |
-| WhatsApp | `whatsapp-cmb` | Telefonnummer, z. B. `+49…` |
-| Signal | `signal-cmb` | Telefonnummer, z. B. `+49…` |
-| Pushover | `pushover` | leer lassen |
-| E-Mail | `email` | E-Mail-Adresse |
-| Discord | `discord` | Kanal- oder Benutzer-ID |
+| Telegram | `telegram` | leave empty or a user name |
+| WhatsApp | `whatsapp-cmb` | phone number, e.g. `+49…` |
+| Signal | `signal-cmb` | phone number, e.g. `+49…` |
+| Pushover | `pushover` | leave empty |
+| E-mail | `email` | e-mail address |
+| Discord | `discord` | user ID, or `server ID/channel ID` |
 
-Der Adapter verschickt nicht selbst, sondern übergibt die Nachricht per `sendTo` an den jeweiligen ioBroker-Adapter — dieser muss installiert und eingerichtet sein. Die **Ziel-Instanz wird automatisch vorbelegt**, und ein Knopf mit dem Namen des benötigten Adapters führt zur Adapterliste.
+The adapter does not send anything itself; it hands the message to the respective ioBroker adapter via `sendTo` — that adapter has to be installed and configured. The **target instance is pre-filled automatically**, and a button carrying the name of the required adapter leads to the adapter list.
 
-Zwei Voraussetzungen: Die **Statistiken müssen aktiviert** sein, denn von dort stammt die Extraktionsdauer, und der Nachrichten-Adapter muss laufen. WhatsApp und Signal setzen zusätzlich eine einmalige Freischaltung beim Dienst CallMeBot voraus.
+Two prerequisites: **statistics have to be enabled**, because that is where the extraction time comes from, and the messaging adapter has to be running. WhatsApp and Signal additionally require a one-time activation with the CallMeBot service.
 
-Der Text ist frei wählbar, voreingestellt ist `Espresso fertig: {seconds} s um {time} Uhr`:
+The text is freely configurable, the default being `Espresso fertig: {seconds} s um {time} Uhr`:
 
-| Platzhalter | Inhalt |
+| Placeholder | Content |
 |---|---|
-| `{seconds}` | Extraktionsdauer in Sekunden |
-| `{time}` | Uhrzeit des Bezugs |
-| `{timeIso}` | vollständiges Datum nach ISO 8601 |
-| `{totalCoffee}`, `{totalFlush}` | Gesamtzähler |
-| `{doseMode}`, `{doseIndex}` | Dosiermodus |
-| `{machine}` | Name der Maschine |
+| `{seconds}` | Extraction time in seconds |
+| `{time}` | Time of the extraction |
+| `{timeIso}` | Full date according to ISO 8601 |
+| `{totalCoffee}`, `{totalFlush}` | Lifetime counters |
+| `{doseMode}`, `{doseIndex}` | Dose mode |
+| `{machine}` | Name of the machine |
 
-Unbekannte Platzhalter bleiben sichtbar stehen, damit ein Tippfehler auffällt.
+Unknown placeholders are left visible, so that a typo stands out.
 
-Zum Prüfen der Einrichtung gibt es im Reiter **Benachrichtigungen** den Knopf **Testnachricht senden**; er meldet Erfolg oder Fehlergrund direkt im Dialog. Die Testnachricht trägt den Vorsatz `[Test]` und verschiebt den zuletzt gemeldeten Bezug nicht. Nach einem Neustart wird ein bereits bekannter Bezug nicht erneut gemeldet, und ein Ausfall des Messengers landet nur in `notifications.lastError`.
+To check the setup there is a **Send test message** button in the **Notifications** tab; it reports success or the reason for failure directly in the dialog. The test message carries the prefix `[Test]` and does not move the last reported extraction. After a restart an extraction that was already reported is not reported again, and an outage of the messenger only ends up in `notifications.lastError`.
 
-## Lokale HTTP-API
+## Local HTTP API
 
-Optional, für macOS-Kurzbefehle. Nach der Aktivierung im Reiter **Mac-Kurzbefehl** steht die fertige Basisadresse im Datenpunkt `info.httpApiUrl`.
+Optional, for macOS shortcuts. After enabling it in the **Mac shortcut** tab, the finished base address is in the state `info.httpApiUrl`.
 
-| Adresse | Wirkung |
+| Path | Effect |
 |---|---|
-| `/api/power/on` | Maschine einschalten |
-| `/api/power/off` | Maschine in Standby |
-| `/api/steam/on`, `/api/steam/off` | Dampfboiler ein oder aus |
-| `/api/mode/cappuccino` | einschalten mit Dampf |
-| `/api/mode/espresso` | einschalten ohne Dampf, Dampf-Rückstellung vormerken |
-| `/api/status` | Zustand als JSON, schaltet nichts |
+| `/api/power/on` | Switch the machine on |
+| `/api/power/off` | Put the machine into standby |
+| `/api/steam/on`, `/api/steam/off` | Steam boiler on or off |
+| `/api/mode/cappuccino` | Switch on with steam |
+| `/api/mode/espresso` | Switch on without steam, schedule the steam restore |
+| `/api/status` | State as JSON, switches nothing |
 
-**Schaltende Adressen erfordern `POST`**, `/api/status` erfordert `GET`. Eine falsche Methode ergibt `405` mit passendem `Allow`-Header — damit kann weder ein versehentlicher Browseraufruf noch ein vorausladendes `HEAD` die Maschine schalten.
+**Switching paths require `POST`**, `/api/status` requires `GET`. A wrong method returns `405` with a matching `Allow` header — so neither an accidental visit from a browser nor a prefetching `HEAD` can switch the machine.
 
-Das Token gehört ausschließlich in die Kopfzeile. **Ein Token in der URL wird nicht mehr akzeptiert**, weil URLs in Verläufen, Proxy-Protokollen und Referrer-Kopfzeilen landen:
+The token belongs in the header and nowhere else. **A token in the URL is no longer accepted**, because URLs end up in histories, proxy logs and referrer headers:
 
 ```text
-Authorization: Bearer DEIN_TOKEN
+Authorization: Bearer YOUR_TOKEN
 ```
 
-Ohne gültiges Token antwortet der Endpunkt mit `401`, bei unbekanntem Pfad mit `404`, bei falscher Methode mit `405` und bei fehlender Cloud-Verbindung mit `503`. Interne Fehler liefern ausschließlich `{"ok":false,"error":"internal_error"}` — Einzelheiten stehen nur im Protokoll.
+Without a valid token the endpoint answers `401`, for an unknown path `404`, for a wrong method `405`, and without a cloud connection `503`. Internal failures return nothing but `{"ok":false,"error":"internal_error"}` — the details stay in the log.
 
-Beispiel für einen macOS-Kurzbefehl:
+Example for a macOS shortcut:
 
 ```text
-URL:     http://IP-DES-IOBROKERS:32123/api/power/on
-Methode: POST
+URL:     http://IP-OF-YOUR-IOBROKER:32123/api/power/on
+Method:  POST
 Header:  Authorization
-Wert:    Bearer DEIN_LANGES_TOKEN
+Value:   Bearer YOUR_LONG_TOKEN
 ```
 
-**Sicherheit:** Die Verbindung läuft bewusst ohne TLS und gehört ausschließlich ins vertrauenswürdige Heimnetz. Gib den Port niemals im Router nach außen frei. Wer das Token kennt, kann die Maschine schalten. Benutzername, Passwort und API-Token werden von ioBroker als `encryptedNative` und `protectedNative` behandelt.
+**Security:** the connection deliberately runs without TLS and belongs into a trusted home network only. Never forward the port in your router. Anyone who knows the token can switch the machine. User name, password and API token are treated by ioBroker as `encryptedNative` and `protectedNative`.
 
-## Sprachen
+## Languages
 
-Sämtliche Beschriftungen, Hilfetexte und Erklärungen liegen auf **Deutsch, Englisch, Italienisch, Spanisch und Französisch** vor. Welche Sprache die Konfigurationsoberfläche verwendet, bestimmt die Spracheinstellung der ioBroker-Admin-Oberfläche.
+All labels, help texts and explanations are available in **German, English, Italian, Spanish and French**. Which language the configuration interface uses is decided by the language setting of the ioBroker Admin interface.
 
-Der Reiter **Anleitung** hat zusätzlich ein eigenes Auswahlfeld, mit dem sich der Anleitungstext unabhängig davon umschalten lässt.
+The **Guide** tab additionally has its own selector that switches the guide text independently of that.
 
-## Entwicklung
+## Development
 
 ```bash
-npm install        # Entwicklungsabhängigkeiten
+npm install        # development dependencies
 npm run lint       # ESLint
-npm test           # Unit-Tests (node --test) und ioBroker-Paketprüfung (mocha)
+npm test           # unit tests (node --test) and the ioBroker package check (mocha)
 ```
 
-Lint und beide Testläufe laufen bei jedem Push über GitHub Actions gegen Node.js 22 und 24.
+Lint and both test runs are executed by GitHub Actions on every push against Node.js 22 and 24.
 
-Drei Dateien werden erzeugt und dürfen nicht von Hand bearbeitet werden — jeweils abgesichert durch einen Abgleichtest:
+Three files are generated and must not be edited by hand — each one guarded by a synchronisation test:
 
 ```bash
 node tools/make-repo-json.js
@@ -245,25 +247,78 @@ node tools/make-help-panel.js
 python3 tools/make-icon.py admin/lamarzocco.png
 ```
 
-## Entwicklungsstand
+## State of development
 
-An einer echten Linea Micra mit Node.js 22 und js-controller 7 überprüft:
+Verified against a real Linea Micra with Node.js 22 and js-controller 7:
 
-- Anmeldung, Maschinenerkennung, Ein- und Ausschalten, Dampfboiler
-- Espresso- und Cappuccino-Modus
-- Statistiken: Gesamtzähler und letzte Bezüge stimmen mit der offiziellen App überein
-- Push-Benachrichtigung über Telegram, einschließlich Testknopf
+- Login, machine discovery, switching on and off, steam boiler
+- Espresso and cappuccino mode
+- Statistics: lifetime counters and recent extractions match the official app
+- Push notification via Telegram, including the test button
 
-Nicht unter realen Bedingungen erprobt sind die Zustellwege für WhatsApp, Signal, Pushover, E-Mail und Discord. Deren Nachrichtenformate sind durch Tests abgedeckt, aber nicht an einem laufenden Dienst überprüft.
+Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pushover, e-mail and Discord. Their message formats are covered by tests, but have not been verified against a running service.
 
-Version 0.6.0 ist der aktuelle Stand. Sie stammt aus einem unabhängigen Audit und ändert das Verhalten der lokalen HTTP-API: Schaltbefehle verlangen jetzt `POST`, und das Token wird ausschließlich aus der Kopfzeile gelesen. Bestehende Kurzbefehle mit `GET` oder `?token=` müssen angepasst werden.
+## Changelog
 
-Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
+The complete history including the German wording is in [CHANGELOG.md](CHANGELOG.md).
 
-## Veröffentlichungshinweis
+### 0.6.0 (2026-07-29)
 
-Das Paket ist nicht auf npm veröffentlicht. Der Repository-Eintrag in ioBroker zeigt daher zwar die verfügbare Version an, kann den Adapter aber nicht installieren — dafür dient die `.tgz`-Datei.
+Result of an independent audit. The behaviour of the local HTTP API changed.
 
-Als Adapter-Symbol dient eine eigens für dieses Projekt erstellte Espressotasse in einer neutralen Schwarz-Weiß-Palette; das Erzeugungsskript liegt unter `tools/make-icon.py`. Es wird kein Bildmaterial von La Marzocco verwendet. La Marzocco und das Marzocco-Löwenzeichen sind Marken von La Marzocco S.r.l. Dieses inoffizielle Projekt ist weder mit La Marzocco S.r.l. verbunden noch von ihr unterstützt.
+- **Breaking:** switching endpoints now require `POST`, `/api/status` requires `GET`. A wrong method returns `405` with an `Allow` header.
+- **Breaking:** the API token is only read from `Authorization: Bearer …` or `X-API-Token`. A token in the query string is rejected with `401`.
+- Internal failures return `{"ok":false,"error":"internal_error"}` instead of the raw exception message, which could contain paths and the serial number.
+- Cloud error bodies are no longer stringified into the log and `info.lastError`; only an allow list of diagnostic fields is quoted, the serial number is masked and the text is bounded.
+- Removed `status.rawDashboard`, which stored the entire cloud answer behind a negative list. Existing installations delete it on start.
+- Fixed the shutdown abort controller being replaced on every token renewal, which made earlier requests run into the full 15 second timeout.
+- A failed steam restore no longer loses `control.steamRestorePending`.
+- All extractions newer than `notifications.lastNotified` are announced, oldest first, with progress persisted after each message.
+- Discord now uses `userId`, or `serverId` plus `channelId`, instead of a generic `target` its adapter does not know.
+- Two coffee machines in one account no longer resolve to an arbitrary first entry.
+- Adapter checker findings: adapter-managed timers in the client, `common.news` limited to seven entries, minimum Node.js 22, `mocha` dropped from the devDependencies, workflow renamed to `test-and-release.yml` with read-only permissions, English README with a German [README_DE.md](README_DE.md).
 
-Die technische Umsetzung des Cloud-Protokolls wurde vom MIT-lizenzierten Projekt `zweckj/pylamarzocco` informiert; Einzelheiten stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+### 0.5.0 (2026-07-28)
+
+- Removed the daily trend including its settings, its states, the trend endpoint and the trend parser. Existing installations are cleaned up on start.
+- Untouched: the lifetime counters, the recent extractions, `commands.refreshStatistics` and the post-brew refresh.
+
+### 0.4.1 (2026-07-28)
+
+- Pending cloud requests are aborted on shutdown, and the connection state is no longer written before its object exists.
+
+### 0.4.0 (2026-07-28)
+
+- Focused the notification services on Telegram, WhatsApp, Signal, Pushover, e-mail and Discord, pre-filled the target instance per service, and added a button leading to the required adapter.
+
+### 0.3.2 (2026-07-27)
+
+- Corrected the guide on writing values manually: use the value column, and remove the acknowledged tick, otherwise the adapter ignores the write.
+
+### 0.3.1 (2026-07-27)
+
+- Added a test notification button, because the read-only state that had to be edited for testing cannot be changed in Admin.
+
+### 0.3.0 (2026-07-27)
+
+- Added espresso and cappuccino modes with an automatic steam restore on standby, plus push notifications with the extraction time.
+
+## Publication note
+
+The package is not published on npm. The ioBroker repository entry therefore shows the available version, but cannot install the adapter — that is what the `.tgz` file is for.
+
+The adapter icon is an espresso cup created specifically for this project in a neutral black and white palette; the generating script is in `tools/make-icon.py`. No artwork of La Marzocco is used. La Marzocco and the Marzocco lion are trademarks of La Marzocco S.r.l. This unofficial project is neither affiliated with nor endorsed by La Marzocco S.r.l.
+
+The technical implementation of the cloud protocol was informed by the MIT-licensed project `zweckj/pylamarzocco`; details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## License
+
+MIT License
+
+Copyright (c) 2026 André Schmitz
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
