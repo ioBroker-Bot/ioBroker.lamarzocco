@@ -299,7 +299,7 @@ test('an HTTP API failure does not mark the cloud connection as broken', async (
         },
     };
     await adapter.handleHttpRequest(
-        { headers: { authorization: `Bearer ${'x'.repeat(32)}` }, url: '/api/power/on' },
+        { method: 'POST', headers: { authorization: `Bearer ${'x'.repeat(32)}` }, url: '/api/power/on' },
         response,
     );
 
@@ -353,7 +353,7 @@ test('ensureObjects creates complete bilingual names and suitable UI roles', asy
 
     // 26 base objects plus the statistics tree; indexed slots only exist
     // when statistics are enabled, which they are not in this fixture.
-    assert.equal(adapter.objectExtensions.length, 56);
+    assert.equal(adapter.objectExtensions.length, 55);
     for (const { id, object } of adapter.objectExtensions) {
         assert.equal(typeof object.common.name, 'object', `${id} must have a translated name`);
         assert.ok(object.common.name.de, `${id} must have a German name`);
@@ -611,6 +611,7 @@ test('/api/status only reports states whose value is the boolean true', async ()
     };
 
     await adapter.handleHttpRequest({
+        method: 'GET',
         headers: {
             authorization: `Bearer ${token}`,
             host: 'localhost',
@@ -1193,7 +1194,7 @@ test('the mode endpoints are reachable over the HTTP API', async () => {
         },
     };
     await adapter.handleHttpRequest(
-        { headers: { authorization: `Bearer ${token}` }, url: '/api/mode/espresso' },
+        { method: 'POST', headers: { authorization: `Bearer ${token}` }, url: '/api/mode/espresso' },
         response,
     );
 
@@ -1491,4 +1492,379 @@ test('a fresh installation has nothing obsolete to remove', async () => {
     await adapter.onReady();
 
     assert.equal(adapter.deletedObjects.length, 0);
+});
+
+// ---------------------------------------------------------------------------
+// Audit 0.6.0: local HTTP API and error sanitising
+// ---------------------------------------------------------------------------
+
+const API_TOKEN = 'q'.repeat(32);
+
+function httpResponse() {
+    return {
+        headers: {},
+        setHeader(name, value) {
+            this.headers[name] = value;
+        },
+        end(body) {
+            this.body = body;
+        },
+    };
+}
+
+async function httpAdapter(overrides = {}) {
+    const commands = [];
+    const client = {
+        commands,
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+        async setPower(serial, enabled) {
+            commands.push({ command: 'power', enabled });
+        },
+        async setSteam(serial, enabled) {
+            commands.push({ command: 'steam', enabled });
+        },
+        ...overrides,
+    };
+    clientFactory = () => client;
+    const adapter = configuredAdapter({ apiToken: API_TOKEN });
+    await adapter.onReady();
+    commands.length = 0;
+    return { adapter, client };
+}
+
+function authorized(method, url, extraHeaders = {}) {
+    return { method, url, headers: { authorization: `Bearer ${API_TOKEN}`, ...extraHeaders } };
+}
+
+test('switching endpoints reject GET and HEAD without acting', async () => {
+    const { adapter, client } = await httpAdapter();
+
+    for (const method of ['GET', 'HEAD']) {
+        const response = httpResponse();
+        await adapter.handleHttpRequest(authorized(method, '/api/power/on'), response);
+
+        assert.equal(response.statusCode, 405, `${method} must not be accepted`);
+        assert.equal(response.headers.Allow, 'POST');
+        assert.deepEqual(JSON.parse(response.body), { ok: false, error: 'method_not_allowed' });
+    }
+    assert.deepEqual(client.commands, [], 'no command may be sent');
+});
+
+test('switching endpoints work with POST', async () => {
+    const { adapter, client } = await httpAdapter();
+    const response = httpResponse();
+
+    await adapter.handleHttpRequest(authorized('POST', '/api/power/on'), response);
+
+    assert.equal(response.statusCode ?? 200, 200);
+    assert.deepEqual(client.commands, [{ command: 'power', enabled: true }]);
+});
+
+test('the status endpoint accepts GET and rejects POST', async () => {
+    const { adapter } = await httpAdapter();
+
+    const read = httpResponse();
+    await adapter.handleHttpRequest(authorized('GET', '/api/status'), read);
+    assert.equal(read.statusCode ?? 200, 200);
+    assert.equal(JSON.parse(read.body).ok, true);
+
+    const write = httpResponse();
+    await adapter.handleHttpRequest(authorized('POST', '/api/status'), write);
+    assert.equal(write.statusCode, 405);
+    assert.equal(write.headers.Allow, 'GET');
+});
+
+test('a token in the query string is no longer accepted', async () => {
+    const { adapter, client } = await httpAdapter();
+    const response = httpResponse();
+
+    await adapter.handleHttpRequest(
+        { method: 'POST', url: `/api/power/on?token=${API_TOKEN}`, headers: {} },
+        response,
+    );
+
+    assert.equal(response.statusCode, 401);
+    assert.deepEqual(client.commands, [], 'a URL token must never switch the machine');
+});
+
+test('the token is accepted from Authorization and X-API-Token', async () => {
+    const { adapter, client } = await httpAdapter();
+
+    const bearer = httpResponse();
+    await adapter.handleHttpRequest(authorized('POST', '/api/steam/on'), bearer);
+    assert.equal(bearer.statusCode ?? 200, 200);
+
+    const header = httpResponse();
+    await adapter.handleHttpRequest(
+        { method: 'POST', url: '/api/steam/off', headers: { 'x-api-token': API_TOKEN } },
+        header,
+    );
+    assert.equal(header.statusCode ?? 200, 200);
+    assert.deepEqual(client.commands, [
+        { command: 'steam', enabled: true },
+        { command: 'steam', enabled: false },
+    ]);
+});
+
+test('a wrong token gives 401 and an unknown path gives 404', async () => {
+    const { adapter, client } = await httpAdapter();
+
+    const wrong = httpResponse();
+    await adapter.handleHttpRequest(
+        { method: 'POST', url: '/api/power/on', headers: { authorization: 'Bearer ' + 'x'.repeat(32) } },
+        wrong,
+    );
+    assert.equal(wrong.statusCode, 401);
+
+    const unknown = httpResponse();
+    await adapter.handleHttpRequest(authorized('POST', '/api/gibtsnicht'), unknown);
+    assert.equal(unknown.statusCode, 404);
+    assert.deepEqual(client.commands, []);
+});
+
+test('an internal failure is not echoed verbatim to the HTTP client', async () => {
+    const { adapter } = await httpAdapter({
+        async setPower() {
+            const error = new Error('interner Pfad /opt/iobroker/secret MR123456 kaputt');
+            error.responseBody = { accessToken: 'must-not-leak', refreshToken: 'must-not-leak' };
+            throw error;
+        },
+    });
+    const response = httpResponse();
+
+    await adapter.handleHttpRequest(authorized('POST', '/api/power/on'), response);
+
+    const body = response.body;
+    assert.doesNotMatch(body, /must-not-leak/);
+    assert.doesNotMatch(body, /opt\/iobroker/);
+    assert.doesNotMatch(body, /MR123456/);
+    assert.equal(JSON.parse(body).ok, false);
+});
+
+test('a cloud response body never reaches the log or info.lastError', async () => {
+    clientFactory = () => ({});
+    const adapter = configuredAdapter();
+    await adapter.ensureObjects();
+
+    const error = new MockLaMarzoccoError('La Marzocco API returned HTTP 500', 500, {
+        accessToken: 'secret-access',
+        refreshToken: 'secret-refresh',
+        bleAuthToken: 'secret-ble',
+        password: 'secret-password',
+        apiKey: 'secret-api',
+        sessionSecret: 'secret-session',
+        privateKey: 'secret-private',
+        error: 'internal_server_error',
+    });
+    await adapter.handleError(error, 'Statusabfrage fehlgeschlagen');
+
+    const written = adapter.states.get('info.lastError').val;
+    const logged = adapter.logMessages.error.join('\n');
+    for (const secret of ['secret-access', 'secret-refresh', 'secret-ble', 'secret-password', 'secret-api', 'secret-session', 'secret-private']) {
+        assert.doesNotMatch(written, new RegExp(secret), `${secret} must not reach info.lastError`);
+        assert.doesNotMatch(logged, new RegExp(secret), `${secret} must not be logged`);
+    }
+    // The safe diagnostic parts may stay.
+    assert.match(written, /HTTP 500/);
+    assert.ok(written.length <= 300, 'the message stays bounded');
+});
+
+test('a failed steam restore keeps the pending flag for a later retry', async () => {
+    let steamAttempts = 0;
+    const client = {
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+        async setPower() {},
+        async setSteam(serial, enabled) {
+            steamAttempts += 1;
+            if (enabled && steamAttempts > 1) {
+                throw new Error('cloud rejected the steam command');
+            }
+        },
+    };
+    clientFactory = () => client;
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    await adapter.onStateChange(`${adapter.namespace}.commands.modeEspresso`, { val: true, ack: false });
+    assert.equal(adapter.steamRestorePending, true);
+
+    // Standby arrives, but the restore command fails.
+    await adapter.applyDashboard(validDashboard({
+        widgets: [
+            { code: 'CMMachineStatus', output: { mode: 'StandBy', status: 'StandBy' } },
+            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'StandBy', targetTemperature: 93 } },
+            { code: 'CMSteamBoilerLevel', output: { enabled: false, status: 'StandBy', targetLevel: 'Level2' } },
+        ],
+    }));
+
+    assert.equal(adapter.steamRestorePending, true, 'a failed restore must not lose the flag');
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
+});
+
+test('every new extraction is announced, not only the newest one', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({
+        notificationsEnabled: true,
+        notificationInstance: 'telegram.0',
+        notificationTemplate: '{seconds} s',
+    });
+    await adapter.onReady();
+    adapter.sentMessages.length = 0;
+
+    // Two shots happened between two statistics runs, delivered newest first.
+    clientFactory().getLastCoffee = async () => ({
+        lastCoffees: [
+            { time: STATS_TIME + 600_000, extractionSeconds: 31, doseMode: 'Continuous', doseIndex: 'Continuous' },
+            { time: STATS_TIME + 300_000, extractionSeconds: 31, doseMode: 'Continuous', doseIndex: 'Continuous' },
+        ],
+    });
+    await adapter.refreshStatistics({ reason: 'manual' });
+
+    assert.equal(adapter.sentMessages.length, 2, 'both new extractions must be announced');
+    // Identical durations must not deduplicate: only the timestamp decides.
+    assert.equal(adapter.states.get('notifications.lastNotified').val, STATS_TIME + 600_000);
+});
+
+test('a failure in the middle keeps the unsent extractions for a later run', async () => {
+    statisticsClient();
+    const adapter = statisticsAdapter({
+        notificationsEnabled: true,
+        notificationInstance: 'telegram.0',
+        notificationTemplate: '{seconds} s',
+    });
+    await adapter.onReady();
+    adapter.sentMessages.length = 0;
+
+    clientFactory().getLastCoffee = async () => ({
+        lastCoffees: [
+            { time: STATS_TIME + 900_000, extractionSeconds: 33, doseMode: 'Continuous', doseIndex: 'Continuous' },
+            { time: STATS_TIME + 600_000, extractionSeconds: 32, doseMode: 'Continuous', doseIndex: 'Continuous' },
+            { time: STATS_TIME + 300_000, extractionSeconds: 31, doseMode: 'Continuous', doseIndex: 'Continuous' },
+        ],
+    });
+
+    let sent = 0;
+    const original = adapter.sendToAsync.bind(adapter);
+    adapter.sendToAsync = async (...args) => {
+        sent += 1;
+        if (sent === 2) {
+            throw new Error('messenger offline');
+        }
+        return original(...args);
+    };
+    await adapter.refreshStatistics({ reason: 'manual' });
+
+    // The oldest went out, the second failed: progress must stop there.
+    assert.equal(adapter.states.get('notifications.lastNotified').val, STATS_TIME + 300_000,
+        'the failed extraction must not be marked as announced');
+    assert.equal(adapter.states.get('statistics.available').val, true,
+        'a messenger failure must not fail the statistics run');
+});
+
+test('two coffee machines without a configured serial stop with a clear message', async () => {
+    clientFactory = () => ({
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [
+                { serialNumber: 'MR111111', name: 'Küche', modelCode: 'MICRA', type: 'CoffeeMachine' },
+                { serialNumber: 'MR222222', name: 'Büro', modelCode: 'MICRA', type: 'CoffeeMachine' },
+            ];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+    });
+    const adapter = configuredAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(adapter.serialNumber, null, 'no machine may be picked arbitrarily');
+    assert.match(adapter.states.get('info.lastError').val, /Seriennummer/);
+    // The full serials must not be dumped into the log.
+    const log = adapter.logMessages.info.concat(adapter.logMessages.error, adapter.logMessages.warn).join('\n');
+    assert.doesNotMatch(log, /MR111111/);
+    assert.doesNotMatch(log, /MR222222/);
+});
+
+test('two machines with a configured serial select deterministically', async () => {
+    clientFactory = () => ({
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [
+                { serialNumber: 'MR111111', type: 'CoffeeMachine' },
+                { serialNumber: 'MR222222', type: 'CoffeeMachine' },
+            ];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+    });
+    const adapter = configuredAdapter({ serialNumber: 'MR222222' });
+
+    await adapter.onReady();
+
+    assert.equal(adapter.serialNumber, 'MR222222');
+});
+
+test('a single coffee machine next to a grinder is still selected automatically', async () => {
+    clientFactory = () => ({
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [
+                { serialNumber: 'GR999999', type: 'Grinder' },
+                { serialNumber: 'MR333333', type: 'CoffeeMachine' },
+            ];
+        },
+        async getDashboard() {
+            return validDashboard();
+        },
+    });
+    const adapter = configuredAdapter();
+
+    await adapter.onReady();
+
+    assert.equal(adapter.serialNumber, 'MR333333');
+});
+
+test('no cloud answer is persisted as a diagnostic state any more', async () => {
+    clientFactory = () => ({
+        async registerClientIfNeeded() {},
+        async ensureAccessToken() {},
+        async listThings() {
+            return [{ serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+        },
+        async getDashboard() {
+            // A future cloud version may add secrets the old negative list
+            // never knew about.
+            return validDashboard({ apiKey: 'secret-api', sessionSecret: 'secret-session', privateKey: 'secret-key' });
+        },
+    });
+    const adapter = configuredAdapter();
+    adapter.objects.set('status.rawDashboard', { type: 'state', common: {}, native: {} });
+
+    await adapter.onReady();
+
+    assert.equal(adapter.objects.has('status.rawDashboard'), false, 'the obsolete object is removed');
+    const persisted = [...adapter.states.entries()].map(([id, entry]) => `${id}=${JSON.stringify(entry.val)}`).join('\n');
+    const logged = Object.values(adapter.logMessages).flat().join('\n');
+    for (const secret of ['secret-api', 'secret-session', 'secret-key']) {
+        assert.doesNotMatch(persisted, new RegExp(secret), `${secret} must not reach any state`);
+        assert.doesNotMatch(logged, new RegExp(secret), `${secret} must not be logged`);
+    }
 });

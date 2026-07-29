@@ -409,3 +409,45 @@ test('a completed request releases its shutdown listener', async () => {
     assert.equal(added, 5);
     assert.equal(removed, 5, 'every listener is released again');
 });
+
+test('a token renewal must not orphan the shutdown signal of running requests', async () => {
+    // Regression: the shutdown controller used to be replaced inside
+    // ensureAccessToken, so requests started earlier listened on a controller
+    // that abortPendingRequests never touched.
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-abort3-'));
+    const pending = [];
+    const client = new LaMarzoccoClient({
+        username: 'user@example.com',
+        password: 'secret',
+        dataDir,
+        logger: { debug() {} },
+        fetchImpl: (url, options) => {
+            if (String(url).endsWith('/auth/signin')) {
+                return Promise.resolve(jsonResponse({ accessToken: 'access', refreshToken: 'refresh' }));
+            }
+            return new Promise((resolve, reject) => {
+                pending.push({ resolve, reject });
+                options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true });
+            });
+        },
+    });
+
+    const first = client.requestJson('https://example.invalid/one', {});
+    const second = client.requestJson('https://example.invalid/two', {});
+    await new Promise((resolve) => setImmediate(resolve));
+
+    // A token renewal happens while both requests are still in flight.
+    client.expiresAt = 0;
+    await client.ensureAccessToken();
+
+    const controllerAfterRenewal = client.shutdownController;
+    client.abortPendingRequests();
+
+    await assert.rejects(first, /beendet/, 'the first request must abort');
+    await assert.rejects(second, /beendet/, 'the second request must abort');
+    assert.equal(controllerAfterRenewal, client.shutdownController, 'the controller must not be swapped');
+
+    // Repeated calls must stay harmless.
+    client.abortPendingRequests();
+    client.abortPendingRequests();
+});

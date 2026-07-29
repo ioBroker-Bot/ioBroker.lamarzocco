@@ -1,12 +1,16 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco"
     },
     "news": {
+      "0.6.0": {
+        "en": "Hardened the local HTTP API to require POST and header-based authentication for control commands. Diagnostic output, shutdown handling, notifications, the Discord payload and several edge cases were also improved.",
+        "de": "Die lokale HTTP-API wurde abgesichert und verwendet für Schaltbefehle jetzt ausschließlich POST mit einem Token im Header. Außerdem wurden Diagnoseausgaben, Shutdown-Verhalten, Benachrichtigungen, die Discord-Nutzlast und mehrere Randfälle gehärtet."
+      },
       "0.5.0": {
         "en": "Removed the daily trend including its settings and states; existing installations are cleaned up on start. Counters and recent extractions are unaffected.",
         "de": "Tagesverlauf samt Einstellungen und Datenpunkten entfernt; bestehende Installationen werden beim Start aufgeräumt. Zähler und letzte Bezüge bleiben unverändert."

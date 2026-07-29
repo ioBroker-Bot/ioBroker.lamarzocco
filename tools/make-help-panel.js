@@ -582,11 +582,11 @@ const SECTIONS = [
                 fr: 'Étape 6 : cliquez sur la petite flèche à droite de l\'action. Elle se déploie et affiche les lignes « Méthode » et « En-têtes ».',
             },
             {
-                de: 'Schritt 7: Bei „Methode" den Eintrag GET auswählen.',
-                en: 'Step 7: choose GET under "Method".',
-                it: 'Passo 7: in "Metodo" selezionare GET.',
-                es: 'Paso 7: en "Método" seleccione GET.',
-                fr: 'Étape 7 : sous « Méthode », sélectionnez GET.',
+                de: 'Schritt 7: Bei „Methode" den Eintrag POST auswählen — Schaltbefehle funktionieren nur noch mit POST.',
+                en: 'Step 7: choose POST under "Method" — switching commands only work with POST.',
+                it: 'Passo 7: in "Metodo" selezionare POST: i comandi funzionano solo con POST.',
+                es: 'Paso 7: en "Método" seleccione POST: los comandos solo funcionan con POST.',
+                fr: 'Étape 7 : sous « Méthode », sélectionnez POST — les commandes ne fonctionnent qu\'avec POST.',
             },
             {
                 de: 'Schritt 8: Unter „Header" auf das Plus-Symbol klicken. Es erscheint eine Zeile mit zwei Feldern: links der Schlüssel, rechts der Wert.',

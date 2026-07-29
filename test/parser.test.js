@@ -129,29 +129,3 @@ test('applyDashboard accepts the current Micra shape with CMNoWater in invalidWi
     await adapter.applyDashboard(dashboard);
     assert.equal(adapter.states.get('status.waterEmpty').val, true);
 });
-
-test('applyDashboard recursively redacts credentials from rawDashboard', async () => {
-    const adapter = createAdapter();
-    const dashboard = dashboardFixture({
-        bleAuthToken: 'ble-secret-value',
-        nested: {
-            accessToken: 'access-secret-value',
-            children: [{
-                password: 'password-secret-value',
-                refreshToken: 'refresh-secret-value',
-            }],
-            harmless: 'kept',
-        },
-    });
-
-    await adapter.applyDashboard(dashboard);
-
-    const rawDashboard = adapter.states.get('status.rawDashboard').val;
-    const persisted = JSON.parse(rawDashboard);
-    assert.equal(persisted.bleAuthToken, '[REDACTED]');
-    assert.equal(persisted.nested.accessToken, '[REDACTED]');
-    assert.equal(persisted.nested.children[0].password, '[REDACTED]');
-    assert.equal(persisted.nested.children[0].refreshToken, '[REDACTED]');
-    assert.equal(persisted.nested.harmless, 'kept');
-    assert.doesNotMatch(rawDashboard, /secret-value/);
-});

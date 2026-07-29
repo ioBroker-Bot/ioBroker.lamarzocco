@@ -39,7 +39,7 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 Der Adapter ist nicht auf npm veröffentlicht. Die Installation erfolgt aus der mitgelieferten `.tgz`-Datei; die ausführliche Anleitung steht in [INSTALL_DE.md](INSTALL_DE.md).
 
 ```bash
-cd /opt/iobroker && sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.5.0.tgz && sudo -u iobroker iobroker upload lamarzocco
+cd /opt/iobroker && sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.6.0.tgz && sudo -u iobroker iobroker upload lamarzocco
 ```
 
 ## Konfiguration
@@ -79,6 +79,8 @@ Statistiken und Benachrichtigungen sind bewusst abgeschaltet, damit ein Update k
 | `status.coffeeTargetTemperature` | Solltemperatur des Kaffeeboilers in °C |
 | `status.steamBoilerStatus`, `status.steamLevel` | Zustand und Stufe des Dampfboilers |
 | `status.lastUpdate` | Zeitpunkt der letzten Abfrage |
+
+Der frühere Datenpunkt `status.rawDashboard` wurde in 0.6.0 entfernt: Er speicherte die vollständige Cloud-Antwort, gefiltert nur über eine Liste bekannter Geheimnis-Feldnamen. Ein künftiges neues Feld wäre dadurch ungefiltert gespeichert worden. Bestehende Installationen räumen das Objekt beim Start selbst weg.
 
 ### Befehle
 
@@ -198,13 +200,24 @@ Optional, für macOS-Kurzbefehle. Nach der Aktivierung im Reiter **Mac-Kurzbefeh
 | `/api/mode/espresso` | einschalten ohne Dampf, Dampf-Rückstellung vormerken |
 | `/api/status` | Zustand als JSON, schaltet nichts |
 
-Alle Adressen werden mit `GET` aufgerufen. Das Token gehört in die Kopfzeile, nicht in die Adresse:
+**Schaltende Adressen erfordern `POST`**, `/api/status` erfordert `GET`. Eine falsche Methode ergibt `405` mit passendem `Allow`-Header — damit kann weder ein versehentlicher Browseraufruf noch ein vorausladendes `HEAD` die Maschine schalten.
+
+Das Token gehört ausschließlich in die Kopfzeile. **Ein Token in der URL wird nicht mehr akzeptiert**, weil URLs in Verläufen, Proxy-Protokollen und Referrer-Kopfzeilen landen:
 
 ```text
 Authorization: Bearer DEIN_TOKEN
 ```
 
-Ohne gültiges Token antwortet der Endpunkt mit `401`, bei fehlender Cloud-Verbindung mit `503`.
+Ohne gültiges Token antwortet der Endpunkt mit `401`, bei unbekanntem Pfad mit `404`, bei falscher Methode mit `405` und bei fehlender Cloud-Verbindung mit `503`. Interne Fehler liefern ausschließlich `{"ok":false,"error":"internal_error"}` — Einzelheiten stehen nur im Protokoll.
+
+Beispiel für einen macOS-Kurzbefehl:
+
+```text
+URL:     http://IP-DES-IOBROKERS:32123/api/power/on
+Methode: POST
+Header:  Authorization
+Wert:    Bearer DEIN_LANGES_TOKEN
+```
 
 **Sicherheit:** Die Verbindung läuft bewusst ohne TLS und gehört ausschließlich ins vertrauenswürdige Heimnetz. Gib den Port niemals im Router nach außen frei. Wer das Token kennt, kann die Maschine schalten. Benutzername, Passwort und API-Token werden von ioBroker als `encryptedNative` und `protectedNative` behandelt.
 
@@ -243,7 +256,9 @@ An einer echten Linea Micra mit Node.js 22 und js-controller 7 überprüft:
 
 Nicht unter realen Bedingungen erprobt sind die Zustellwege für WhatsApp, Signal, Pushover, E-Mail und Discord. Deren Nachrichtenformate sind durch Tests abgedeckt, aber nicht an einem laufenden Dienst überprüft.
 
-Version 0.5.0 ist der aktuelle Stand. Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
+Version 0.6.0 ist der aktuelle Stand. Sie stammt aus einem unabhängigen Audit und ändert das Verhalten der lokalen HTTP-API: Schaltbefehle verlangen jetzt `POST`, und das Token wird ausschließlich aus der Kopfzeile gelesen. Bestehende Kurzbefehle mit `GET` oder `?token=` müssen angepasst werden.
+
+Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Veröffentlichungshinweis
 

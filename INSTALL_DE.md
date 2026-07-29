@@ -8,13 +8,13 @@
 
 ## Variante A: Paket auf den ioBroker-Rechner kopieren
 
-1. Die Datei `iobroker.lamarzocco-0.5.0.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
+1. Die Datei `iobroker.lamarzocco-0.6.0.tgz` auf den ioBroker-Rechner kopieren, zum Beispiel nach `/tmp`.
 2. Per SSH anmelden.
 3. Ausführen:
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.5.0.tgz
+sudo -u iobroker npm install /tmp/iobroker.lamarzocco-0.6.0.tgz
 sudo -u iobroker iobroker upload lamarzocco
 sudo -u iobroker iobroker add lamarzocco
 ```
@@ -76,10 +76,10 @@ Die Adapterkonfiguration enthält einen Reiter **Anleitung**, der Einrichtung, D
 3. URL eintragen:
 
 ```text
-http://IOBROKER-IP:32123/api/power/on?token=DEIN_TOKEN
+http://IOBROKER-IP:32123/api/power/on
 ```
 
-4. Methode `GET` verwenden.
+4. Methode **POST** verwenden und unter Header `Authorization` mit dem Wert `Bearer DEIN_TOKEN` eintragen. Ein Token in der URL wird seit 0.6.0 nicht mehr akzeptiert.
 5. In den Details des Kurzbefehls `In Menüleiste anheften` aktivieren.
 
 Für Standby denselben Kurzbefehl duplizieren und `/power/off` verwenden.

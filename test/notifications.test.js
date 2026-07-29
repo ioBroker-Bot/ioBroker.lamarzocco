@@ -73,9 +73,10 @@ test('each supported service gets the payload its adapter expects', () => {
         buildNotification({ ...base, service: 'email', instance: 'email.0', recipient: 'a@example.com' }),
         { instance: 'email.0', command: 'send', message: { text: 'fertig', subject: 'La Marzocco', to: 'a@example.com' } },
     );
+    // Corrected in 0.6.0: the discord adapter has no generic target field.
     assert.deepEqual(
         buildNotification({ ...base, service: 'discord', instance: 'discord.0', recipient: '12345' }),
-        { instance: 'discord.0', command: 'sendMessage', message: { content: 'fertig', target: '12345' } },
+        { instance: 'discord.0', command: 'sendMessage', message: { content: 'fertig', userId: '12345' } },
     );
 });
 
@@ -116,4 +117,41 @@ test('every service names its adapter and its first instance', () => {
     // Unknown services must not invent an instance.
     assert.equal(defaultInstanceFor('gibtsNicht'), '');
     assert.equal(adapterFor('gibtsNicht'), '');
+});
+
+test('discord uses the fields its adapter documents, never a generic target', () => {
+    // Primary source: crycode-de/ioBroker.discord, docs/en/README.md.
+    // A direct message addresses userId/userName/userTag, a channel needs
+    // serverId plus channelId. There is no generic "target" property.
+    const direct = buildNotification({
+        service: 'discord',
+        instance: 'discord.0',
+        recipient: '813364154118963251',
+        text: 'fertig',
+    });
+    assert.equal(direct.command, 'sendMessage');
+    assert.equal(direct.message.content, 'fertig');
+    assert.equal(direct.message.userId, '813364154118963251');
+    assert.equal(Object.hasOwn(direct.message, 'target'), false, 'target is not part of the adapter API');
+
+    // "serverId/channelId" addresses a server channel.
+    const channel = buildNotification({
+        service: 'discord',
+        instance: 'discord.0',
+        recipient: '813364154118963251/813364154559102998',
+        text: 'fertig',
+    });
+    assert.deepEqual(channel.message, {
+        content: 'fertig',
+        serverId: '813364154118963251',
+        channelId: '813364154559102998',
+    });
+    assert.equal(Object.hasOwn(channel.message, 'userId'), false);
+});
+
+test('discord without a recipient explains what is missing', () => {
+    assert.throws(
+        () => buildNotification({ service: 'discord', instance: 'discord.0', text: 'fertig' }),
+        /Discord/,
+    );
 });

@@ -737,7 +737,7 @@
         },
         "_de_macexample_p7": {
           "type": "staticText",
-          "text": "Schritt 7: Bei „Methode\" den Eintrag GET auswählen.",
+          "text": "Schritt 7: Bei „Methode\" den Eintrag POST auswählen — Schaltbefehle funktionieren nur noch mit POST.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true
         },
@@ -1392,7 +1392,7 @@
         },
         "_en_macexample_p7": {
           "type": "staticText",
-          "text": "Step 7: choose GET under \"Method\".",
+          "text": "Step 7: choose POST under \"Method\" — switching commands only work with POST.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true
         },
@@ -2047,7 +2047,7 @@
         },
         "_it_macexample_p7": {
           "type": "staticText",
-          "text": "Passo 7: in \"Metodo\" selezionare GET.",
+          "text": "Passo 7: in \"Metodo\" selezionare POST: i comandi funzionano solo con POST.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true
         },
@@ -2702,7 +2702,7 @@
         },
         "_es_macexample_p7": {
           "type": "staticText",
-          "text": "Paso 7: en \"Método\" seleccione GET.",
+          "text": "Paso 7: en \"Método\" seleccione POST: los comandos solo funcionan con POST.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true
         },
@@ -3357,7 +3357,7 @@
         },
         "_fr_macexample_p7": {
           "type": "staticText",
-          "text": "Étape 7 : sous « Méthode », sélectionnez GET.",
+          "text": "Étape 7 : sous « Méthode », sélectionnez POST — les commandes ne fonctionnent qu'avec POST.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true
         },
@@ -3837,11 +3837,11 @@
             "fr": "Destinataire (facultatif)"
           },
           "help": {
-            "de": "Je nach Dienst ein Benutzername, eine Telefonnummer, eine E-Mail-Adresse oder eine Kanal-ID. Leer lassen, wenn der Adapter das Ziel selbst kennt.",
-            "en": "Depending on the service a user name, phone number, e-mail address or channel ID. Leave empty when the adapter already knows the target.",
-            "it": "A seconda del servizio: nome utente, numero di telefono, indirizzo e-mail o ID canale. Lasciare vuoto se l'adapter conosce già la destinazione.",
-            "es": "Según el servicio: un nombre de usuario, un número de teléfono, un correo o un ID de canal. Déjelo vacío si el adaptador ya conoce el destino.",
-            "fr": "Selon le service : un nom d'utilisateur, un numéro de téléphone, une adresse e-mail ou un identifiant de canal. Laissez vide si l'adaptateur connaît déjà la cible."
+            "de": "Je nach Dienst ein Benutzername, eine Telefonnummer, eine E-Mail-Adresse oder eine Kanal-ID. Leer lassen, wenn der Adapter das Ziel selbst kennt. Bei Discord entweder die Benutzer-ID für eine Direktnachricht oder \"Server-ID/Kanal-ID\" für einen Kanal.",
+            "en": "Depending on the service a user name, phone number, e-mail address or channel ID. Leave empty when the adapter already knows the target. For Discord either the user ID for a direct message or \"serverId/channelId\" for a channel.",
+            "it": "A seconda del servizio: nome utente, numero di telefono, indirizzo e-mail o ID canale. Lasciare vuoto se l'adapter conosce già la destinazione. Per Discord l'ID utente per un messaggio diretto oppure \"ID server/ID canale\" per un canale.",
+            "es": "Según el servicio: un nombre de usuario, un número de teléfono, un correo o un ID de canal. Déjelo vacío si el adaptador ya conoce el destino. Para Discord el ID de usuario para un mensaje directo o \"ID de servidor/ID de canal\" para un canal.",
+            "fr": "Selon le service : un nom d'utilisateur, un numéro de téléphone, une adresse e-mail ou un identifiant de canal. Laissez vide si l'adaptateur connaît déjà la cible. Pour Discord, l'identifiant utilisateur pour un message direct ou « ID serveur/ID canal » pour un canal."
           }
         },
         "notificationTitle": {

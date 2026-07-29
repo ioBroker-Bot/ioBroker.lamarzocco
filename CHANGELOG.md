@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.0 (2026-07-29)
+
+Result of an independent audit. Behaviour of the local HTTP API changed.
+
+- **Breaking:** switching endpoints now require `POST`, `/api/status` requires `GET`. A wrong method returns `405` with an `Allow` header, so neither a browser visit nor a prefetching `HEAD` can switch the machine any more.
+- **Breaking:** the API token is only read from `Authorization: Bearer …` or `X-API-Token`. A token in the query string is rejected with `401`, because URLs end up in histories, proxy logs and referrer headers.
+- Internal failures return `{"ok":false,"error":"internal_error"}` instead of the raw exception message, which previously could contain paths and the serial number.
+- Cloud error bodies are no longer stringified into the log and `info.lastError`. Only an allow list of diagnostic fields is quoted, the serial number is masked and the text is bounded.
+- Removed `status.rawDashboard`. It stored the entire cloud answer filtered by a negative list, so any future secret field would have been persisted. Existing installations delete the object on start.
+- Fixed the shutdown abort controller being replaced on every token renewal: requests started earlier listened on a controller `abortPendingRequests()` never touched, so they ran into the full 15 second timeout. A regression test proves the difference (15 s before, 17 ms after).
+- A failed steam restore no longer loses `control.steamRestorePending`; the flag is cleared only after the command succeeded and is retried at the next standby.
+- All extractions newer than `notifications.lastNotified` are announced, oldest first, with progress persisted after each message. Previously only the newest one was sent, so a second shot between two statistics runs was silently dropped.
+- Discord now uses the fields its adapter documents (`userId`, or `serverId` plus `channelId`) instead of a generic `target`, which that adapter does not know.
+- Two coffee machines in one account no longer resolve to an arbitrary first entry; the adapter stops with a clear message and logs only masked serial numbers.
+
 ## 0.5.0 (2026-07-28)
 
 - Removed the daily trend. It fetched an additional cloud endpoint every interval to deliver per-day totals, which turned out not to be needed, and its label was easily mistaken for the list of recent extractions.
