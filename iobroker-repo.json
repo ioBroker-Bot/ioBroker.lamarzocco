@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.6.1": {
-        "en": "Made steam restoration restart-safe, retried complete initialization after object database failures, hardened IPv4/IPv6 HTTP startup and shutdown, and added real cross-platform ioBroker integration tests.",
-        "de": "Die Dampf-Wiederherstellung ist jetzt neustartsicher, die vollständige Initialisierung wird nach Objektdatenbankfehlern wiederholt, HTTP-Start und -Shutdown für IPv4/IPv6 wurden gehärtet und echte plattformübergreifende ioBroker-Integrationstests ergänzt.",
-        "ru": "Восстановление пара стало устойчивым к перезапускам, полная инициализация повторяется после ошибок базы объектов, усилены запуск и остановка HTTP для IPv4/IPv6 и добавлены реальные кроссплатформенные интеграционные тесты ioBroker.",
-        "pt": "O restauro de vapor tornou-se seguro após reinícios, a inicialização completa é repetida após falhas da base de objetos, o arranque e encerramento HTTP para IPv4/IPv6 foram reforçados e foram adicionados testes reais de integração ioBroker multiplataforma.",
-        "nl": "Stoomherstel is nu herstartbestendig, de volledige initialisatie wordt na objectdatabasefouten herhaald, HTTP-start en -afsluiting voor IPv4/IPv6 zijn verstevigd en echte platformoverschrijdende ioBroker-integratietests zijn toegevoegd.",
-        "fr": "La restauration de la vapeur résiste désormais aux redémarrages, l'initialisation complète est relancée après une erreur de base d'objets, le démarrage et l'arrêt HTTP IPv4/IPv6 sont renforcés et de vrais tests d'intégration ioBroker multiplateformes ont été ajoutés.",
-        "it": "Il ripristino del vapore ora resiste ai riavvii, l'inizializzazione completa viene ritentata dopo errori del database oggetti, avvio e arresto HTTP per IPv4/IPv6 sono stati rafforzati e sono stati aggiunti veri test di integrazione ioBroker multipiattaforma.",
-        "es": "La restauración de vapor ahora resiste reinicios, la inicialización completa se reintenta tras fallos de la base de objetos, se reforzaron el inicio y cierre HTTP para IPv4/IPv6 y se añadieron pruebas reales de integración ioBroker multiplataforma.",
-        "pl": "Przywracanie pary jest teraz odporne na restarty, pełna inicjalizacja jest ponawiana po błędach bazy obiektów, wzmocniono uruchamianie i zamykanie HTTP dla IPv4/IPv6 oraz dodano rzeczywiste wieloplatformowe testy integracyjne ioBroker.",
-        "uk": "Відновлення пари стало стійким до перезапусків, повна ініціалізація повторюється після помилок бази об'єктів, посилено запуск і зупинку HTTP для IPv4/IPv6 та додано справжні кросплатформні інтеграційні тести ioBroker.",
-        "zh-cn": "蒸汽恢复现在可安全跨越重启；对象数据库出错后会重试完整初始化；强化了 IPv4/IPv6 HTTP 启停流程，并加入真实的跨平台 ioBroker 集成测试。"
+      "0.6.2": {
+        "de": "Die Shutdown-Frist wird explizit über globalThis gesetzt und die doppelte mocha-Abhängigkeit entfernt, damit der offizielle Adapter-Checker außer der noch fehlenden npm-Veröffentlichung nichts mehr beanstandet.",
+        "en": "Spelled the shutdown deadline out on globalThis and dropped the duplicate mocha dependency, so the official adapter checker reports no findings beyond the pending npm release.",
+        "es": "El plazo de apagado se establece explícitamente mediante globalThis y se ha eliminado la dependencia duplicada de mocha, de modo que el verificador oficial de adaptadores ya no señala nada aparte de la publicación en npm pendiente.",
+        "fr": "Le délai d'arrêt est désormais défini explicitement via globalThis et la dépendance mocha en double a été retirée, si bien que le vérificateur officiel d'adaptateurs ne signale plus rien hormis la publication npm encore à faire.",
+        "it": "Il termine di arresto viene impostato esplicitamente tramite globalThis e la dipendenza mocha duplicata è stata rimossa, così il verificatore ufficiale degli adapter non segnala più nulla oltre alla pubblicazione npm ancora da fare.",
+        "nl": "De afsluitdeadline wordt nu expliciet via globalThis gezet en de dubbele mocha-afhankelijkheid is verwijderd, zodat de officiële adapter-checker niets meer meldt behalve de nog openstaande npm-publicatie.",
+        "pl": "Termin zamknięcia jest ustawiany wprost przez globalThis, a zduplikowaną zależność mocha usunięto, dzięki czemu oficjalny checker adapterów nie zgłasza już nic poza brakującą publikacją w npm.",
+        "pt": "O prazo de encerramento passa a ser definido explicitamente através de globalThis e a dependência duplicada mocha foi removida, pelo que o verificador oficial de adaptadores já não aponta nada além da publicação em npm ainda pendente.",
+        "ru": "Крайний срок остановки задаётся явно через globalThis, дублирующая зависимость mocha удалена, поэтому официальная проверка адаптера не находит замечаний, кроме ещё не выполненной публикации в npm.",
+        "uk": "Кінцевий термін завершення роботи задається явно через globalThis, дубльовану залежність mocha вилучено, тому офіційна перевірка адаптера не має зауважень, окрім ще не виконаної публікації в npm.",
+        "zh-cn": "关闭截止时间改为显式通过 globalThis 设置，并移除了重复的 mocha 依赖，因此官方适配器检查器除尚未完成的 npm 发布外不再有任何提示。"
       }
     },
     "desc": {

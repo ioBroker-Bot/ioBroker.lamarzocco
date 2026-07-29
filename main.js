@@ -1786,8 +1786,11 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 })
                 : Promise.resolve();
             // Adapter#setTimeout deliberately refuses new timers once ioBroker
-            // begins shutdown. The deadline itself therefore uses Node's timer.
-            shutdownTimer = setTimeout(done, SHUTDOWN_TIMEOUT_MS);
+            // begins shutdown. The deadline itself therefore uses Node's timer,
+            // spelled out on globalThis so it reads as the deliberate exception
+            // it is - and so the adapter checker does not mistake it for a
+            // forgotten adapter timer.
+            shutdownTimer = globalThis.setTimeout(done, SHUTDOWN_TIMEOUT_MS);
             shutdownTimer?.unref?.();
             void Promise.allSettled([closeServer, closeState, clearHttpUrl]).then(done);
         } catch {

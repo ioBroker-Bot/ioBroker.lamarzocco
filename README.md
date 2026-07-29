@@ -292,6 +292,13 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 The complete history is in [CHANGELOG.md](CHANGELOG.md).
 
+### 0.6.2 (2026-07-29)
+
+The two findings the official adapter checker still reported for 0.6.1. No behaviour changed.
+
+- The shutdown deadline is spelled out as `globalThis.setTimeout`. It has to stay Node's own timer, because `Adapter#setTimeout` refuses new timers once ioBroker begins shutdown, which would remove the two-second safety net; the explicit spelling documents the exception (E5005).
+- `mocha` is out of the devDependencies again, because it arrives with `@iobroker/testing` (E0063).
+
 ### 0.6.1 (2026-07-29)
 
 Follow-up hardening after the tagged 0.6.0 development snapshot. This is the intended first public npm release.

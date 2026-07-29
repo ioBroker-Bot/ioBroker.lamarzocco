@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.2 (2026-07-29)
+
+The two findings the official adapter checker still reported for 0.6.1. No behaviour changed.
+
+- The shutdown deadline is now spelled out as `globalThis.setTimeout`. It has to stay Node's own timer, because `Adapter#setTimeout` refuses new timers once ioBroker begins shutdown and the two-second safety net would silently disappear; the explicit spelling documents the exception and stops the checker from reading it as a forgotten adapter timer (E5005).
+- `mocha` is out of the devDependencies again. It arrives with `@iobroker/testing`, and two copies can disagree (E0063).
+- `common.news` carries only 0.6.2, because no earlier version was ever published. The full history stays in this file.
+
+Still open on purpose: the workflow has no `deploy` job (E3012). Adding it would publish every tag automatically and requires an npm token stored as a repository secret — that is a decision, not a defect.
+
 ## 0.6.1 (2026-07-29)
 
 Follow-up hardening after the tagged 0.6.0 development snapshot. This is the intended first public npm release.
