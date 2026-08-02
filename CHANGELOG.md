@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.3 (2026-08-02)
+
+- A machine that is switched off at its main switch or off the network is no longer treated as a failed status poll. The cloud answers such a request with `connected: false` and moves the boiler telemetry into `invalidWidgets` without an output, which the adapter read as an incomplete answer and reported as `Statusabfrage fehlgeschlagen: Dashboard-Antwort enthält nicht alle Pflicht-Widgets`. Now `device.cloudConnected` goes to `false`, the last known values stay instead of being discarded, `info.connection` remains `true` — the cloud is reachable, the machine is not — and the outage is logged once per outage instead of once per interval.
+- Missing widgets still fail loudly when the cloud claims the machine is connected, when the field is absent, or when it carries a value that is neither true nor false. A changed cloud format has to keep surfacing as an error rather than hiding behind the new path.
+
 ## 0.6.2 (2026-07-29)
 
 The two findings the official adapter checker still reported for 0.6.1. No behaviour changed.

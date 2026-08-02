@@ -111,6 +111,19 @@ function safeErrorBodyDetails(responseBody) {
     return parts.length > 0 ? ` (${parts.join(', ')})` : '';
 }
 
+// Deliberately tolerant: only an unambiguous "not connected" takes the calm
+// path. Anything else - the field missing, an unknown value - keeps the strict
+// reading, so a changed cloud format still surfaces as an error.
+function isMachineReportedOffline(dashboard) {
+    if (!Object.hasOwn(dashboard, 'connected')) {
+        return false;
+    }
+    const value = dashboard.connected;
+    return value === false
+        || value === 0
+        || (typeof value === 'string' && ['false', '0'].includes(value.trim().toLowerCase()));
+}
+
 function normalizeBoolean(value, label) {
     if (typeof value === 'boolean') {
         return value;
@@ -168,6 +181,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.statisticsSlotCount = 0;
         this.lastStatisticsErrorText = null;
         this.persistedFlagsRestored = false;
+        // Reported once per outage, not on every poll: a machine that is
+        // switched off overnight would otherwise fill the log.
+        this.machineOfflineReported = false;
         this.lastMachineStatus = null;
         this.steamRestorePending = false;
         this.steamRestoreWaitsForPowerOn = false;
@@ -663,8 +679,19 @@ class LaMarzoccoAdapter extends utils.Adapter {
         if (!coffee) missingWidgets.push('CMCoffeeBoiler');
         if (!steamLevel && !steamTemperature) missingWidgets.push('CMSteamBoilerLevel/CMSteamBoilerTemperature');
         if (missingWidgets.length > 0) {
+            // A machine that is switched off at its main switch or off the
+            // network still has a dashboard: the cloud answers with connected
+            // false and drops the boiler telemetry, which arrives as an invalid
+            // widget without an output. That is an unreachable machine, not a
+            // broken answer, so the poll counts as successful and the last known
+            // values survive instead of being replaced by an error.
+            if (isMachineReportedOffline(dashboard)) {
+                await this.reportMachineOffline(missingWidgets);
+                return;
+            }
             throw new Error(`Dashboard-Antwort enthält nicht alle Pflicht-Widgets: ${missingWidgets.join(', ')}.`);
         }
+        this.machineOfflineReported = false;
 
         const steam = { ...(steamTemperature || {}), ...(steamLevel || {}) };
         if (typeof machine.mode !== 'string' || typeof coffee.status !== 'string') {
@@ -733,6 +760,20 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         await Promise.all(updates);
+    }
+
+    async reportMachineOffline(missingWidgets) {
+        if (!this.machineOfflineReported) {
+            this.machineOfflineReported = true;
+            this.log.info(
+                'Die Maschine ist derzeit nicht über die Cloud erreichbar; die zuletzt bekannten Werte bleiben stehen. '
+                + `Fehlende Daten: ${missingWidgets.join(', ')}.`,
+            );
+        }
+        await Promise.all([
+            this.setStateAsync('device.cloudConnected', false, true),
+            this.setStateAsync('status.lastUpdate', Date.now(), true),
+        ]);
     }
 
     activateMode(mode) {

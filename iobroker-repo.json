@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.6.2",
+    "version": "0.6.3",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.6.2": {
-        "de": "Die Shutdown-Frist wird explizit über globalThis gesetzt und die doppelte mocha-Abhängigkeit entfernt, damit der offizielle Adapter-Checker außer der noch fehlenden npm-Veröffentlichung nichts mehr beanstandet.",
-        "en": "Spelled the shutdown deadline out on globalThis and dropped the duplicate mocha dependency, so the official adapter checker reports no findings beyond the pending npm release.",
-        "es": "El plazo de apagado se establece explícitamente mediante globalThis y se ha eliminado la dependencia duplicada de mocha, de modo que el verificador oficial de adaptadores ya no señala nada aparte de la publicación en npm pendiente.",
-        "fr": "Le délai d'arrêt est désormais défini explicitement via globalThis et la dépendance mocha en double a été retirée, si bien que le vérificateur officiel d'adaptateurs ne signale plus rien hormis la publication npm encore à faire.",
-        "it": "Il termine di arresto viene impostato esplicitamente tramite globalThis e la dipendenza mocha duplicata è stata rimossa, così il verificatore ufficiale degli adapter non segnala più nulla oltre alla pubblicazione npm ancora da fare.",
-        "nl": "De afsluitdeadline wordt nu expliciet via globalThis gezet en de dubbele mocha-afhankelijkheid is verwijderd, zodat de officiële adapter-checker niets meer meldt behalve de nog openstaande npm-publicatie.",
-        "pl": "Termin zamknięcia jest ustawiany wprost przez globalThis, a zduplikowaną zależność mocha usunięto, dzięki czemu oficjalny checker adapterów nie zgłasza już nic poza brakującą publikacją w npm.",
-        "pt": "O prazo de encerramento passa a ser definido explicitamente através de globalThis e a dependência duplicada mocha foi removida, pelo que o verificador oficial de adaptadores já não aponta nada além da publicação em npm ainda pendente.",
-        "ru": "Крайний срок остановки задаётся явно через globalThis, дублирующая зависимость mocha удалена, поэтому официальная проверка адаптера не находит замечаний, кроме ещё не выполненной публикации в npm.",
-        "uk": "Кінцевий термін завершення роботи задається явно через globalThis, дубльовану залежність mocha вилучено, тому офіційна перевірка адаптера не має зауважень, окрім ще не виконаної публікації в npm.",
-        "zh-cn": "关闭截止时间改为显式通过 globalThis 设置，并移除了重复的 mocha 依赖，因此官方适配器检查器除尚未完成的 npm 发布外不再有任何提示。"
+      "0.6.3": {
+        "de": "Eine ausgeschaltete oder nicht erreichbare Maschine gilt nicht mehr als fehlgeschlagene Statusabfrage: Die Cloud meldet sie als nicht verbunden, die zuletzt bekannten Werte bleiben stehen, und der Ausfall wird einmal statt in jedem Intervall protokolliert.",
+        "en": "A machine that is switched off or off the network is no longer reported as a failed status poll: the cloud says it is not connected, the last known values stay, and the outage is logged once instead of every interval.",
+        "es": "Una máquina apagada o fuera de la red ya no se considera una consulta de estado fallida: la nube la indica como no conectada, los últimos valores conocidos se mantienen y el corte se registra una sola vez en lugar de en cada intervalo.",
+        "fr": "Une machine éteinte ou hors réseau n'est plus considérée comme une interrogation d'état échouée : le cloud la signale comme non connectée, les dernières valeurs connues sont conservées et la coupure est journalisée une seule fois au lieu de chaque intervalle.",
+        "it": "Una macchina spenta o non raggiungibile non viene più considerata un'interrogazione di stato fallita: il cloud la segnala come non connessa, gli ultimi valori noti restano e l'interruzione viene registrata una volta sola invece che a ogni intervallo.",
+        "nl": "Een uitgeschakelde of niet bereikbare machine geldt niet langer als een mislukte statusopvraging: de cloud meldt haar als niet verbonden, de laatst bekende waarden blijven staan en de storing wordt eenmalig gelogd in plaats van elk interval.",
+        "pl": "Wyłączony lub niedostępny ekspres nie jest już traktowany jako nieudane odpytanie stanu: chmura zgłasza go jako niepołączony, ostatnie znane wartości pozostają, a przerwa jest zapisywana w dzienniku raz, a nie w każdym interwale.",
+        "pt": "Uma máquina desligada ou fora da rede deixa de ser tratada como consulta de estado falhada: a nuvem indica que não está ligada, os últimos valores conhecidos mantêm-se e a falha é registada uma vez em vez de a cada intervalo.",
+        "ru": "Выключенная или недоступная кофемашина больше не считается неудачным опросом состояния: облако сообщает, что она не подключена, последние известные значения сохраняются, а сбой записывается в журнал один раз, а не при каждом опросе.",
+        "uk": "Вимкнена або недоступна кавомашина більше не вважається невдалим опитуванням стану: хмара повідомляє, що вона не під’єднана, останні відомі значення залишаються, а збій записується до журналу один раз, а не щоразу.",
+        "zh-cn": "已关机或离线的咖啡机不再被当作状态查询失败：云端会报告其未连接，最近一次的已知数值保持不变，中断只记录一次，而不是每个轮询周期都记录。"
       }
     },
     "desc": {

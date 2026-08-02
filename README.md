@@ -108,6 +108,8 @@ Statistics and notifications are deliberately switched off, so that an update do
 
 The former state `status.rawDashboard` was removed in 0.6.0. It stored the complete cloud answer, filtered only through a list of known secret field names, so any new field the cloud might add would have been stored unfiltered. Existing installations delete the object themselves on start.
 
+**A machine that is switched off or off the network** is not an error. The cloud then answers that it is not connected, so `device.cloudConnected` goes to `false`, the states keep their last known values, and `info.connection` stays `true` — the cloud is reachable, the machine is not. The adapter notes the outage once in the log, not on every poll.
+
 ### Commands
 
 All commands are buttons: after being triggered they fall back to `false` on their own.
@@ -291,6 +293,11 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 ## Changelog
 
 The complete history is in [CHANGELOG.md](CHANGELOG.md).
+
+### 0.6.3 (2026-08-02)
+
+- A machine that is switched off at its main switch or off the network is no longer treated as a failed status poll. `device.cloudConnected` goes to `false`, the last known values stay, `info.connection` remains `true`, and the outage is logged once instead of once per interval.
+- Missing widgets still fail loudly when the cloud claims the machine is connected, so a changed cloud format cannot hide behind the new path.
 
 ### 0.6.2 (2026-07-29)
 

@@ -108,6 +108,8 @@ Statistiken und Benachrichtigungen sind bewusst abgeschaltet, damit ein Update k
 
 Der frühere Datenpunkt `status.rawDashboard` wurde in 0.6.0 entfernt: Er speicherte die vollständige Cloud-Antwort, gefiltert nur über eine Liste bekannter Geheimnis-Feldnamen. Ein künftiges neues Feld wäre dadurch ungefiltert gespeichert worden. Bestehende Installationen räumen das Objekt beim Start selbst weg.
 
+**Eine ausgeschaltete oder nicht erreichbare Maschine** ist kein Fehler. Die Cloud meldet sie dann als nicht verbunden: `device.cloudConnected` geht auf `false`, die Datenpunkte behalten ihre zuletzt bekannten Werte, und `info.connection` bleibt `true` — die Cloud ist erreichbar, nur die Maschine nicht. Der Adapter vermerkt den Ausfall einmal im Protokoll, nicht bei jeder Abfrage.
+
 ### Befehle
 
 Alle Befehle sind Taster: Nach dem Auslösen springen sie von selbst auf `false` zurück.
@@ -297,3 +299,7 @@ Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
 Als Adapter-Symbol dient eine eigens für dieses Projekt erstellte Espressotasse in einer neutralen Schwarz-Weiß-Palette; das Erzeugungsskript liegt unter `tools/make-icon.py`. Es wird kein Bildmaterial von La Marzocco verwendet. La Marzocco und das Marzocco-Löwenzeichen sind Marken von La Marzocco S.r.l. Dieses inoffizielle Projekt ist weder mit La Marzocco S.r.l. verbunden noch von ihr unterstützt.
 
 Die technische Umsetzung des Cloud-Protokolls wurde vom MIT-lizenzierten Projekt `zweckj/pylamarzocco` informiert; Einzelheiten stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Lizenz
+
+MIT-Lizenz, Copyright (c) 2026 André Schmitz. Der vollständige Text steht in [LICENSE](LICENSE); die englische Fassung dieser Seite gibt ihn zusätzlich im Abschnitt *License* wieder.

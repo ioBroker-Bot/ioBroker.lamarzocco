@@ -129,3 +129,63 @@ test('applyDashboard accepts the current Micra shape with CMNoWater in invalidWi
     await adapter.applyDashboard(dashboard);
     assert.equal(adapter.states.get('status.waterEmpty').val, true);
 });
+
+test('an unreachable machine is reported calmly instead of failing the poll', async () => {
+    // What the cloud actually answers for a machine that is off at its main
+    // switch: connected false, and the boiler telemetry arrives as an invalid
+    // widget without an output.
+    const adapter = createAdapter();
+    adapter.states.set('control.power', { val: true, ack: true });
+    adapter.states.set('status.machineMode', { val: 'BrewingMode', ack: true });
+    adapter.states.set('device.cloudConnected', { val: true, ack: true });
+    const messages = [];
+    adapter.log.info = (message) => messages.push(message);
+
+    const dashboard = {
+        connected: false,
+        widgets: [{ code: 'CMMachineStatus', output: { mode: 'StandBy', status: 'StandBy' } }],
+        invalidWidgets: [
+            { code: 'CMCoffeeBoiler', output: null },
+            { code: 'CMSteamBoilerLevel', output: null },
+        ],
+    };
+
+    await adapter.applyDashboard(dashboard);
+
+    assert.equal(adapter.states.get('device.cloudConnected').val, false);
+    assert.ok(adapter.states.get('status.lastUpdate').val > 0, 'the poll itself succeeded');
+    // The last known values have to survive: an unreachable machine says
+    // nothing about the state it was in.
+    assert.equal(adapter.states.get('control.power').val, true);
+    assert.equal(adapter.states.get('status.machineMode').val, 'BrewingMode');
+    assert.equal(messages.length, 1);
+    assert.match(messages[0], /nicht über die Cloud erreichbar/);
+
+    // A machine switched off overnight must not fill the log.
+    await adapter.applyDashboard(dashboard);
+    assert.equal(messages.length, 1);
+
+    // Once it answers again, the next outage is reported afresh.
+    await adapter.applyDashboard(dashboardFixture({ connected: true }));
+    assert.equal(adapter.states.get('device.cloudConnected').val, true);
+    await adapter.applyDashboard(dashboard);
+    assert.equal(messages.length, 2);
+});
+
+test('missing widgets still fail when the cloud claims the machine is connected', async () => {
+    // Only an unambiguous "not connected" takes the calm path. A changed cloud
+    // format has to keep surfacing as an error.
+    const adapter = createAdapter();
+    for (const connected of [true, 'unknown', undefined]) {
+        const dashboard = dashboardFixture();
+        dashboard.widgets = dashboard.widgets.filter((widget) => widget.code !== 'CMCoffeeBoiler');
+        if (connected !== undefined) {
+            dashboard.connected = connected;
+        }
+        await assert.rejects(
+            adapter.applyDashboard(dashboard),
+            /Pflicht-Widgets: CMCoffeeBoiler/,
+            `connected=${String(connected)} must not be treated as an outage`,
+        );
+    }
+});
