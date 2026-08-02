@@ -108,7 +108,7 @@ Statistics and notifications are deliberately switched off, so that an update do
 
 The former state `status.rawDashboard` was removed in 0.6.0. It stored the complete cloud answer, filtered only through a list of known secret field names, so any new field the cloud might add would have been stored unfiltered. Existing installations delete the object themselves on start.
 
-**A machine that is switched off or off the network** is not an error. The cloud then answers that it is not connected, so `device.cloudConnected` goes to `false`, the states keep their last known values, and `info.connection` stays `true` — the cloud is reachable, the machine is not. The adapter notes the outage once in the log, not on every poll.
+**A machine in standby, switched off or off the network** is not an error. While the boilers are off the cloud delivers no boiler telemetry, and an unreachable machine additionally reports itself as not connected. In both cases the adapter applies everything that was reported and leaves the rest at its last reading, rather than overwriting it with a zero that would look like a real measurement. `info.connection` stays `true` — the cloud is reachable — and the episode is noted once in the log, not on every poll. Only a missing or unusable `CMMachineStatus` widget fails a poll.
 
 ### Commands
 
@@ -293,6 +293,14 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 ## Changelog
 
 The complete history is in [CHANGELOG.md](CHANGELOG.md).
+
+### 0.6.4 (2026-08-02)
+
+0.6.3 fixed the wrong half: it only calmed an unreachable machine, while the report came from a machine in standby, which is reachable and simply has its boilers off.
+
+- Only `CMMachineStatus` is required. A missing boiler widget no longer costs the poll; the affected states keep their last reading and everything the cloud does report is applied.
+- Standby settles heating and readiness on its own, so those two are written rather than skipped.
+- A present but malformed widget still throws, so a changed cloud format keeps surfacing.
 
 ### 0.6.3 (2026-08-02)
 

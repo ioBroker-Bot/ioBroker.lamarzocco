@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.6.3",
+    "version": "0.6.4",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.6.3": {
-        "de": "Eine ausgeschaltete oder nicht erreichbare Maschine gilt nicht mehr als fehlgeschlagene Statusabfrage: Die Cloud meldet sie als nicht verbunden, die zuletzt bekannten Werte bleiben stehen, und der Ausfall wird einmal statt in jedem Intervall protokolliert.",
-        "en": "A machine that is switched off or off the network is no longer reported as a failed status poll: the cloud says it is not connected, the last known values stay, and the outage is logged once instead of every interval.",
-        "es": "Una máquina apagada o fuera de la red ya no se considera una consulta de estado fallida: la nube la indica como no conectada, los últimos valores conocidos se mantienen y el corte se registra una sola vez en lugar de en cada intervalo.",
-        "fr": "Une machine éteinte ou hors réseau n'est plus considérée comme une interrogation d'état échouée : le cloud la signale comme non connectée, les dernières valeurs connues sont conservées et la coupure est journalisée une seule fois au lieu de chaque intervalle.",
-        "it": "Una macchina spenta o non raggiungibile non viene più considerata un'interrogazione di stato fallita: il cloud la segnala come non connessa, gli ultimi valori noti restano e l'interruzione viene registrata una volta sola invece che a ogni intervallo.",
-        "nl": "Een uitgeschakelde of niet bereikbare machine geldt niet langer als een mislukte statusopvraging: de cloud meldt haar als niet verbonden, de laatst bekende waarden blijven staan en de storing wordt eenmalig gelogd in plaats van elk interval.",
-        "pl": "Wyłączony lub niedostępny ekspres nie jest już traktowany jako nieudane odpytanie stanu: chmura zgłasza go jako niepołączony, ostatnie znane wartości pozostają, a przerwa jest zapisywana w dzienniku raz, a nie w każdym interwale.",
-        "pt": "Uma máquina desligada ou fora da rede deixa de ser tratada como consulta de estado falhada: a nuvem indica que não está ligada, os últimos valores conhecidos mantêm-se e a falha é registada uma vez em vez de a cada intervalo.",
-        "ru": "Выключенная или недоступная кофемашина больше не считается неудачным опросом состояния: облако сообщает, что она не подключена, последние известные значения сохраняются, а сбой записывается в журнал один раз, а не при каждом опросе.",
-        "uk": "Вимкнена або недоступна кавомашина більше не вважається невдалим опитуванням стану: хмара повідомляє, що вона не під’єднана, останні відомі значення залишаються, а збій записується до журналу один раз, а не щоразу.",
-        "zh-cn": "已关机或离线的咖啡机不再被当作状态查询失败：云端会报告其未连接，最近一次的已知数值保持不变，中断只记录一次，而不是每个轮询周期都记录。"
+      "0.6.4": {
+        "de": "Nur noch das Maschinenstatus-Widget ist Pflicht. Eine Maschine im Standby liefert keine Boiler-Daten, was 0.6.3 weiterhin als fehlgeschlagene Statusabfrage gemeldet hat; die betroffenen Datenpunkte behalten jetzt ihren letzten Wert, während alles Gelieferte übernommen wird.",
+        "en": "Only the machine status widget is required now. A machine resting in standby delivers no boiler telemetry, which 0.6.3 still reported as a failed status poll; the affected states now keep their last reading while everything the cloud does report is applied.",
+        "es": "Solo el widget de estado de la máquina sigue siendo obligatorio. Una máquina en espera no entrega telemetría de las calderas, algo que 0.6.3 seguía notificando como consulta de estado fallida; los estados afectados conservan ahora su último valor y se aplica todo lo que la nube sí informa.",
+        "fr": "Seul le widget d'état de la machine reste obligatoire. Une machine en veille ne fournit pas de télémétrie des chaudières, ce que la 0.6.3 signalait encore comme interrogation d'état échouée ; les états concernés conservent désormais leur dernière valeur et tout ce que le cloud transmet est appliqué.",
+        "it": "Solo il widget dello stato macchina resta obbligatorio. Una macchina in standby non fornisce telemetria delle caldaie, cosa che la 0.6.3 segnalava ancora come interrogazione di stato fallita; gli stati interessati mantengono ora l'ultimo valore e tutto ciò che il cloud comunica viene applicato.",
+        "nl": "Alleen het machinestatus-widget is nog verplicht. Een machine in stand-by levert geen boilergegevens, wat 0.6.3 nog als mislukte statusopvraging meldde; de betrokken datapunten behouden nu hun laatste waarde en alles wat de cloud wel meldt wordt overgenomen.",
+        "pl": "Wymagany jest już tylko widżet stanu ekspresu. Ekspres w stanie czuwania nie przekazuje danych bojlerów, co wersja 0.6.3 nadal zgłaszała jako nieudane odpytanie stanu; objęte stany zachowują teraz ostatnią wartość, a wszystko, co chmura przekazuje, jest stosowane.",
+        "pt": "Apenas o widget de estado da máquina passa a ser obrigatório. Uma máquina em espera não fornece telemetria das caldeiras, o que a 0.6.3 ainda comunicava como consulta de estado falhada; os estados afetados mantêm agora o último valor e tudo o que a nuvem comunica é aplicado.",
+        "ru": "Обязательным остаётся только виджет состояния машины. Кофемашина в режиме ожидания не передаёт данные бойлеров, что версия 0.6.3 всё ещё считала неудачным опросом; затронутые объекты теперь сохраняют последнее значение, а всё переданное облаком применяется.",
+        "uk": "Обов’язковим лишається лише віджет стану кавомашини. Машина в режимі очікування не передає дані бойлерів, що версія 0.6.3 усе ще повідомляла як невдале опитування стану; відповідні об’єкти тепер зберігають останнє значення, а все передане хмарою застосовується.",
+        "zh-cn": "现在只有机器状态部件是必需的。处于待机状态的咖啡机不会提供锅炉数据，而 0.6.3 仍将其报告为状态查询失败；受影响的数据点现在保留最后的数值，云端确实提供的内容则照常写入。"
       }
     },
     "desc": {

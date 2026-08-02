@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.4 (2026-08-02)
+
+0.6.3 fixed the wrong half of the problem. It only calmed the case where the cloud reports `connected: false`, but the machine that produced the report was **in standby and perfectly reachable** — the cloud simply delivers no boiler telemetry while the boilers are off. The strict widget requirement was the actual defect.
+
+- Only `CMMachineStatus` is required now. It is the one widget without which the answer says nothing at all; a missing or unusable one still fails the poll.
+- A missing boiler widget no longer costs the poll. Everything the cloud does report is applied — power, machine mode, machine status, water alarm — and the states that were not reported keep their last reading instead of being overwritten with a zero or an empty string, which would look like real telemetry.
+- Standby settles two values on its own: a machine that is off is neither heating nor ready, whatever the boilers would have said. Those two are therefore written, not skipped.
+- A widget that is present but malformed still throws. That is a changed cloud format, not an absent reading, and it has to surface.
+- The log names the widget codes that did arrive, once per episode. Codes are structure, not content: no measured value, no serial number, nothing from the account.
+
 ## 0.6.3 (2026-08-02)
 
 - A machine that is switched off at its main switch or off the network is no longer treated as a failed status poll. The cloud answers such a request with `connected: false` and moves the boiler telemetry into `invalidWidgets` without an output, which the adapter read as an incomplete answer and reported as `Statusabfrage fehlgeschlagen: Dashboard-Antwort enthält nicht alle Pflicht-Widgets`. Now `device.cloudConnected` goes to `false`, the last known values stay instead of being discarded, `info.connection` remains `true` — the cloud is reachable, the machine is not — and the outage is logged once per outage instead of once per interval.

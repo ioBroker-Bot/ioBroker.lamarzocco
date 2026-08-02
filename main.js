@@ -181,9 +181,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.statisticsSlotCount = 0;
         this.lastStatisticsErrorText = null;
         this.persistedFlagsRestored = false;
-        // Reported once per outage, not on every poll: a machine that is
+        // Reported once per episode, not on every poll: a machine that is
         // switched off overnight would otherwise fill the log.
         this.machineOfflineReported = false;
+        this.partialDashboardReported = false;
         this.lastMachineStatus = null;
         this.steamRestorePending = false;
         this.steamRestoreWaitsForPowerOn = false;
@@ -674,39 +675,57 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const steamLevel = widgets.get('CMSteamBoilerLevel');
         const steamTemperature = widgets.get('CMSteamBoilerTemperature');
         const noWater = widgets.get('CMNoWater');
-        const missingWidgets = [];
-        if (!machine) missingWidgets.push('CMMachineStatus');
-        if (!coffee) missingWidgets.push('CMCoffeeBoiler');
-        if (!steamLevel && !steamTemperature) missingWidgets.push('CMSteamBoilerLevel/CMSteamBoilerTemperature');
-        if (missingWidgets.length > 0) {
-            // A machine that is switched off at its main switch or off the
-            // network still has a dashboard: the cloud answers with connected
-            // false and drops the boiler telemetry, which arrives as an invalid
-            // widget without an output. That is an unreachable machine, not a
-            // broken answer, so the poll counts as successful and the last known
-            // values survive instead of being replaced by an error.
+        // Only the machine status is indispensable: without it the answer says
+        // nothing at all. The boilers are a different matter - they report no
+        // telemetry while the machine rests in standby, and an unreachable
+        // machine drops them into invalidWidgets without an output. Neither is
+        // a broken answer, so a missing boiler widget must not cost the whole
+        // poll.
+        if (!machine || typeof machine.mode !== 'string') {
             if (isMachineReportedOffline(dashboard)) {
-                await this.reportMachineOffline(missingWidgets);
+                await this.reportMachineOffline(['CMMachineStatus']);
                 return;
             }
-            throw new Error(`Dashboard-Antwort enthält nicht alle Pflicht-Widgets: ${missingWidgets.join(', ')}.`);
-        }
-        this.machineOfflineReported = false;
-
-        const steam = { ...(steamTemperature || {}), ...(steamLevel || {}) };
-        if (typeof machine.mode !== 'string' || typeof coffee.status !== 'string') {
-            throw new Error('Dashboard-Antwort enthält ungültige Maschinen- oder Kaffeeboiler-Daten.');
+            throw new Error('Dashboard-Antwort enthält kein auswertbares CMMachineStatus-Widget.');
         }
 
+        const absentWidgets = [];
+        if (!coffee) absentWidgets.push('CMCoffeeBoiler');
+        if (!steamLevel && !steamTemperature) absentWidgets.push('CMSteamBoilerLevel/CMSteamBoilerTemperature');
+        if (absentWidgets.length > 0) {
+            this.reportPartialDashboard(absentWidgets, widgets, dashboard);
+        } else {
+            this.machineOfflineReported = false;
+            this.partialDashboardReported = false;
+        }
+
+        // A widget that is present but unusable is a different case: that is a
+        // changed format, and it has to surface rather than be papered over.
+        if (coffee && typeof coffee.status !== 'string') {
+            throw new Error('Dashboard-Antwort enthält ungültige Kaffeeboiler-Daten.');
+        }
+
+        const steam = steamLevel || steamTemperature
+            ? { ...(steamTemperature || {}), ...(steamLevel || {}) }
+            : null;
         const power = machine.mode === 'BrewingMode';
-        const steamEnabled = normalizeBoolean(steam.enabled, 'steam.enabled');
+        // null means "not reported in this answer" and leaves the state alone.
+        const steamEnabled = steam && Object.hasOwn(steam, 'enabled')
+            ? normalizeBoolean(steam.enabled, 'steam.enabled')
+            : null;
         const waterEmpty = noWater && Object.hasOwn(noWater, 'allarm')
             ? normalizeBoolean(noWater.allarm, 'noWater.allarm')
             : false;
-        const heating = coffee.status === 'HeatingUp' || (steamEnabled && steam.status === 'HeatingUp');
-        const coffeeReady = coffee.status === 'Ready';
-        const steamReady = !steamEnabled || steam.status === 'Ready';
-        const ready = power && coffeeReady && steamReady && !waterEmpty;
+        // Standby settles both questions on its own: a machine that is off is
+        // neither heating nor ready, whatever the boilers would have reported.
+        const heating = !power
+            ? false
+            : (coffee ? coffee.status === 'HeatingUp' || (steamEnabled === true && steam.status === 'HeatingUp') : null);
+        const ready = !power
+            ? false
+            : (coffee && steamEnabled !== null
+                ? coffee.status === 'Ready' && (!steamEnabled || steam.status === 'Ready') && !waterEmpty
+                : null);
 
         // The upstream MachineState enum still reports "Brewing", so a finished
         // extraction is detectable without adding a websocket.
@@ -730,18 +749,34 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
         const updates = [
             this.setStateAsync('control.power', power, true),
-            this.setStateAsync('control.steam', steamEnabled, true),
             this.setStateAsync('status.machineMode', String(machine.mode || ''), true),
             this.setStateAsync('status.machineStatus', String(machine.status || ''), true),
-            this.setStateAsync('status.coffeeBoilerStatus', String(coffee.status || ''), true),
-            this.setStateAsync('status.coffeeTargetTemperature', Number(coffee.targetTemperature) || 0, true),
-            this.setStateAsync('status.steamBoilerStatus', String(steam.status || ''), true),
-            this.setStateAsync('status.steamLevel', String(steam.targetLevel || steam.targetTemperature || ''), true),
             this.setStateAsync('status.waterEmpty', waterEmpty, true),
-            this.setStateAsync('status.heating', heating, true),
-            this.setStateAsync('status.ready', ready, true),
             this.setStateAsync('status.lastUpdate', Date.now(), true),
         ];
+        // Values the cloud did not report keep whatever they had. Overwriting
+        // them with a zero or an empty string would look like real telemetry.
+        if (steamEnabled !== null) {
+            updates.push(this.setStateAsync('control.steam', steamEnabled, true));
+        }
+        if (coffee) {
+            updates.push(
+                this.setStateAsync('status.coffeeBoilerStatus', String(coffee.status || ''), true),
+                this.setStateAsync('status.coffeeTargetTemperature', Number(coffee.targetTemperature) || 0, true),
+            );
+        }
+        if (steam) {
+            updates.push(
+                this.setStateAsync('status.steamBoilerStatus', String(steam.status || ''), true),
+                this.setStateAsync('status.steamLevel', String(steam.targetLevel || steam.targetTemperature || ''), true),
+            );
+        }
+        if (heating !== null) {
+            updates.push(this.setStateAsync('status.heating', heating, true));
+        }
+        if (ready !== null) {
+            updates.push(this.setStateAsync('status.ready', ready, true));
+        }
 
         const name = String(dashboard.name || '').trim();
         const model = String(dashboard.modelName || dashboard.modelCode || '').trim();
@@ -760,6 +795,33 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         await Promise.all(updates);
+    }
+
+    reportPartialDashboard(absentWidgets, widgets, dashboard) {
+        if (isMachineReportedOffline(dashboard)) {
+            // An unreachable machine gets its own wording; the state it was in
+            // is still whatever CMMachineStatus last reported.
+            if (!this.machineOfflineReported) {
+                this.machineOfflineReported = true;
+                this.log.info(
+                    'Die Maschine ist derzeit nicht über die Cloud erreichbar; '
+                    + 'die betroffenen Datenpunkte behalten ihre letzten Werte.',
+                );
+            }
+            return;
+        }
+        if (this.partialDashboardReported) {
+            return;
+        }
+        this.partialDashboardReported = true;
+        // The widget codes are structure, not content: no measured value, no
+        // serial number, nothing from the account. They are what tells us next
+        // time whether the cloud changed its answer or the machine simply rests.
+        this.log.info(
+            `Die Cloud liefert derzeit keine Boiler-Daten (${absentWidgets.join(', ')}); `
+            + 'die betroffenen Datenpunkte behalten ihre letzten Werte. '
+            + `Gelieferte Widgets: ${[...widgets.keys()].sort().join(', ') || 'keine'}.`,
+        );
     }
 
     async reportMachineOffline(missingWidgets) {

@@ -108,7 +108,7 @@ Statistiken und Benachrichtigungen sind bewusst abgeschaltet, damit ein Update k
 
 Der frühere Datenpunkt `status.rawDashboard` wurde in 0.6.0 entfernt: Er speicherte die vollständige Cloud-Antwort, gefiltert nur über eine Liste bekannter Geheimnis-Feldnamen. Ein künftiges neues Feld wäre dadurch ungefiltert gespeichert worden. Bestehende Installationen räumen das Objekt beim Start selbst weg.
 
-**Eine ausgeschaltete oder nicht erreichbare Maschine** ist kein Fehler. Die Cloud meldet sie dann als nicht verbunden: `device.cloudConnected` geht auf `false`, die Datenpunkte behalten ihre zuletzt bekannten Werte, und `info.connection` bleibt `true` — die Cloud ist erreichbar, nur die Maschine nicht. Der Adapter vermerkt den Ausfall einmal im Protokoll, nicht bei jeder Abfrage.
+**Eine Maschine im Standby, ausgeschaltet oder nicht erreichbar** ist kein Fehler. Solange die Boiler aus sind, liefert die Cloud keine Boiler-Daten; eine nicht erreichbare Maschine meldet sich zusätzlich als nicht verbunden. In beiden Fällen übernimmt der Adapter alles Gemeldete und lässt den Rest auf dem zuletzt bekannten Wert stehen, statt ihn mit einer Null zu überschreiben, die wie eine echte Messung aussähe. `info.connection` bleibt `true` — die Cloud ist ja erreichbar —, und der Vorgang wird einmal im Protokoll vermerkt, nicht bei jeder Abfrage. Nur ein fehlendes oder unbrauchbares `CMMachineStatus`-Widget lässt eine Abfrage scheitern.
 
 ### Befehle
 
