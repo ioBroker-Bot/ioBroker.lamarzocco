@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.5 (2026-08-05)
+
+Result of an external review. Concurrency and persistence hardening; no configuration or state was removed.
+
+- **Modes and single commands now share one queue.** A mode is a transaction over power, marker and steam, but its steps used to run on a separate queue from single commands. A steam command issued while a mode waited for its power step slipped between the transaction's steps and was then overwritten by it — the newer user intent lost. Both now run on one queue, and the transaction's internal steps bypass it, so a later command runs after the mode and decides the final state.
+- A stale standby steam restore can no longer overtake a newer mode: it decides inside its own queue slot and stands down when a transaction has taken over the steam state in the meantime.
+- **A pending steam restore is only cleared by evidence.** The cloud confirms that it accepted a command, never that the machine carried it out. The marker now stays armed until a later dashboard actually reports the steam boiler as on; an unconfirmed restore is retried at the next standby observation.
+- A persisted restore marker is discarded on start when `espressoRestoreSteam` is switched off. It is discarded rather than ignored, because an ignored marker would fire the moment the option is switched back on, long after that espresso session ended.
+- Boiler target values that the cloud does not report keep their last reading instead of being written as `0` or an empty string, which would look like a real measurement. A field that is present but unusable raises a clear error.
+- A non-empty list of recent extractions in which no entry can be read is treated as an incompatible answer instead of a successful empty fetch, which used to wipe the last espresso and every slot. A genuinely empty list stays valid, and single malformed entries are still skipped.
+- Extraction timestamps more than an hour in the future are ignored for notifications, and a stored notification cursor that lies in the future is reset on start. One such entry used to park the cursor ahead and silence every later extraction.
+- Signal-CMB messages in a batch are spaced by more than a second, because CallMeBot blocks a sender for 15 minutes otherwise. Other messengers are not slowed down, and the timer belongs to the adapter, so a shutdown clears it.
+- An unload during state subscription can no longer be followed by a new cloud client.
+- New default notification text for a fresh instance: "ShotTimer: {seconds} s um {time} Uhr & {totalCoffee} Bezüge". The title stays "La Marzocco". Existing instances keep whatever they have; defaults only apply to an instance that is created anew.
+
 ## 0.6.4 (2026-08-02)
 
 0.6.3 fixed the wrong half of the problem. It only calmed the case where the cloud reports `connected: false`, but the machine that produced the report was **in standby and perfectly reachable** — the cloud simply delivers no boiler telemetry while the boilers are off. The strict widget requirement was the actual defect.

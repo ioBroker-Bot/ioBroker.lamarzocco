@@ -139,7 +139,8 @@ Cappuccino is the normal state: machine on, steam boiler on. Espresso mode switc
 
 As soon as the machine goes into standby afterwards — by hand, through the app or automatically — the adapter switches the steam boiler back on by itself. The next start is then as usual, without you having to remember anything.
 
-`control.steamRestorePending` shows whether such a restore is outstanding; the flag survives a restart of the adapter. The behaviour can be switched off in the **La Marzocco cloud** tab.
+`control.steamRestorePending` shows whether such a restore is outstanding; the flag survives a restart of the adapter.
+`control.steamRestorePending` stays armed until a dashboard reports the steam boiler as on again. The cloud only ever confirms that it accepted a command, never that the machine carried it out, so an unconfirmed restore is retried at the next standby rather than being silently dropped. The behaviour can be switched off in the **La Marzocco cloud** tab.
 
 ## Statistics
 
@@ -293,6 +294,17 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 ## Changelog
 
 The complete history is in [CHANGELOG.md](CHANGELOG.md).
+
+### 0.6.5 (2026-08-05)
+
+Result of an external review. Concurrency and persistence hardening.
+
+- Modes and single commands share one queue, so a command issued while a mode is running decides the final state instead of being overwritten by it.
+- A pending steam restore is cleared only once a dashboard actually reports the steam boiler as on; acceptance by the cloud is not proof of execution.
+- A stored restore marker is discarded when the option is switched off.
+- Boiler target values the cloud does not report keep their last reading; a present but unusable field raises a clear error.
+- A list of recent extractions in which nothing can be read counts as an incompatible answer instead of an empty result.
+- Extraction timestamps far in the future no longer freeze the notification cursor, and Signal-CMB batches are paced.
 
 ### 0.6.4 (2026-08-02)
 

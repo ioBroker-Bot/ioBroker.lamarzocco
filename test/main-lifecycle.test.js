@@ -1589,12 +1589,15 @@ function modeClient(overrides = {}) {
     return client;
 }
 
-function standbyDashboard() {
+// While a restore is pending the steam boiler is off - that is what the
+// espresso mode did. steamEnabled true models the machine after the restore
+// actually took effect, which is the evidence that clears the marker.
+function standbyDashboard({ steamEnabled = false } = {}) {
     return validDashboard({
         widgets: [
             { code: 'CMMachineStatus', output: { mode: 'StandBy', status: 'StandBy' } },
             { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'StandBy', targetTemperature: 93 } },
-            { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'StandBy', targetLevel: 'Level2' } },
+            { code: 'CMSteamBoilerLevel', output: { enabled: steamEnabled, status: 'StandBy', targetLevel: 'Level2' } },
         ],
     });
 }
@@ -1753,7 +1756,14 @@ test('the steam boiler comes back on when the machine reaches standby', async ()
     await adapter.applyDashboard(standbyDashboard());
 
     assert.deepEqual(client.commands, [{ command: 'steam', enabled: true }]);
-    assert.equal(adapter.steamRestorePending, false, 'the restore only fires once');
+    // The cloud accepted the command; that is not evidence that the machine
+    // carried it out, so the marker stays armed.
+    assert.equal(adapter.steamRestorePending, true, 'acceptance alone must not clear the marker');
+    assert.equal(adapter.states.get('control.steamRestorePending').val, true);
+
+    // The next dashboard reports steam as enabled - that is the evidence.
+    await adapter.applyDashboard(standbyDashboard({ steamEnabled: true }));
+    assert.equal(adapter.steamRestorePending, false);
     assert.equal(adapter.states.get('control.steamRestorePending').val, false);
 
     // A second standby must not switch steam again.
@@ -1786,6 +1796,8 @@ test('a fresh espresso marker ignores stale standby until power-on was observed'
     await adapter.applyDashboard(standbyDashboard());
 
     assert.deepEqual(client.commands, [{ command: 'steam', enabled: true }]);
+    assert.equal(adapter.steamRestorePending, true, 'accepted, not yet confirmed');
+    await adapter.applyDashboard(standbyDashboard({ steamEnabled: true }));
     assert.equal(adapter.steamRestorePending, false);
 });
 
@@ -1812,6 +1824,8 @@ test('a reconnect preserves the fresh espresso wait-for-power phase', async () =
     await adapter.applyDashboard(validDashboard());
     await adapter.applyDashboard(standbyDashboard());
     assert.deepEqual(client.commands, [{ command: 'steam', enabled: true }]);
+    assert.equal(adapter.steamRestorePending, true, 'accepted, not yet confirmed');
+    await adapter.applyDashboard(standbyDashboard({ steamEnabled: true }));
     assert.equal(adapter.steamRestorePending, false);
 });
 
@@ -1865,6 +1879,9 @@ test('a restart with a pending restore acts on an initial standby observation', 
     await adapter.onReady();
 
     assert.deepEqual(client.commands, [{ command: 'steam', enabled: true }]);
+    assert.equal(adapter.steamRestorePending, true, 'the marker waits for a confirming dashboard');
+
+    await adapter.applyDashboard(standbyDashboard({ steamEnabled: true }));
     assert.equal(adapter.steamRestorePending, false);
     assert.equal(adapter.states.get('control.steamRestorePending').val, false);
 });
@@ -1906,11 +1923,14 @@ test('a failed standby restore is retried by the next identical standby status',
 
     await adapter.applyDashboard(standbyDashboard());
     assert.equal(restoreAttempts, 2);
+    assert.equal(adapter.steamRestorePending, true, 'still unconfirmed after the accepted retry');
+
+    await adapter.applyDashboard(standbyDashboard({ steamEnabled: true }));
     assert.equal(adapter.steamRestorePending, false);
     assert.equal(adapter.states.get('control.steamRestorePending').val, false);
 
     await adapter.applyDashboard(standbyDashboard());
-    assert.equal(restoreAttempts, 2, 'success prevents a duplicate command');
+    assert.equal(restoreAttempts, 2, 'a confirmed restore prevents a duplicate command');
 });
 
 test('nearly simultaneous standby observations share one steam restore', async () => {
@@ -1940,53 +1960,36 @@ test('nearly simultaneous standby observations share one steam restore', async (
     await Promise.all([first, second]);
 
     assert.equal(restoreCalls, 1);
+    assert.equal(adapter.steamRestorePending, true, 'one accepted command, still unconfirmed');
+
+    await adapter.applyDashboard(standbyDashboard({ steamEnabled: true }));
     assert.equal(adapter.steamRestorePending, false);
     assert.equal(adapter.states.get('control.steamRestorePending').val, false);
 });
 
 test('a stale standby restore cannot clear a marker armed by a concurrent espresso mode', async () => {
-    let releaseOldRestore;
-    const oldRestoreGate = new Promise((resolve) => {
-        releaseOldRestore = resolve;
-    });
-    let oldRestoreStarted = false;
-    const client = modeClient({
-        async setSteam(serial, enabled) {
-            client.commands.push({ command: 'steam', enabled });
-            if (enabled && !oldRestoreStarted) {
-                oldRestoreStarted = true;
-                await oldRestoreGate;
-            }
-        },
-    });
+    // Both share the command queue now, and the restore decides inside its own
+    // queue slot. By the time it gets there the espresso transaction has taken
+    // over the steam state, so the stale restore does not fire at all - which
+    // is stronger than the previous behaviour, where it fired and was only
+    // prevented from clearing the newer marker.
+    const client = modeClient();
     const adapter = configuredAdapter({ espressoRestoreSteam: true });
     await adapter.onReady();
     client.commands.length = 0;
     await adapter.setSteamRestorePending(true);
 
-    // Calling restore first schedules its operation in a microtask. The mode
-    // call can therefore queue power-on before the stale steam-on command.
     const staleRestore = adapter.restoreSteamAfterStandby();
     const espressoMode = adapter.activateMode('espresso');
-    await waitFor(
-        () => oldRestoreStarted && adapter.states.get('control.steamRestorePending')?.val === true,
-        'the old restore and the new marker',
-    );
+    const [restored] = await Promise.all([staleRestore, espressoMode]);
 
-    releaseOldRestore();
-    await Promise.all([staleRestore, espressoMode]);
-
+    assert.equal(restored, false, 'the superseded restore reports that it did nothing');
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: false },
+    ], 'no steam-on may undo the fresh espresso session');
     assert.equal(adapter.steamRestorePending, true, 'the new espresso session still needs its restore');
     assert.equal(adapter.states.get('control.steamRestorePending').val, true);
-    assert.equal(
-        client.commands.filter(({ command, enabled }) => command === 'power' && enabled).length,
-        1,
-    );
-    assert.equal(
-        client.commands.filter(({ command, enabled }) => command === 'steam' && enabled).length,
-        1,
-    );
-    assert.deepEqual(client.commands.at(-1), { command: 'steam', enabled: false });
 });
 
 test('standby observed during espresso activation cannot overtake its steam-off command', async () => {
@@ -2717,4 +2720,217 @@ test('no cloud answer is persisted as a diagnostic state any more', async () => 
         assert.doesNotMatch(persisted, new RegExp(secret), `${secret} must not reach any state`);
         assert.doesNotMatch(logged, new RegExp(secret), `${secret} must not be logged`);
     }
+});
+
+test('a direct command issued during a mode transaction wins the final state', async () => {
+    // A mode is a transaction over power, marker and steam. A direct command
+    // that arrives while the transaction waits for its power step must run
+    // after it, not between its steps, or the older mode overwrites the newer
+    // user intent.
+    let releasePower;
+    const powerGate = new Promise((resolve) => {
+        releasePower = resolve;
+    });
+    let powerStarted = false;
+    const client = modeClient({
+        async setPower(serial, enabled) {
+            client.commands.push({ command: 'power', enabled });
+            if (!powerStarted) {
+                powerStarted = true;
+                await powerGate;
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    const cappuccino = adapter.activateMode('cappuccino');
+    await waitFor(() => powerStarted, 'the mode power command');
+    const directSteamOff = adapter.executeControlCommand('steam', false);
+    await new Promise(setImmediate);
+    releasePower();
+    await Promise.all([cappuccino, directSteamOff]);
+
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: true },
+        { command: 'steam', enabled: false },
+    ], 'the direct command has to run after the complete transaction');
+    assert.equal(adapter.states.get('control.steam').val, false, 'the newer user wish decides');
+});
+
+test('a direct command during an espresso transaction does not resurrect the mode steam state', async () => {
+    let releasePower;
+    const powerGate = new Promise((resolve) => {
+        releasePower = resolve;
+    });
+    let powerStarted = false;
+    const client = modeClient({
+        async setPower(serial, enabled) {
+            client.commands.push({ command: 'power', enabled });
+            if (!powerStarted) {
+                powerStarted = true;
+                await powerGate;
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    const espresso = adapter.activateMode('espresso');
+    await waitFor(() => powerStarted, 'the mode power command');
+    const directSteamOn = adapter.executeControlCommand('steam', true);
+    await new Promise(setImmediate);
+    releasePower();
+    await Promise.all([espresso, directSteamOn]);
+
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: false },
+        { command: 'steam', enabled: true },
+    ]);
+    assert.equal(adapter.states.get('control.steam').val, true);
+});
+
+test('a failing transaction step does not block the shared queue', async () => {
+    let failNextPower = true;
+    const client = modeClient({
+        async setPower(serial, enabled) {
+            client.commands.push({ command: 'power', enabled });
+            if (failNextPower) {
+                failNextPower = false;
+                throw new Error('cloud rejected the power command');
+            }
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: true });
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    await assert.rejects(adapter.activateMode('cappuccino'), /cloud rejected the power command/);
+    // The queue has to keep running for everything that follows.
+    await adapter.executeControlCommand('steam', false);
+    await adapter.activateMode('cappuccino');
+
+    assert.deepEqual(client.commands, [
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: false },
+        { command: 'power', enabled: true },
+        { command: 'steam', enabled: true },
+    ]);
+});
+
+test('a persisted restore marker is discarded when the option is disabled', async () => {
+    // Armed while the option was on, then the option was switched off and the
+    // adapter restarted into a standby machine. No steam command may follow.
+    const client = modeClient({
+        async getDashboard() {
+            return standbyDashboard();
+        },
+    });
+    const adapter = configuredAdapter({ espressoRestoreSteam: false });
+    adapter.states.set('control.steamRestorePending', { val: true, ack: true });
+
+    await adapter.onReady();
+
+    assert.deepEqual(client.commands, [], 'a disabled option must not send a restore command');
+    assert.equal(adapter.steamRestorePending, false);
+    // Cleared, not merely ignored: an ignored marker would fire the moment the
+    // option is switched back on, long after that espresso session ended.
+    assert.equal(adapter.states.get('control.steamRestorePending').val, false);
+});
+
+test('a signal-cmb batch is paced without delaying a single message', async () => {
+    // The gap uses the adapter timer, so the test can observe the requested
+    // delay and fire it immediately instead of really waiting a second.
+    const requestedDelays = [];
+    const adapter = configuredAdapter({
+        notificationsEnabled: true,
+        notificationService: 'signal-cmb',
+        notificationInstance: 'signal-cmb.0',
+        notificationRecipient: '+490000000',
+        notificationTemplate: '{seconds}',
+    });
+    adapter.setTimeout = (handler, delay) => {
+        requestedDelays.push(delay);
+        return setImmediate(handler);
+    };
+    adapter.clearTimeout = (handle) => clearTimeout(handle);
+    adapter.sendToAsync = async () => ({ result: 'ok' });
+    adapter.lastNotifiedExtraction = 1_000;
+
+    const single = [{ time: 2_000, extractionSeconds: 30, timeIso: '', doseMode: '', doseIndex: '' }];
+    await adapter.notifyAboutNewExtractions(single, {});
+    assert.deepEqual(requestedDelays, [], 'one message must not wait');
+
+    const batch = [
+        { time: 5_000, extractionSeconds: 30, timeIso: '', doseMode: '', doseIndex: '' },
+        { time: 4_000, extractionSeconds: 31, timeIso: '', doseMode: '', doseIndex: '' },
+        { time: 3_000, extractionSeconds: 32, timeIso: '', doseMode: '', doseIndex: '' },
+    ];
+    await adapter.notifyAboutNewExtractions(batch, {});
+    assert.equal(requestedDelays.length, 2, 'gaps sit between messages, not before the first');
+    assert.ok(requestedDelays.every((delay) => delay >= 1000));
+    assert.equal(adapter.states.get('notifications.lastNotified').val, 5_000);
+});
+
+test('an unload during state subscription prevents a new cloud client', async () => {
+    // subscribeStatesAsync yields, and onUnload can win that race. A client
+    // created afterwards would outlive the shutdown that already ran.
+    let created = 0;
+    clientFactory = () => {
+        created += 1;
+        return {};
+    };
+    const adapter = configuredAdapter();
+    adapter.subscribeStatesAsync = async () => {
+        adapter.stopping = true;
+    };
+
+    const started = await adapter.initializeConnection();
+
+    assert.equal(started, false);
+    assert.equal(created, 0, 'no cloud client may be built after unload started');
+    assert.equal(adapter.client, null);
+});
+
+test('an implausible future extraction cannot freeze the notification cursor', async () => {
+    // One entry dated years ahead would otherwise park lastNotified in the
+    // future and silence every real extraction after it.
+    const sent = [];
+    const adapter = configuredAdapter({
+        notificationsEnabled: true,
+        notificationService: 'telegram',
+        notificationInstance: 'telegram.0',
+        notificationTemplate: '{seconds}',
+    });
+    adapter.sendToAsync = async (instance, command, payload) => {
+        sent.push(payload);
+        return { result: 'ok' };
+    };
+    adapter.lastNotifiedExtraction = Date.now() - 60_000;
+
+    const future = Date.now() + 365 * 24 * 60 * 60 * 1000;
+    const real = Date.now() - 1_000;
+    await adapter.notifyAboutNewExtractions([
+        { time: future, extractionSeconds: 30, timeIso: '', doseMode: '', doseIndex: '' },
+        { time: real, extractionSeconds: 31, timeIso: '', doseMode: '', doseIndex: '' },
+    ], {});
+
+    assert.equal(sent.length, 1, 'only the plausible extraction is announced');
+    assert.equal(adapter.lastNotifiedExtraction, real, 'the cursor must not jump into the future');
+    assert.ok(adapter.states.get('notifications.lastNotified').val <= Date.now());
+});
+
+test('a stored cursor in the future is discarded on restart', async () => {
+    const adapter = configuredAdapter();
+    const future = Date.now() + 365 * 24 * 60 * 60 * 1000;
+    adapter.states.set('notifications.lastNotified', { val: future, ack: true });
+
+    await adapter.restorePersistedFlags();
+
+    assert.equal(adapter.lastNotifiedExtraction, null, 're-anchor instead of staying blocked');
+    assert.equal(adapter.states.get('notifications.lastNotified').val, 0);
 });

@@ -133,3 +133,27 @@ test('formatIsoTimestamp returns an empty string for unusable input', () => {
         assert.equal(formatIsoTimestamp(value), '');
     }
 });
+
+test('a non-empty list without a single usable entry is an incompatible answer', () => {
+    // An empty cloud list is a legitimate result - a machine that has not
+    // brewed yet. A list that carries entries none of which can be read is a
+    // changed format, and silently returning [] would wipe the last espresso
+    // and every slot as if the machine had never brewed.
+    assert.throws(
+        () => parseLastCoffees({ lastCoffees: [{ nope: 1 }, { time: 'not a date' }] }, 10),
+        /lastCoffees/,
+    );
+
+    // A genuinely empty list stays valid.
+    assert.deepEqual(parseLastCoffees({ lastCoffees: [] }, 10), []);
+
+    // Individual invalid entries are still skipped.
+    const mixed = parseLastCoffees({
+        lastCoffees: [
+            { nope: 1 },
+            coffee(),
+        ],
+    }, 10);
+    assert.equal(mixed.length, 1);
+    assert.equal(mixed[0].extractionSeconds, 38);
+});

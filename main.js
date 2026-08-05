@@ -8,7 +8,7 @@ const { format: formatUrl } = require('node:url');
 const utils = require('@iobroker/adapter-core');
 const { LaMarzoccoClient } = require('./lib/lamarzocco-client');
 const { parseCoffeeAndFlushCounter, parseLastCoffees } = require('./lib/statistics');
-const { buildMessage, buildNotification } = require('./lib/notifications');
+const { buildMessage, buildNotification, messageGapMs } = require('./lib/notifications');
 
 const RECONNECT_BASE_DELAY_MS = 15_000;
 const RECONNECT_MAX_DELAY_MS = 5 * 60_000;
@@ -31,6 +31,10 @@ const OBSOLETE_OBJECT_IDS = [
     'statistics.trendAvailable',
 ];
 const ERROR_TEXT_LIMIT = 200;
+// A cloud timestamp beyond this margin is not a shot that happened; it is a
+// clock or format problem. Announcing it would be wrong, and letting it move
+// the cursor would silence every genuine extraction after it.
+const EXTRACTION_FUTURE_TOLERANCE_MS = 60 * 60 * 1000;
 const HTTP_MAX_PENDING_COMMANDS = 8;
 const HTTP_REQUEST_TIMEOUT_MS = 15_000;
 const HTTP_RETRY_DELAY_MS = 15_000;
@@ -157,6 +161,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.reconnectTimer = null;
         this.httpServer = null;
         this.httpRetryTimer = null;
+        this.notificationGapTimer = null;
         this.httpStartPromise = null;
         this.pollInProgress = false;
         this.pollQueued = false;
@@ -170,7 +175,6 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.stopping = false;
         this.objectsReady = false;
         this.commandQueue = Promise.resolve();
-        this.modeQueue = Promise.resolve();
         this.modeTransactionsPending = 0;
 
         this.statisticsTimer = null;
@@ -185,6 +189,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // switched off overnight would otherwise fill the log.
         this.machineOfflineReported = false;
         this.partialDashboardReported = false;
+        // Set once the cloud accepted a restore command; cleared by the next
+        // dashboard, which either confirms the steam state or triggers a retry.
+        this.steamRestoreAwaitingConfirmation = false;
         this.lastMachineStatus = null;
         this.steamRestorePending = false;
         this.steamRestoreWaitsForPowerOn = false;
@@ -226,10 +233,28 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // while this adapter was offline.
         this.steamRestoreWaitsForPowerOn = false;
 
-        this.lastNotifiedExtraction = typeof notified?.val === 'number' && notified.val > 0
-            ? notified.val
-            : null;
+        const storedCursor = typeof notified?.val === 'number' && notified.val > 0 ? notified.val : null;
+        // A cursor in the future would block every later extraction for good,
+        // so it is dropped and re-anchored on the next statistics run.
+        const cursorIsPlausible = storedCursor !== null
+            && storedCursor <= Date.now() + EXTRACTION_FUTURE_TOLERANCE_MS;
+        this.lastNotifiedExtraction = cursorIsPlausible ? storedCursor : null;
+        if (storedCursor !== null && !cursorIsPlausible) {
+            this.log.warn('Der gespeicherte Benachrichtigungsstand lag in der Zukunft und wurde zurückgesetzt.');
+            await this.setStateAsync('notifications.lastNotified', 0, true);
+        }
         this.persistedFlagsRestored = true;
+
+        // The option can have been switched off while this adapter was down.
+        // The marker is then discarded rather than ignored: an ignored one
+        // would fire the moment the option is switched back on, long after the
+        // espresso session that armed it ended.
+        if (this.steamRestorePending && !this.readBooleanConfig('espressoRestoreSteam')) {
+            this.log.info(
+                'Die Dampf-Rückstellung ist deaktiviert; der gespeicherte Merker wurde verworfen.',
+            );
+            await this.setSteamRestorePending(false);
+        }
         return true;
     }
 
@@ -341,6 +366,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 await this.subscribeStatesAsync('control.*');
                 await this.subscribeStatesAsync('commands.*');
                 this.statesSubscribed = true;
+            }
+
+            // subscribeStatesAsync above yields to the event loop, so an unload
+            // can have started meanwhile. Creating a cloud client after that
+            // would build something onUnload has already stopped cleaning up.
+            if (this.stopping) {
+                return false;
             }
 
             if (!this.client) {
@@ -743,7 +775,18 @@ class LaMarzoccoAdapter extends utils.Adapter {
         if (power && this.steamRestorePending) {
             this.steamRestoreWaitsForPowerOn = false;
         }
-        if (!power && this.steamRestorePending && !this.steamRestoreWaitsForPowerOn) {
+        // The cloud only ever confirms that it accepted a command, never that
+        // the machine carried it out. The marker is therefore cleared by
+        // evidence: a later dashboard that actually reports steam as enabled.
+        if (this.steamRestorePending && this.steamRestoreAwaitingConfirmation && steamEnabled === true) {
+            this.steamRestoreAwaitingConfirmation = false;
+            if (await this.setSteamRestorePending(false)) {
+                this.log.info('Machine reached standby; the steam boiler is back on.');
+            }
+        } else if (!power && this.steamRestorePending && !this.steamRestoreWaitsForPowerOn) {
+            // A fresh observation without the desired state means the accepted
+            // command has not taken effect, so the next attempt is due.
+            this.steamRestoreAwaitingConfirmation = false;
             await this.restoreSteamAfterStandby();
         }
 
@@ -760,16 +803,24 @@ class LaMarzoccoAdapter extends utils.Adapter {
             updates.push(this.setStateAsync('control.steam', steamEnabled, true));
         }
         if (coffee) {
-            updates.push(
-                this.setStateAsync('status.coffeeBoilerStatus', String(coffee.status || ''), true),
-                this.setStateAsync('status.coffeeTargetTemperature', Number(coffee.targetTemperature) || 0, true),
-            );
+            updates.push(this.setStateAsync('status.coffeeBoilerStatus', String(coffee.status || ''), true));
+            // Absent means "not reported in this answer" and keeps the last
+            // reading; present but unusable is a changed format and has to
+            // surface rather than be written as a zero.
+            if (Object.hasOwn(coffee, 'targetTemperature')) {
+                const target = Number(coffee.targetTemperature);
+                if (!Number.isFinite(target)) {
+                    throw new Error('Dashboard-Antwort enthält eine ungültige Kaffeeboiler-Zieltemperatur.');
+                }
+                updates.push(this.setStateAsync('status.coffeeTargetTemperature', target, true));
+            }
         }
         if (steam) {
-            updates.push(
-                this.setStateAsync('status.steamBoilerStatus', String(steam.status || ''), true),
-                this.setStateAsync('status.steamLevel', String(steam.targetLevel || steam.targetTemperature || ''), true),
-            );
+            updates.push(this.setStateAsync('status.steamBoilerStatus', String(steam.status || ''), true));
+            const steamTarget = steam.targetLevel ?? steam.targetTemperature;
+            if (steamTarget !== undefined && steamTarget !== null && String(steamTarget) !== '') {
+                updates.push(this.setStateAsync('status.steamLevel', String(steamTarget), true));
+            }
         }
         if (heating !== null) {
             updates.push(this.setStateAsync('status.heating', heating, true));
@@ -844,7 +895,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             // Cappuccino is the normal state, espresso is a one-off: the steam
             // boiler comes back on by itself once the machine reaches standby.
             const withSteam = mode === 'cappuccino';
-            await this.executeControlCommand('power', true);
+            await this.runControlCommand('power', true);
             const restore = !withSteam && this.readBooleanConfig('espressoRestoreSteam');
             if (restore) {
                 // Arm and persist the safety net before switching steam off. If the
@@ -853,21 +904,23 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     waitForPowerOn: this.lastPowerState !== true,
                 });
             }
-            await this.executeControlCommand('steam', withSteam);
+            await this.runControlCommand('steam', withSteam);
             if (!restore) {
                 await this.setSteamRestorePending(false);
             }
             this.log.info(`Mode ${mode} activated${restore ? '; steam will be restored on standby' : ''}.`);
         };
 
-        // A mode spans power, marker persistence and steam. Serialising only
-        // the individual cloud commands lets two modes interleave and allows
-        // an older cappuccino transaction to clear a newer espresso marker.
-        const result = this.modeQueue.then(operation, operation);
+        // A mode spans power, marker persistence and steam. It shares the queue
+        // with single commands, so a direct steam request issued while this
+        // transaction waits for its power step runs after it and keeps the last
+        // word - the steps inside call runControlCommand and therefore do not
+        // wait for the queue this transaction already holds.
+        const result = this.commandQueue.then(operation, operation);
         const tracked = result.finally(() => {
             this.modeTransactionsPending = Math.max(0, this.modeTransactionsPending - 1);
         });
-        this.modeQueue = tracked.catch(() => {});
+        this.commandQueue = tracked.catch(() => {});
         return tracked;
     }
 
@@ -899,7 +952,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
     }
 
     restoreSteamAfterStandby() {
-        if (this.stopping || !this.steamRestorePending || this.modeTransactionsPending > 0) {
+        if (
+            this.stopping
+            || !this.steamRestorePending
+            || this.modeTransactionsPending > 0
+            || this.steamRestoreAwaitingConfirmation
+        ) {
             return Promise.resolve(false);
         }
         if (this.steamRestorePromise) {
@@ -909,15 +967,31 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const restoreGeneration = this.steamRestoreGeneration;
         const operation = Promise.resolve().then(async () => {
             try {
-                await this.executeControlCommand('steam', true);
-                const markerCleared = await this.setSteamRestorePending(false, {
-                    expectedGeneration: restoreGeneration,
+                // The decision belongs into the queue slot, not in front of it:
+                // between this call and its turn a mode transaction can take
+                // over the steam state, and switching steam on now would undo
+                // it. A changed generation means exactly that.
+                const sent = await this.enqueueCommand(async () => {
+                    if (
+                        this.stopping
+                        || !this.steamRestorePending
+                        || this.modeTransactionsPending > 0
+                        || this.steamRestoreGeneration !== restoreGeneration
+                    ) {
+                        return false;
+                    }
+                    await this.runControlCommand('steam', true);
+                    return true;
                 });
-                if (markerCleared) {
-                    this.log.info('Machine reached standby; the steam boiler was switched back on.');
-                } else {
-                    this.log.debug('A newer espresso session superseded the completed standby steam restore.');
+                if (!sent) {
+                    this.log.debug('A newer mode transaction superseded the pending standby steam restore.');
+                    return false;
                 }
+                // Accepted is not executed. The marker stays armed until a
+                // dashboard reports steam as enabled; until then this flag only
+                // keeps the same poll from sending the command twice.
+                this.steamRestoreAwaitingConfirmation = true;
+                this.log.debug('The standby steam restore was accepted by the cloud and awaits confirmation.');
                 return true;
             } catch (error) {
                 // The flag deliberately survives a failure: clearing it first
@@ -1150,11 +1224,39 @@ class LaMarzoccoAdapter extends utils.Adapter {
         return true;
     }
 
+    // Resolves false when the adapter is unloading. The timer belongs to the
+    // adapter, so js-controller clears it instead of finding a stray one.
+    waitBeforeNotification(delayMs) {
+        if (this.stopping) {
+            return Promise.resolve(false);
+        }
+        if (!Number.isFinite(delayMs) || delayMs <= 0) {
+            return Promise.resolve(true);
+        }
+        return new Promise((resolve) => {
+            this.notificationGapTimer = this.setTimeout(() => {
+                this.notificationGapTimer = null;
+                resolve(!this.stopping);
+            }, delayMs);
+            if (!this.notificationGapTimer) {
+                resolve(false);
+            }
+        });
+    }
+
     async notifyAboutNewExtractions(entries, counter) {
         if (this.stopping || !this.readBooleanConfig('notificationsEnabled')) {
             return false;
         }
-        const newest = entries[0] || null;
+        const horizon = Date.now() + EXTRACTION_FUTURE_TOLERANCE_MS;
+        const plausible = entries.filter((entry) => entry.time <= horizon);
+        if (plausible.length < entries.length) {
+            this.log.warn(
+                `${entries.length - plausible.length} Bezug/Bezüge mit einem Zeitstempel weit in der Zukunft `
+                + 'wurden für Benachrichtigungen ignoriert.',
+            );
+        }
+        const newest = plausible[0] || null;
         if (!newest) {
             return false;
         }
@@ -1169,7 +1271,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
         // Oldest first: progress is persisted after every single message, so a
         // failure in the middle cannot skip the extractions behind it.
-        const pending = entries
+        const pending = plausible
             .filter((entry) => entry.time > this.lastNotifiedExtraction)
             .sort((left, right) => left.time - right.time);
         if (pending.length === 0) {
@@ -1181,8 +1283,14 @@ class LaMarzoccoAdapter extends utils.Adapter {
             return false;
         }
         const machine = typeof machineState?.val === 'string' ? machineState.val : '';
-        for (const entry of pending) {
+        const service = String(this.config.notificationService || '');
+        for (const [index, entry] of pending.entries()) {
             if (this.stopping) {
+                return false;
+            }
+            // Only services that need it are slowed down, and only between
+            // messages - a single extraction never waits.
+            if (!await this.waitBeforeNotification(messageGapMs(service, index))) {
                 return false;
             }
             const text = buildMessage(this.config.notificationTemplate, {
@@ -1479,8 +1587,11 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
     }
 
-    executeControlCommand(control, desired) {
-        const operation = async () => {
+    // The cloud call itself, without queueing. Only a caller that already holds
+    // the command queue may use it directly - that is how a mode transaction
+    // runs its power and steam steps without waiting for the queue it occupies.
+    async runControlCommand(control, desired) {
+        {
             if (this.stopping || !this.client || !this.serialNumber) {
                 throw new Error('Adapter ist noch nicht bereit.');
             }
@@ -1498,8 +1609,17 @@ class LaMarzoccoAdapter extends utils.Adapter {
             if (!this.stopping) {
                 this.scheduleCommandRefresh();
             }
-        };
+        }
+    }
 
+    executeControlCommand(control, desired) {
+        return this.enqueueCommand(() => this.runControlCommand(control, desired));
+    }
+
+    // Every user-visible action - a single command as much as a whole mode -
+    // goes through this one queue, so a later request can never overtake an
+    // earlier one and decide the final state before it.
+    enqueueCommand(operation) {
         const result = this.commandQueue.then(operation, operation);
         this.commandQueue = result.catch(() => {});
         return result;
@@ -1868,6 +1988,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 this.commandRefreshTimer = null;
             }
             this.clearStatisticsTimers();
+            if (this.notificationGapTimer) {
+                this.clearTimeout(this.notificationGapTimer);
+                this.notificationGapTimer = null;
+            }
             // A pending cloud request would otherwise keep the process alive
             // for up to its full timeout, past the window js-controller grants
             // before it resorts to SIGKILL.

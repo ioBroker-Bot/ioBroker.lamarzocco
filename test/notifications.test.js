@@ -7,6 +7,7 @@ const {
     buildMessage,
     buildNotification,
     formatSeconds,
+    messageGapMs,
     supportedServices,
 } = require('../lib/notifications');
 
@@ -154,4 +155,20 @@ test('discord without a recipient explains what is missing', () => {
         () => buildNotification({ service: 'discord', instance: 'discord.0', text: 'fertig' }),
         /Discord/,
     );
+});
+
+test('only signal-cmb is spaced out, and never before the first message', () => {
+    // CallMeBot blocks a sender for 15 minutes when several messages arrive
+    // within one second, so a batch has to be paced - but a single extraction
+    // must not be delayed, and no other messenger is slowed down.
+    assert.equal(messageGapMs('signal-cmb', 0), 0);
+    assert.ok(messageGapMs('signal-cmb', 1) >= 1000);
+    assert.ok(messageGapMs('signal-cmb', 5) >= 1000);
+    assert.equal(messageGapMs('telegram', 1), 0);
+    assert.equal(messageGapMs('pushover', 3), 0);
+    assert.equal(messageGapMs('whatsapp-cmb', 1), 0);
+    // Robust against odd input rather than throwing inside the send loop.
+    assert.equal(messageGapMs('signal-cmb', -1), 0);
+    assert.equal(messageGapMs('signal-cmb', 1.5), 0);
+    assert.equal(messageGapMs(undefined, 1), 0);
 });

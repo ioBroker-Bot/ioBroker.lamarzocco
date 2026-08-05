@@ -1756,7 +1756,7 @@
         },
         "_de_push_p8": {
           "type": "staticText",
-          "text": "Den Text bestimmst du selbst. Voreingestellt ist: Espresso fertig: {seconds} s um {time} Uhr. In geschweiften Klammern stehen Platzhalter, die der Adapter ersetzt: {seconds} Extraktionsdauer, {time} Uhrzeit, {timeIso} volles Datum, {totalCoffee} und {totalFlush} die Gesamtzähler, {doseMode} der Dosiermodus, {machine} der Name der Maschine.",
+          "text": "Den Text bestimmst du selbst. Voreingestellt ist: ShotTimer: {seconds} s um {time} Uhr & {totalCoffee} Bezüge. In geschweiften Klammern stehen Platzhalter, die der Adapter ersetzt: {seconds} Extraktionsdauer, {time} Uhrzeit, {timeIso} volles Datum, {totalCoffee} und {totalFlush} die Gesamtzähler, {doseMode} der Dosiermodus, {machine} der Name der Maschine.",
           "hidden": "data.helpLanguage !== 'de'",
           "newLine": true,
           "xs": 12,
@@ -2956,7 +2956,7 @@
         },
         "_en_push_p8": {
           "type": "staticText",
-          "text": "You define the text yourself. The default is: Espresso fertig: {seconds} s um {time} Uhr. Placeholders in curly braces are replaced by the adapter: {seconds} extraction time, {time} clock time, {timeIso} full date, {totalCoffee} and {totalFlush} the counters, {doseMode} the dose mode, {machine} the machine name.",
+          "text": "You define the text yourself. The default is: ShotTimer: {seconds} s um {time} Uhr & {totalCoffee} Bezüge. Placeholders in curly braces are replaced by the adapter: {seconds} extraction time, {time} clock time, {timeIso} full date, {totalCoffee} and {totalFlush} the counters, {doseMode} the dose mode, {machine} the machine name.",
           "hidden": "data.helpLanguage !== 'en'",
           "newLine": true,
           "xs": 12,
@@ -4156,7 +4156,7 @@
         },
         "_it_push_p8": {
           "type": "staticText",
-          "text": "Il testo lo decidi tu. Predefinito: Espresso fertig: {seconds} s um {time} Uhr. Tra parentesi graffe ci sono i segnaposto che l'adapter sostituisce: {seconds} durata, {time} ora, {timeIso} data completa, {totalCoffee} e {totalFlush} i contatori, {doseMode} la modalità, {machine} il nome della macchina.",
+          "text": "Il testo lo decidi tu. Predefinito: ShotTimer: {seconds} s um {time} Uhr & {totalCoffee} Bezüge. Tra parentesi graffe ci sono i segnaposto che l'adapter sostituisce: {seconds} durata, {time} ora, {timeIso} data completa, {totalCoffee} e {totalFlush} i contatori, {doseMode} la modalità, {machine} il nome della macchina.",
           "hidden": "data.helpLanguage !== 'it'",
           "newLine": true,
           "xs": 12,
@@ -5356,7 +5356,7 @@
         },
         "_es_push_p8": {
           "type": "staticText",
-          "text": "El texto lo define usted. Por defecto: Espresso fertig: {seconds} s um {time} Uhr. Entre llaves van los marcadores que el adaptador sustituye: {seconds} duración, {time} hora, {timeIso} fecha completa, {totalCoffee} y {totalFlush} los contadores, {doseMode} el modo, {machine} el nombre de la máquina.",
+          "text": "El texto lo define usted. Por defecto: ShotTimer: {seconds} s um {time} Uhr & {totalCoffee} Bezüge. Entre llaves van los marcadores que el adaptador sustituye: {seconds} duración, {time} hora, {timeIso} fecha completa, {totalCoffee} y {totalFlush} los contadores, {doseMode} el modo, {machine} el nombre de la máquina.",
           "hidden": "data.helpLanguage !== 'es'",
           "newLine": true,
           "xs": 12,
@@ -6556,7 +6556,7 @@
         },
         "_fr_push_p8": {
           "type": "staticText",
-          "text": "Vous définissez le texte vous-même. Par défaut : Espresso fertig: {seconds} s um {time} Uhr. Entre accolades figurent les espaces réservés que l'adaptateur remplace : {seconds} durée, {time} heure, {timeIso} date complète, {totalCoffee} et {totalFlush} les compteurs, {doseMode} le mode, {machine} le nom de la machine.",
+          "text": "Vous définissez le texte vous-même. Par défaut : ShotTimer: {seconds} s um {time} Uhr & {totalCoffee} Bezüge. Entre accolades figurent les espaces réservés que l'adaptateur remplace : {seconds} durée, {time} heure, {timeIso} date complète, {totalCoffee} et {totalFlush} les compteurs, {doseMode} le mode, {machine} le nom de la machine.",
           "hidden": "data.helpLanguage !== 'fr'",
           "newLine": true,
           "xs": 12,

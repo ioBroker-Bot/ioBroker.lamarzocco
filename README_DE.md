@@ -139,7 +139,8 @@ Cappuccino ist der Normalzustand: Maschine an, Dampfboiler an. Der Espresso-Modu
 
 Sobald die Maschine anschließend in den Standby geht — von Hand, über die App oder automatisch — schaltet der Adapter den Dampfboiler von selbst wieder ein. Beim nächsten Start ist damit alles wie gewohnt, ohne dass du daran denken musst.
 
-`control.steamRestorePending` zeigt, ob eine solche Rückstellung aussteht; der Merker überlebt auch einen Neustart des Adapters. Abschalten lässt sich das Verhalten im Reiter **La Marzocco Cloud**.
+`control.steamRestorePending` zeigt, ob eine solche Rückstellung aussteht; der Merker überlebt auch einen Neustart des Adapters.
+Der Merker bleibt gesetzt, bis ein Dashboard den Dampfboiler wieder als eingeschaltet meldet. Die Cloud bestätigt immer nur, dass sie einen Befehl angenommen hat, nie dass die Maschine ihn ausgeführt hat — eine unbestätigte Rückstellung wird beim nächsten Standby erneut versucht statt stillschweigend verworfen. Abschalten lässt sich das Verhalten im Reiter **La Marzocco Cloud**.
 
 ## Statistiken
 

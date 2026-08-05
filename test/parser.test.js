@@ -226,3 +226,33 @@ test('an answer without any usable machine status still fails when the cloud cla
     await adapterOffline.applyDashboard({ connected: false, widgets: [] });
     assert.equal(adapterOffline.states.get('device.cloudConnected').val, false);
 });
+
+test('unreported boiler target values keep their last reading', () => {
+    // A partial answer must not invent a zero or an empty string: both would
+    // look like a real measurement in the object list and in charts.
+    const adapter = createAdapter();
+    adapter.states.set('status.coffeeTargetTemperature', { val: 93, ack: true });
+    adapter.states.set('status.steamLevel', { val: 'Level2', ack: true });
+
+    return adapter.applyDashboard({
+        widgets: [
+            { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'PoweredOn' } },
+            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready' } },
+            { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready' } },
+        ],
+    }).then(() => {
+        assert.equal(adapter.states.get('status.coffeeTargetTemperature').val, 93);
+        assert.equal(adapter.states.get('status.steamLevel').val, 'Level2');
+        // What the answer does contain is applied as usual.
+        assert.equal(adapter.states.get('status.coffeeBoilerStatus').val, 'Ready');
+    });
+});
+
+test('a present but unusable target temperature is an error, not a zero', async () => {
+    const adapter = createAdapter();
+    const dashboard = dashboardFixture();
+    dashboard.widgets[1].output = { enabled: true, status: 'Ready', targetTemperature: 'warm' };
+
+    await assert.rejects(adapter.applyDashboard(dashboard), /Kaffeeboiler/);
+    assert.equal(adapter.states.has('status.coffeeTargetTemperature'), false);
+});

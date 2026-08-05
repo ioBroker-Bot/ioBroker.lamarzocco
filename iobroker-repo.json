@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.6.4",
+    "version": "0.6.5",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.6.4": {
-        "de": "Nur noch das Maschinenstatus-Widget ist Pflicht. Eine Maschine im Standby liefert keine Boiler-Daten, was 0.6.3 weiterhin als fehlgeschlagene Statusabfrage gemeldet hat; die betroffenen Datenpunkte behalten jetzt ihren letzten Wert, während alles Gelieferte übernommen wird.",
-        "en": "Only the machine status widget is required now. A machine resting in standby delivers no boiler telemetry, which 0.6.3 still reported as a failed status poll; the affected states now keep their last reading while everything the cloud does report is applied.",
-        "es": "Solo el widget de estado de la máquina sigue siendo obligatorio. Una máquina en espera no entrega telemetría de las calderas, algo que 0.6.3 seguía notificando como consulta de estado fallida; los estados afectados conservan ahora su último valor y se aplica todo lo que la nube sí informa.",
-        "fr": "Seul le widget d'état de la machine reste obligatoire. Une machine en veille ne fournit pas de télémétrie des chaudières, ce que la 0.6.3 signalait encore comme interrogation d'état échouée ; les états concernés conservent désormais leur dernière valeur et tout ce que le cloud transmet est appliqué.",
-        "it": "Solo il widget dello stato macchina resta obbligatorio. Una macchina in standby non fornisce telemetria delle caldaie, cosa che la 0.6.3 segnalava ancora come interrogazione di stato fallita; gli stati interessati mantengono ora l'ultimo valore e tutto ciò che il cloud comunica viene applicato.",
-        "nl": "Alleen het machinestatus-widget is nog verplicht. Een machine in stand-by levert geen boilergegevens, wat 0.6.3 nog als mislukte statusopvraging meldde; de betrokken datapunten behouden nu hun laatste waarde en alles wat de cloud wel meldt wordt overgenomen.",
-        "pl": "Wymagany jest już tylko widżet stanu ekspresu. Ekspres w stanie czuwania nie przekazuje danych bojlerów, co wersja 0.6.3 nadal zgłaszała jako nieudane odpytanie stanu; objęte stany zachowują teraz ostatnią wartość, a wszystko, co chmura przekazuje, jest stosowane.",
-        "pt": "Apenas o widget de estado da máquina passa a ser obrigatório. Uma máquina em espera não fornece telemetria das caldeiras, o que a 0.6.3 ainda comunicava como consulta de estado falhada; os estados afetados mantêm agora o último valor e tudo o que a nuvem comunica é aplicado.",
-        "ru": "Обязательным остаётся только виджет состояния машины. Кофемашина в режиме ожидания не передаёт данные бойлеров, что версия 0.6.3 всё ещё считала неудачным опросом; затронутые объекты теперь сохраняют последнее значение, а всё переданное облаком применяется.",
-        "uk": "Обов’язковим лишається лише віджет стану кавомашини. Машина в режимі очікування не передає дані бойлерів, що версія 0.6.3 усе ще повідомляла як невдале опитування стану; відповідні об’єкти тепер зберігають останнє значення, а все передане хмарою застосовується.",
-        "zh-cn": "现在只有机器状态部件是必需的。处于待机状态的咖啡机不会提供锅炉数据，而 0.6.3 仍将其报告为状态查询失败；受影响的数据点现在保留最后的数值，云端确实提供的内容则照常写入。"
+      "0.6.5": {
+        "de": "Modi und Einzelbefehle teilen sich jetzt eine Warteschlange, sodass ein während eines Modus abgesetzter Befehl den Endzustand bestimmt. Eine ausstehende Dampf-Rückstellung wird erst gelöscht, wenn ein Dashboard den Dampf tatsächlich als an meldet, eine deaktivierte Option verwirft einen gespeicherten Merker, nicht gemeldete Boiler-Zielwerte behalten ihren letzten Wert, und Signal-CMB-Nachrichten werden entzerrt.",
+        "en": "Modes and single commands now share one queue, so a command issued during a mode decides the final state. A pending steam restore is only cleared once a dashboard actually reports steam as on, a disabled option discards a stored marker, unreported boiler targets keep their last reading, and Signal-CMB messages are paced.",
+        "es": "Los modos y los comandos individuales comparten ahora una cola, de modo que un comando emitido durante un modo decide el estado final. Una restauración de vapor pendiente solo se borra cuando un panel informa realmente del vapor como encendido, una opción desactivada descarta un marcador guardado, los valores de caldera no informados conservan su última lectura y los mensajes de Signal-CMB se espacian.",
+        "fr": "Les modes et les commandes isolées partagent désormais une file, si bien qu'une commande émise pendant un mode décide de l'état final. Un rétablissement de vapeur en attente n'est effacé que lorsqu'un tableau de bord signale réellement la vapeur comme active, une option désactivée écarte un marqueur enregistré, les valeurs de chaudière non transmises conservent leur dernière lecture et les messages Signal-CMB sont espacés.",
+        "it": "Le modalità e i singoli comandi condividono ora una coda, così un comando impartito durante una modalità determina lo stato finale. Un ripristino del vapore in sospeso viene cancellato solo quando una dashboard segnala davvero il vapore come attivo, un'opzione disattivata scarta un marcatore salvato, i valori delle caldaie non comunicati mantengono l'ultima lettura e i messaggi Signal-CMB vengono distanziati.",
+        "nl": "Modi en losse opdrachten delen nu één wachtrij, zodat een opdracht tijdens een modus de eindtoestand bepaalt. Een openstaand stoomherstel wordt pas gewist wanneer een dashboard stoom werkelijk als aan meldt, een uitgeschakelde optie verwerpt een opgeslagen markering, niet-gemelde boilerwaarden behouden hun laatste stand en Signal-CMB-berichten worden gespreid.",
+        "pl": "Tryby i pojedyncze polecenia korzystają teraz z jednej kolejki, więc polecenie wydane w trakcie trybu decyduje o stanie końcowym. Oczekujące przywrócenie pary jest kasowane dopiero wtedy, gdy pulpit rzeczywiście zgłosi parę jako włączoną, wyłączona opcja odrzuca zapisany znacznik, niezgłoszone wartości bojlerów zachowują ostatni odczyt, a wiadomości Signal-CMB są rozłożone w czasie.",
+        "pt": "Os modos e os comandos individuais partilham agora uma fila, pelo que um comando dado durante um modo determina o estado final. Uma reposição de vapor pendente só é limpa quando um painel comunica efetivamente o vapor como ligado, uma opção desativada descarta um marcador guardado, os valores de caldeira não comunicados mantêm a última leitura e as mensagens Signal-CMB são espaçadas.",
+        "ru": "Режимы и отдельные команды теперь используют одну очередь, поэтому команда, отданная во время режима, определяет конечное состояние. Ожидающее восстановление пара сбрасывается только после того, как панель действительно сообщит о включённом паре; отключённая опция удаляет сохранённую метку; непереданные значения бойлеров сохраняют последнее показание, а сообщения Signal-CMB разносятся по времени.",
+        "uk": "Режими та окремі команди тепер використовують одну чергу, тож команда, віддана під час режиму, визначає кінцевий стан. Очікуване відновлення пари скидається лише тоді, коли панель справді повідомляє про ввімкнену пару; вимкнена опція відкидає збережену позначку; неповідомлені значення бойлерів зберігають останні показання, а повідомлення Signal-CMB рознесені в часі.",
+        "zh-cn": "模式与单条指令现在共用一个队列，因此在模式执行期间发出的指令将决定最终状态。待处理的蒸汽恢复只有在面板确实报告蒸汽已开启后才会清除；关闭该选项会丢弃已保存的标记；未上报的锅炉目标值保留最后一次读数；Signal-CMB 消息之间会拉开间隔。"
       }
     },
     "desc": {
