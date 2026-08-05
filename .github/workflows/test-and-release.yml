@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: ioBroker/testing-action-check@v1
         with:
-          node-version: '22.x'
+          node-version: '24.x'
           lint: true
       - run: npm pack --dry-run
 
@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version:
+        node-version: [22.x, 24.x]
           - '22.x'
           - '24.x'
         os:
