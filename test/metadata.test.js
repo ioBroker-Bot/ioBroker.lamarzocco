@@ -243,7 +243,10 @@ test('the CI workflow uses ioBroker checks and a guarded release job', () => {
     assert.match(workflow, /^permissions:\n {2}contents: read$/m, 'the workflow default stays read-only');
 
     const secretsUsed = [...workflow.matchAll(/secrets\.([A-Z_]+)/g)].map((match) => match[1]);
-    assert.deepEqual([...new Set(secretsUsed)].sort(), ['GITHUB_TOKEN', 'NPM_TOKEN']);
+    // No npm token: publishing authenticates through OIDC trusted publishing,
+    // and a token would suppress the provenance signature.
+    assert.deepEqual([...new Set(secretsUsed)].sort(), ['GITHUB_TOKEN']);
+    assert.doesNotMatch(workflow, /^\s*npm-token:/m, 'a token parameter would suppress provenance');
 
     // The deploy job may not run before the tests it depends on.
     const deploySection = workflow.slice(workflow.indexOf('  deploy:'));

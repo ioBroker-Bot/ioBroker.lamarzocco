@@ -82,6 +82,9 @@ jobs:
     steps:
       - uses: ioBroker/testing-action-deploy@v1
         with:
-          node-version: '22.x'
-          npm-token: ${{ secrets.NPM_TOKEN }}
+          # Node 24 is the minimum the repository checker accepts for a release.
+          node-version: '24.x'
+          # No npm-token on purpose: the package uses npm trusted publishing,
+          # which authenticates through the OIDC token above. A token here would
+          # take precedence and suppress the provenance signature.
           github-token: ${{ secrets.GITHUB_TOKEN }}
