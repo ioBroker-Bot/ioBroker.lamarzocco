@@ -297,6 +297,10 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 The complete history is in [CHANGELOG.md](CHANGELOG.md).
 
+
+### **WORK IN PROGRESS**
+- (ioBroker-Bot) Adapter requires admin >= 7.8.23 now.
+
 ### 0.7.1 (2026-08-05)
 
 - The token refresh margin is derived from a single clock reading, so it no longer varies with how busy the machine is.
