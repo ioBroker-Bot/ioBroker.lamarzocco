@@ -218,7 +218,7 @@ test('README.md meets what the ioBroker adapter checker requires of it', () => {
     assert.match(readmeDe, /\[English\]\(README\.md\)/);
 });
 
-test('the CI workflow uses ioBroker checks without publishing or secrets', () => {
+test('the CI workflow uses ioBroker checks and a guarded release job', () => {
     const workflow = fs.readFileSync(
         path.join(adapterDir, '.github', 'workflows', 'test-and-release.yml'),
         'utf8',
@@ -232,9 +232,24 @@ test('the CI workflow uses ioBroker checks without publishing or secrets', () =>
         assert.match(workflow, new RegExp(os));
     }
     assert.match(workflow, /npm pack --dry-run/);
-    assert.doesNotMatch(workflow, /\bnpm publish\b/);
-    assert.doesNotMatch(workflow, /\bsecrets\./);
-    assert.doesNotMatch(workflow, /\bdeploy:/);
+
+    // Publishing from CI is what produces npm provenance, but it has to stay
+    // fenced in: a tag, green checks before it, scoped permissions, and no
+    // secret beyond the two the release needs.
+    assert.match(workflow, /^ {2}deploy:$/m);
+    assert.match(workflow, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+    assert.match(workflow, /ioBroker\/testing-action-deploy@v1/);
+    assert.match(workflow, /id-token: write/, 'provenance needs the OIDC token');
+    assert.match(workflow, /^permissions:\n {2}contents: read$/m, 'the workflow default stays read-only');
+
+    const secretsUsed = [...workflow.matchAll(/secrets\.([A-Z_]+)/g)].map((match) => match[1]);
+    assert.deepEqual([...new Set(secretsUsed)].sort(), ['GITHUB_TOKEN', 'NPM_TOKEN']);
+
+    // The deploy job may not run before the tests it depends on.
+    const deploySection = workflow.slice(workflow.indexOf('  deploy:'));
+    for (const dependency of ['check-and-lint', 'adapter-tests']) {
+        assert.match(deploySection, new RegExp(`- ${dependency}`), `deploy must wait for ${dependency}`);
+    }
 });
 
 test('the package lock is in sync with the package version', () => {

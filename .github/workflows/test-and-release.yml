@@ -65,3 +65,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:integration:min
+
+  deploy:
+    # Runs only for a version tag, and only when every check before it passed.
+    # Publishing from CI is also what produces npm provenance, which a laptop
+    # publish cannot: the signature attests which workflow built the package.
+    needs:
+      - check-and-lint
+      - adapter-tests
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      # Scoped to this job: the workflow itself stays read-only.
+      contents: write
+      id-token: write
+    steps:
+      - uses: ioBroker/testing-action-deploy@v1
+        with:
+          node-version: '22.x'
+          npm-token: ${{ secrets.NPM_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}

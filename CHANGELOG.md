@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## Unveröffentlicht
+
+- CI only: a guarded `deploy` job publishes a version tag from GitHub Actions. It waits for the checks and the adapter matrix, runs only for `refs/tags/v*`, and its write permissions are scoped to that one job. Publishing from CI is also what produces npm provenance, which a publish from a laptop cannot provide. Requires an npm automation token stored as the repository secret `NPM_TOKEN`.
+
 ## 0.7.1 (2026-08-05)
 
 - The token refresh margin is derived from a single clock reading. `setTokens` read the clock twice — once for the expiry and once for the margin — so the milliseconds in between shrank the value. A two minute token yielded 30000 on a fast machine and 29999 on a slow one. Nothing depended on the difference in practice, but it made the margin depend on how busy the machine happened to be, and it turned the Windows CI run red.
