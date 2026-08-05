@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.6.5",
+    "version": "0.6.6",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.6.5": {
-        "de": "Modi und Einzelbefehle teilen sich jetzt eine Warteschlange, sodass ein während eines Modus abgesetzter Befehl den Endzustand bestimmt. Eine ausstehende Dampf-Rückstellung wird erst gelöscht, wenn ein Dashboard den Dampf tatsächlich als an meldet, eine deaktivierte Option verwirft einen gespeicherten Merker, nicht gemeldete Boiler-Zielwerte behalten ihren letzten Wert, und Signal-CMB-Nachrichten werden entzerrt.",
-        "en": "Modes and single commands now share one queue, so a command issued during a mode decides the final state. A pending steam restore is only cleared once a dashboard actually reports steam as on, a disabled option discards a stored marker, unreported boiler targets keep their last reading, and Signal-CMB messages are paced.",
-        "es": "Los modos y los comandos individuales comparten ahora una cola, de modo que un comando emitido durante un modo decide el estado final. Una restauración de vapor pendiente solo se borra cuando un panel informa realmente del vapor como encendido, una opción desactivada descarta un marcador guardado, los valores de caldera no informados conservan su última lectura y los mensajes de Signal-CMB se espacian.",
-        "fr": "Les modes et les commandes isolées partagent désormais une file, si bien qu'une commande émise pendant un mode décide de l'état final. Un rétablissement de vapeur en attente n'est effacé que lorsqu'un tableau de bord signale réellement la vapeur comme active, une option désactivée écarte un marqueur enregistré, les valeurs de chaudière non transmises conservent leur dernière lecture et les messages Signal-CMB sont espacés.",
-        "it": "Le modalità e i singoli comandi condividono ora una coda, così un comando impartito durante una modalità determina lo stato finale. Un ripristino del vapore in sospeso viene cancellato solo quando una dashboard segnala davvero il vapore come attivo, un'opzione disattivata scarta un marcatore salvato, i valori delle caldaie non comunicati mantengono l'ultima lettura e i messaggi Signal-CMB vengono distanziati.",
-        "nl": "Modi en losse opdrachten delen nu één wachtrij, zodat een opdracht tijdens een modus de eindtoestand bepaalt. Een openstaand stoomherstel wordt pas gewist wanneer een dashboard stoom werkelijk als aan meldt, een uitgeschakelde optie verwerpt een opgeslagen markering, niet-gemelde boilerwaarden behouden hun laatste stand en Signal-CMB-berichten worden gespreid.",
-        "pl": "Tryby i pojedyncze polecenia korzystają teraz z jednej kolejki, więc polecenie wydane w trakcie trybu decyduje o stanie końcowym. Oczekujące przywrócenie pary jest kasowane dopiero wtedy, gdy pulpit rzeczywiście zgłosi parę jako włączoną, wyłączona opcja odrzuca zapisany znacznik, niezgłoszone wartości bojlerów zachowują ostatni odczyt, a wiadomości Signal-CMB są rozłożone w czasie.",
-        "pt": "Os modos e os comandos individuais partilham agora uma fila, pelo que um comando dado durante um modo determina o estado final. Uma reposição de vapor pendente só é limpa quando um painel comunica efetivamente o vapor como ligado, uma opção desativada descarta um marcador guardado, os valores de caldeira não comunicados mantêm a última leitura e as mensagens Signal-CMB são espaçadas.",
-        "ru": "Режимы и отдельные команды теперь используют одну очередь, поэтому команда, отданная во время режима, определяет конечное состояние. Ожидающее восстановление пара сбрасывается только после того, как панель действительно сообщит о включённом паре; отключённая опция удаляет сохранённую метку; непереданные значения бойлеров сохраняют последнее показание, а сообщения Signal-CMB разносятся по времени.",
-        "uk": "Режими та окремі команди тепер використовують одну чергу, тож команда, віддана під час режиму, визначає кінцевий стан. Очікуване відновлення пари скидається лише тоді, коли панель справді повідомляє про ввімкнену пару; вимкнена опція відкидає збережену позначку; неповідомлені значення бойлерів зберігають останні показання, а повідомлення Signal-CMB рознесені в часі.",
-        "zh-cn": "模式与单条指令现在共用一个队列，因此在模式执行期间发出的指令将决定最终状态。待处理的蒸汽恢复只有在面板确实报告蒸汽已开启后才会清除；关闭该选项会丢弃已保存的标记；未上报的锅炉目标值保留最后一次读数；Signal-CMB 消息之间会拉开间隔。"
+      "0.6.6": {
+        "de": "Eine angenommene, aber noch unbestätigte Dampf-Rückstellung wird höchstens einmal pro Abfrageintervall wiederholt. Die vorgezogene Kontrollabfrage nach einem Befehl sah teils noch den alten Zustand und löste dadurch mehrere Befehle in Sekunden aus; die Bestätigung selbst wird nie verzögert.",
+        "en": "A steam restore that was accepted but not yet confirmed is retried at most once per poll interval. The quick verification poll after a command could still see the old state and triggered a burst of commands within seconds; the confirmation itself is never delayed.",
+        "es": "Una restauración de vapor aceptada pero aún no confirmada se reintenta como máximo una vez por intervalo de consulta. La consulta de verificación inmediata tras un comando podía seguir viendo el estado anterior y provocaba varios comandos en segundos; la confirmación nunca se retrasa.",
+        "fr": "Un rétablissement de vapeur accepté mais pas encore confirmé n'est réessayé qu'une fois par intervalle d'interrogation. L'interrogation de contrôle anticipée après une commande pouvait encore voir l'ancien état et déclenchait plusieurs commandes en quelques secondes ; la confirmation n'est jamais retardée.",
+        "it": "Un ripristino del vapore accettato ma non ancora confermato viene ritentato al massimo una volta per intervallo di interrogazione. L'interrogazione di verifica anticipata dopo un comando poteva vedere ancora il vecchio stato e provocava più comandi in pochi secondi; la conferma non viene mai ritardata.",
+        "nl": "Een geaccepteerd maar nog niet bevestigd stoomherstel wordt hoogstens eenmaal per opvraaginterval herhaald. De snelle controleopvraging na een opdracht zag soms nog de oude toestand en veroorzaakte binnen seconden meerdere opdrachten; de bevestiging zelf wordt nooit vertraagd.",
+        "pl": "Przyjęte, lecz jeszcze niepotwierdzone przywrócenie pary jest ponawiane najwyżej raz na interwał odpytywania. Przyspieszone odpytanie kontrolne po poleceniu widywało jeszcze stary stan i wywoływało kilka poleceń w ciągu sekund; samo potwierdzenie nigdy nie jest opóźniane.",
+        "pt": "Uma reposição de vapor aceite mas ainda não confirmada é repetida no máximo uma vez por intervalo de consulta. A consulta de verificação imediata após um comando podia ainda ver o estado antigo e desencadeava vários comandos em segundos; a confirmação nunca é atrasada.",
+        "ru": "Принятое, но ещё не подтверждённое восстановление пара повторяется не чаще одного раза за интервал опроса. Ускоренный контрольный опрос после команды иногда ещё видел прежнее состояние и вызывал серию команд за секунды; само подтверждение при этом не задерживается.",
+        "uk": "Прийняте, але ще не підтверджене відновлення пари повторюється щонайбільше раз на інтервал опитування. Пришвидшене контрольне опитування після команди інколи ще бачило старий стан і спричиняло кілька команд за секунди; саме підтвердження ніколи не затримується.",
+        "zh-cn": "已被接受但尚未确认的蒸汽恢复，最多每个轮询周期重试一次。指令之后的快速核查轮询有时仍会读到旧状态，从而在数秒内触发多条指令；确认本身不会因此延迟。"
       }
     },
     "desc": {

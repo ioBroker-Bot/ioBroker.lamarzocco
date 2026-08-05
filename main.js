@@ -192,6 +192,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // Set once the cloud accepted a restore command; cleared by the next
         // dashboard, which either confirms the steam state or triggers a retry.
         this.steamRestoreAwaitingConfirmation = false;
+        this.lastSteamRestoreAttempt = 0;
         this.lastMachineStatus = null;
         this.steamRestorePending = false;
         this.steamRestoreWaitsForPowerOn = false;
@@ -614,11 +615,15 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.log.info(`Using ${model || 'La Marzocco'} (${serialNumber}).`);
     }
 
+    pollIntervalSeconds() {
+        return Math.max(15, Math.min(600, Number(this.config.pollInterval) || 30));
+    }
+
     schedulePolling() {
         if (this.stopping) {
             return;
         }
-        const intervalSeconds = Math.max(15, Math.min(600, Number(this.config.pollInterval) || 30));
+        const intervalSeconds = this.pollIntervalSeconds();
         if (this.pollTimer) {
             this.clearInterval(this.pollTimer);
         }
@@ -784,9 +789,16 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 this.log.info('Machine reached standby; the steam boiler is back on.');
             }
         } else if (!power && this.steamRestorePending && !this.steamRestoreWaitsForPowerOn) {
-            // A fresh observation without the desired state means the accepted
-            // command has not taken effect, so the next attempt is due.
-            this.steamRestoreAwaitingConfirmation = false;
+            // A sent command schedules a verification poll a few seconds later.
+            // That poll can still see the old state because the machine has not
+            // caught up yet, and retrying on it would fire a burst of commands
+            // at an interface that may enforce a request limit. A retry
+            // therefore waits one poll interval; the confirmation above stays
+            // free to arrive at any time.
+            const sinceLastAttempt = Date.now() - this.lastSteamRestoreAttempt;
+            if (sinceLastAttempt >= this.pollIntervalSeconds() * 1000) {
+                this.steamRestoreAwaitingConfirmation = false;
+            }
             await this.restoreSteamAfterStandby();
         }
 
@@ -980,6 +992,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     ) {
                         return false;
                     }
+                    this.lastSteamRestoreAttempt = Date.now();
                     await this.runControlCommand('steam', true);
                     return true;
                 });

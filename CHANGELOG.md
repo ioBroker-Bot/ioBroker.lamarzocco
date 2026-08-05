@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.6 (2026-08-05)
+
+Observed on a real machine right after 0.6.5 went out.
+
+- A steam restore that the cloud accepted but has not confirmed yet is retried at most once per poll interval. Every command schedules a quick verification poll a few seconds later; that poll could still see the machine in its old state, which triggered the next attempt immediately — two commands within three seconds in the observed run, and potentially more if the machine takes longer. The confirmation itself is unaffected and still ends the restore as soon as a dashboard reports the steam boiler as on.
+
 ## 0.6.5 (2026-08-05)
 
 Result of an external review. Concurrency and persistence hardening; no configuration or state was removed.

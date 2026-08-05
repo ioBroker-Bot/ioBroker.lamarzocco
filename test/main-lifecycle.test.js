@@ -2934,3 +2934,33 @@ test('a stored cursor in the future is discarded on restart', async () => {
     assert.equal(adapter.lastNotifiedExtraction, null, 're-anchor instead of staying blocked');
     assert.equal(adapter.states.get('notifications.lastNotified').val, 0);
 });
+
+test('a restore retry waits one poll interval instead of chasing the verification poll', async () => {
+    // Observed in the field: a sent command schedules a quick verification
+    // poll, that poll still saw steam off, and the retry fired three seconds
+    // after the first command.
+    const client = modeClient();
+    const adapter = configuredAdapter({ espressoRestoreSteam: true, pollInterval: 30 });
+    await adapter.onReady();
+    client.commands.length = 0;
+    await adapter.setSteamRestorePending(true);
+
+    await adapter.applyDashboard(standbyDashboard());
+    assert.equal(client.commands.length, 1, 'the first standby sends the restore');
+
+    // The verification poll arrives seconds later and still shows steam off.
+    await adapter.applyDashboard(standbyDashboard());
+    await adapter.applyDashboard(standbyDashboard());
+    assert.equal(client.commands.length, 1, 'no burst while the machine catches up');
+    assert.equal(adapter.steamRestorePending, true);
+
+    // One poll interval later a genuine retry is due.
+    adapter.lastSteamRestoreAttempt -= 31_000;
+    await adapter.applyDashboard(standbyDashboard());
+    assert.equal(client.commands.length, 2, 'the retry happens once the interval has passed');
+
+    // The confirmation is never delayed by the brake.
+    await adapter.applyDashboard(standbyDashboard({ steamEnabled: true }));
+    assert.equal(adapter.steamRestorePending, false);
+    assert.equal(client.commands.length, 2);
+});

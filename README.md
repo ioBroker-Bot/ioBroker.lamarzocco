@@ -295,6 +295,10 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 The complete history is in [CHANGELOG.md](CHANGELOG.md).
 
+### 0.6.6 (2026-08-05)
+
+- A steam restore that was accepted but not yet confirmed is retried at most once per poll interval. The quick verification poll after a command could still see the old machine state and triggered a burst of commands within seconds. The confirmation is never delayed by this.
+
 ### 0.6.5 (2026-08-05)
 
 Result of an external review. Concurrency and persistence hardening.
