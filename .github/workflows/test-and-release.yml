@@ -13,12 +13,13 @@ on:
 permissions:
   contents: read
 
+# The shape the ioBroker repository checker expects (E3009). Note the
+# consequence: requesting a re-run while a run for the same ref is still going
+# cancels that run, because the request counts as the newer one. Tags are a
+# separate ref and therefore never cancelled by a push to main.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # Superseded pull request runs may be dropped. A run on main or on a tag must
-  # not be: cancelling it loses the very evidence a release depends on, and a
-  # re-run request would kill the run it is meant to repeat.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check-and-lint:
