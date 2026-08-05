@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.6.7",
+    "version": "0.7.0",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.6.7": {
-        "de": "Nur Dokumentation: Ein historischer Changelog-Eintrag zu den Copyright-Metadaten wurde neu formuliert. Am Code hat sich nichts geändert.",
-        "en": "Documentation only: a historical changelog entry about the copyright metadata was reworded. No code changed.",
-        "es": "Solo documentación: se ha reformulado una entrada histórica del registro de cambios sobre los metadatos de copyright. El código no ha cambiado.",
-        "fr": "Documentation uniquement : une entrée historique du journal des modifications concernant les métadonnées de copyright a été reformulée. Le code est inchangé.",
-        "it": "Solo documentazione: una voce storica del changelog sui metadati di copyright è stata riformulata. Il codice non è cambiato.",
-        "nl": "Alleen documentatie: een historische changelog-vermelding over de auteursrechtmetadata is anders geformuleerd. Aan de code is niets veranderd.",
-        "pl": "Tylko dokumentacja: przeredagowano historyczny wpis w dzienniku zmian dotyczący metadanych praw autorskich. Kod pozostał bez zmian.",
-        "pt": "Apenas documentação: uma entrada histórica do changelog sobre os metadados de direitos de autor foi reformulada. O código não mudou.",
-        "ru": "Только документация: переформулирована историческая запись журнала изменений о метаданных авторского права. Код не менялся.",
-        "uk": "Лише документація: переформульовано історичний запис журналу змін про метадані авторського права. Код не змінювався.",
-        "zh-cn": "仅文档改动：重新表述了变更日志中一条关于版权元数据的历史条目，代码未作任何更改。"
+      "0.7.0": {
+        "de": "Ein Schaltbefehl gilt nicht mehr als erfolgreich, nur weil die Cloud ihn angenommen hat. Die Steuerungs-Datenpunkte behalten den von der Maschine gemeldeten Wert, bis ein Dashboard den gewünschten Zustand zeigt; ein wirkungsloser Befehl wird in commands.lastResult und info.lastError gemeldet. Benachrichtigungen werden nicht mehr von der Anzahl der Anzeige-Slots begrenzt, veraltete Statistik-Verfügbarkeitsflags werden beim Start korrigiert, und ein HTTP-Konfigurationsfehler überlebt eine erfolgreiche Statusabfrage.",
+        "en": "A switching command is no longer reported as success just because the cloud accepted it. The control states keep the machine's own reading until a dashboard shows the requested value; a command that never takes effect is reported in commands.lastResult and info.lastError. Notifications are no longer limited by the display slots, stale statistics availability flags are corrected on start, and an HTTP configuration error survives a successful poll.",
+        "es": "Un comando de conmutación ya no cuenta como correcto solo porque la nube lo haya aceptado. Los estados de control conservan la lectura de la máquina hasta que un panel muestre el valor solicitado; un comando sin efecto se informa en commands.lastResult e info.lastError. Las notificaciones ya no están limitadas por las ranuras de visualización, las banderas de disponibilidad obsoletas se corrigen al iniciar y un error de configuración HTTP sobrevive a una consulta correcta.",
+        "fr": "Une commande de commutation n'est plus considérée comme réussie du seul fait que le cloud l'a acceptée. Les états de commande conservent la lecture de la machine jusqu'à ce qu'un tableau de bord affiche la valeur demandée ; une commande sans effet est signalée dans commands.lastResult et info.lastError. Les notifications ne sont plus limitées par les emplacements d'affichage, les indicateurs de disponibilité obsolètes sont corrigés au démarrage, et une erreur de configuration HTTP survit à une interrogation réussie.",
+        "it": "Un comando di commutazione non conta più come riuscito solo perché il cloud lo ha accettato. Gli stati di controllo mantengono la lettura della macchina finché una dashboard non mostra il valore richiesto; un comando senza effetto viene segnalato in commands.lastResult e info.lastError. Le notifiche non sono più limitate dagli slot di visualizzazione, i flag di disponibilità obsoleti vengono corretti all'avvio e un errore di configurazione HTTP sopravvive a un'interrogazione riuscita.",
+        "nl": "Een schakelopdracht geldt niet meer als geslaagd alleen omdat de cloud haar heeft aangenomen. De besturingsdatapunten houden de meting van de machine tot een dashboard de gevraagde waarde toont; een opdracht zonder effect wordt gemeld in commands.lastResult en info.lastError. Meldingen worden niet langer begrensd door de weergaveplekken, verouderde beschikbaarheidsvlaggen worden bij het starten gecorrigeerd, en een HTTP-configuratiefout overleeft een geslaagde opvraging.",
+        "pl": "Polecenie przełączenia nie jest już uznawane za udane tylko dlatego, że chmura je przyjęła. Stany sterowania zachowują odczyt ekspresu, dopóki pulpit nie pokaże żądanej wartości; polecenie bez skutku jest zgłaszane w commands.lastResult i info.lastError. Powiadomienia nie są już ograniczane liczbą slotów wyświetlania, nieaktualne flagi dostępności statystyk są korygowane przy starcie, a błąd konfiguracji HTTP przetrwa udane odpytanie.",
+        "pt": "Um comando de comutação deixa de ser dado como bem-sucedido só porque a nuvem o aceitou. Os estados de controlo mantêm a leitura da máquina até um painel mostrar o valor pedido; um comando sem efeito é comunicado em commands.lastResult e info.lastError. As notificações deixam de ser limitadas pelos espaços de apresentação, as flags de disponibilidade de estatísticas desatualizadas são corrigidas no arranque e um erro de configuração HTTP sobrevive a uma consulta bem-sucedida.",
+        "ru": "Команда переключения больше не считается успешной лишь потому, что облако её приняло. Объекты управления сохраняют показания машины, пока панель не покажет требуемое значение; невыполненная команда сообщается в commands.lastResult и info.lastError. Уведомления больше не ограничены числом слотов отображения, устаревшие флаги доступности статистики исправляются при запуске, а ошибка конфигурации HTTP переживает успешный опрос.",
+        "uk": "Команда перемикання більше не вважається успішною лише тому, що хмара її прийняла. Об’єкти керування зберігають показання машини, доки панель не покаже потрібне значення; команда без наслідків повідомляється в commands.lastResult та info.lastError. Сповіщення більше не обмежені кількістю слотів відображення, застарілі прапорці доступності статистики виправляються під час запуску, а помилка конфігурації HTTP переживає успішне опитування.",
+        "zh-cn": "云端接受指令不再等同于执行成功。控制数据点保持机器自身的读数，直到面板显示所请求的数值；未生效的指令会记录到 commands.lastResult 和 info.lastError。通知不再受显示槽数量限制，过期的统计可用性标志会在启动时更正，HTTP 配置错误也不会被一次成功的状态查询清除。"
       }
     },
     "desc": {

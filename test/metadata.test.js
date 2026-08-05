@@ -12,11 +12,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.6.7', () => {
+test('release metadata consistently describes version 0.7.0', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.6.7');
-    assert.equal(ioPackage.common.version, '0.6.7');
+    assert.equal(packageJson.version, '0.7.0');
+    assert.equal(ioPackage.common.version, '0.7.0');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -24,7 +24,7 @@ test('release metadata consistently describes version 0.6.7', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.6.7']);
+    assert.ok(ioPackage.common.news['0.7.0']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -206,8 +206,11 @@ test('README.md meets what the ioBroker adapter checker requires of it', () => {
 
     // A handful of words that only occur in German prose. They would show up
     // immediately if a German paragraph were pasted back into the English file.
+    // Inline code is exempt: state values like `nicht ausgeführt` are literals
+    // the adapter really writes, and quoting them is the point.
+    const prose = readme.replace(/`[^`]*`/g, '');
     for (const german of [/\bnicht\b/, /\bwerden\b/, /\bDatenpunkt\b/, /Haftungsausschluss/]) {
-        assert.doesNotMatch(readme, german, `README.md must stay English, found ${german}`);
+        assert.doesNotMatch(prose, german, `README.md must stay English, found ${german}`);
     }
 
     // Both directions of the language switch have to keep working.

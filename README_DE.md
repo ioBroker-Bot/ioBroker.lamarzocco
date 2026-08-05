@@ -89,7 +89,7 @@ Statistiken und Benachrichtigungen sind bewusst abgeschaltet, damit ein Update k
 
 | Datenpunkt | Typ | Bedeutung |
 |---|---|---|
-| `control.power` | boolean, schreibbar | `true` = Betrieb, `false` = Standby |
+| `control.power` | boolean, schreibbar | `true` = Betrieb, `false` = Standby. Zeigt, was die Maschine zuletzt gemeldet hat, nicht was angefordert wurde |
 | `control.steam` | boolean, schreibbar | Dampfboiler ein oder aus |
 | `control.steamRestorePending` | boolean | Dampf wird beim nächsten Standby reaktiviert |
 
@@ -109,6 +109,8 @@ Statistiken und Benachrichtigungen sind bewusst abgeschaltet, damit ein Update k
 Der frühere Datenpunkt `status.rawDashboard` wurde in 0.6.0 entfernt: Er speicherte die vollständige Cloud-Antwort, gefiltert nur über eine Liste bekannter Geheimnis-Feldnamen. Ein künftiges neues Feld wäre dadurch ungefiltert gespeichert worden. Bestehende Installationen räumen das Objekt beim Start selbst weg.
 
 **Eine Maschine im Standby, ausgeschaltet oder nicht erreichbar** ist kein Fehler. Solange die Boiler aus sind, liefert die Cloud keine Boiler-Daten; eine nicht erreichbare Maschine meldet sich zusätzlich als nicht verbunden. In beiden Fällen übernimmt der Adapter alles Gemeldete und lässt den Rest auf dem zuletzt bekannten Wert stehen, statt ihn mit einer Null zu überschreiben, die wie eine echte Messung aussähe. `info.connection` bleibt `true` — die Cloud ist ja erreichbar —, und der Vorgang wird einmal im Protokoll vermerkt, nicht bei jeder Abfrage. Nur ein fehlendes oder unbrauchbares `CMMachineStatus`-Widget lässt eine Abfrage scheitern.
+
+**Ein Befehl wird angenommen, bevor er ausgeführt ist.** Die Cloud bestätigt nur die Annahme; ob die Maschine ihn ausgeführt hat, zeigt erst das nächste Dashboard. `control.power` und `control.steam` behalten deshalb solange den von der Maschine gemeldeten Wert, und `commands.lastResult` sagt, ob der letzte Schaltbefehl `angenommen`, `bestätigt` oder `nicht ausgeführt` wurde. Ein Befehl, der binnen 90 Sekunden nachweislich ohne Wirkung blieb, landet zusätzlich in `info.lastError` — das siehst du, wenn die Maschine am Hauptschalter aus ist.
 
 ### Befehle
 

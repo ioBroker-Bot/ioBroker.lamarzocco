@@ -373,7 +373,7 @@ test('ensureObjects creates complete bilingual names and suitable UI roles', asy
 
     // 26 base objects plus the statistics tree; indexed slots only exist
     // when statistics are enabled, which they are not in this fixture.
-    assert.equal(adapter.objectExtensions.length, 55);
+    assert.equal(adapter.objectExtensions.length, 56);
     for (const { id, object } of adapter.objectExtensions) {
         assert.equal(typeof object.common.name, 'object', `${id} must have a translated name`);
         assert.ok(object.common.name.de, `${id} must have a German name`);
@@ -651,8 +651,10 @@ test('state commands normalize booleans and refresh only when requested with tru
 
     assert.deepEqual(powerCommands, [{ desired: false, serialNumber: 'MR123456' }]);
     assert.deepEqual(steamCommands, [{ desired: true, serialNumber: 'MR123456' }]);
-    assert.equal(adapter.states.get('control.power').val, false);
-    assert.equal(adapter.states.get('control.steam').val, true);
+    // Acceptance is not execution: the control states keep reporting what the
+    // machine last said until a dashboard confirms the new value.
+    assert.match(adapter.states.get('commands.lastResult').val, /angenommen/);
+    assert.equal(adapter.pendingCommand.control, 'steam');
 
     let refreshes = 0;
     adapter.pollDashboard = async () => {
@@ -750,7 +752,7 @@ test('control commands are serialized so the last write wins locally', async () 
     await Promise.all([turnOn, turnOff]);
 
     assert.deepEqual(commands.map((command) => command.desired), [true, false]);
-    assert.equal(adapter.states.get('control.power').val, false);
+    assert.equal(adapter.pendingCommand.desired, false, 'the later command is the one awaiting confirmation');
 });
 
 test('onUnload clears all timers and marks the connection as closed', async () => {
@@ -2757,7 +2759,7 @@ test('a direct command issued during a mode transaction wins the final state', a
         { command: 'steam', enabled: true },
         { command: 'steam', enabled: false },
     ], 'the direct command has to run after the complete transaction');
-    assert.equal(adapter.states.get('control.steam').val, false, 'the newer user wish decides');
+    assert.equal(adapter.pendingCommand.desired, false, 'the newer user wish is the pending one');
 });
 
 test('a direct command during an espresso transaction does not resurrect the mode steam state', async () => {
@@ -2791,7 +2793,7 @@ test('a direct command during an espresso transaction does not resurrect the mod
         { command: 'steam', enabled: false },
         { command: 'steam', enabled: true },
     ]);
-    assert.equal(adapter.states.get('control.steam').val, true);
+    assert.equal(adapter.pendingCommand.desired, true);
 });
 
 test('a failing transaction step does not block the shared queue', async () => {
@@ -2963,4 +2965,105 @@ test('a restore retry waits one poll interval instead of chasing the verificatio
     await adapter.applyDashboard(standbyDashboard({ steamEnabled: true }));
     assert.equal(adapter.steamRestorePending, false);
     assert.equal(client.commands.length, 2);
+});
+
+test('a command the machine never carries out is reported instead of counting as success', async () => {
+    // The machine is off at its main switch: the cloud accepts the command and
+    // the dashboard keeps reporting standby.
+    const client = modeClient({
+        async getDashboard() {
+            return standbyDashboard();
+        },
+    });
+    const adapter = configuredAdapter();
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    await adapter.executeControlCommand('power', true);
+    assert.deepEqual(client.commands, [{ command: 'power', enabled: true }]);
+    // Accepted is not executed.
+    assert.match(adapter.states.get('commands.lastResult').val, /angenommen/);
+    assert.equal(adapter.states.get('control.power').val, false, 'the state keeps the observed truth');
+
+    // Within the window the command may still be on its way.
+    await adapter.applyDashboard(standbyDashboard());
+    assert.match(adapter.states.get('commands.lastResult').val, /angenommen/);
+    assert.equal(adapter.states.get('info.lastError').val, '');
+
+    // Once the window has passed, an unchanged machine is a failed command.
+    adapter.pendingCommand.sentAt -= 120_000;
+    await adapter.applyDashboard(standbyDashboard());
+    assert.match(adapter.states.get('commands.lastResult').val, /nicht ausgeführt/);
+    assert.match(adapter.states.get('info.lastError').val, /nicht ausgeführt/);
+    assert.equal(adapter.pendingCommand, null);
+});
+
+test('a command the machine carries out is confirmed by the next dashboard', async () => {
+    const client = modeClient();
+    const adapter = configuredAdapter();
+    await adapter.onReady();
+    client.commands.length = 0;
+
+    await adapter.executeControlCommand('power', true);
+    assert.match(adapter.states.get('commands.lastResult').val, /angenommen/);
+
+    // validDashboard reports BrewingMode, which is what was asked for.
+    await adapter.applyDashboard(validDashboard());
+
+    assert.match(adapter.states.get('commands.lastResult').val, /bestätigt/);
+    assert.equal(adapter.pendingCommand, null);
+    assert.equal(adapter.states.get('control.power').val, true);
+});
+
+test('an answer without the requested reading is no evidence either way', async () => {
+    const adapter = configuredAdapter();
+    await adapter.onReady();
+    await adapter.executeControlCommand('steam', true);
+    adapter.pendingCommand.sentAt -= 120_000;
+
+    // Standby without boiler telemetry: steam is simply not reported.
+    await adapter.applyDashboard({
+        connected: true,
+        widgets: [{ code: 'CMMachineStatus', output: { mode: 'StandBy', status: 'StandBy' } }],
+    });
+
+    assert.ok(adapter.pendingCommand, 'a missing reading must not count as a failure');
+    assert.match(adapter.states.get('commands.lastResult').val, /angenommen/);
+});
+
+test('a successful poll does not clear an HTTP configuration error', async () => {
+    // The poll fixed nothing about the HTTP endpoint, so its error has to stay
+    // visible until the configuration is corrected.
+    modeClient();
+    const adapter = configuredAdapter({ httpEnabled: true, httpBind: 'not a host', httpPort: 32123 });
+    await adapter.onReady();
+
+    const httpError = adapter.states.get('info.lastError').val;
+    assert.match(httpError, /HTTP/);
+
+    await adapter.pollDashboard();
+
+    assert.equal(adapter.states.get('info.lastError').val, httpError, 'the HTTP error survives a good poll');
+
+    // A cloud error, in contrast, is cleared by the next successful poll.
+    await adapter.setError('Statusabfrage fehlgeschlagen: irgendwas', 'cloud');
+    await adapter.pollDashboard();
+    assert.equal(adapter.states.get('info.lastError').val, '');
+});
+
+test('statistics availability flags are corrected when statistics are switched off', async () => {
+    modeClient();
+    const adapter = configuredAdapter({ statisticsEnabled: false });
+    adapter.states.set('statistics.available', { val: true, ack: true });
+    adapter.states.set('statistics.counterAvailable', { val: true, ack: true });
+    adapter.states.set('statistics.recentAvailable', { val: true, ack: true });
+    adapter.states.set('statistics.totalCoffee', { val: 443, ack: true });
+
+    await adapter.onReady();
+
+    assert.equal(adapter.states.get('statistics.available').val, false);
+    assert.equal(adapter.states.get('statistics.counterAvailable').val, false);
+    assert.equal(adapter.states.get('statistics.recentAvailable').val, false);
+    // The history itself is not a promise of freshness and stays.
+    assert.equal(adapter.states.get('statistics.totalCoffee').val, 443);
 });

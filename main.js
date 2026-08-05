@@ -35,6 +35,10 @@ const ERROR_TEXT_LIMIT = 200;
 // clock or format problem. Announcing it would be wrong, and letting it move
 // the cursor would silence every genuine extraction after it.
 const EXTRACTION_FUTURE_TOLERANCE_MS = 60 * 60 * 1000;
+// The cloud confirms that it accepted a command, never that the machine ran it.
+// A dashboard within this window has to show the requested value, otherwise the
+// command counts as unconfirmed.
+const COMMAND_CONFIRMATION_TIMEOUT_MS = 90 * 1000;
 const HTTP_MAX_PENDING_COMMANDS = 8;
 const HTTP_REQUEST_TIMEOUT_MS = 15_000;
 const HTTP_RETRY_DELAY_MS = 15_000;
@@ -193,6 +197,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // dashboard, which either confirms the steam state or triggers a retry.
         this.steamRestoreAwaitingConfirmation = false;
         this.lastSteamRestoreAttempt = 0;
+        // { control, desired, sentAt } while a switching command waits for a
+        // dashboard that shows the requested value.
+        this.pendingCommand = null;
+        this.lastErrorSource = null;
         this.lastMachineStatus = null;
         this.steamRestorePending = false;
         this.steamRestoreWaitsForPowerOn = false;
@@ -482,6 +490,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             ['commands.refreshStatistics', 'state', { name: { de: 'Statistiken jetzt aktualisieren', en: 'Refresh statistics now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
             ['commands.modeEspresso', 'state', { name: { de: 'Modus Espresso (ohne Dampf)', en: 'Espresso mode (no steam)' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
             ['commands.modeCappuccino', 'state', { name: { de: 'Modus Cappuccino (mit Dampf)', en: 'Cappuccino mode (with steam)' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
+            ['commands.lastResult', 'state', { name: { de: 'Ergebnis des letzten Schaltbefehls', en: 'Result of the last switching command' }, type: 'string', role: 'text', read: true, write: false, def: '' }],
             ['commands.testNotification', 'state', { name: { de: 'Testnachricht senden', en: 'Send test notification' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
 
             ['info.lastError', 'state', { name: { de: 'Letzter Fehler', en: 'Last error' }, type: 'string', role: 'text', read: true, write: false }],
@@ -535,6 +544,16 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // From here on every state has its object, which is what the connection
         // writes are guarded on.
         this.objectsReady = true;
+        if (!this.isStatisticsEnabled()) {
+            // Flags left over from an earlier run would keep claiming that
+            // statistics are available. The values themselves stay - they are
+            // history, not a promise of freshness.
+            await Promise.all([
+                this.setStateAsync('statistics.available', false, true),
+                this.setStateAsync('statistics.counterAvailable', false, true),
+                this.setStateAsync('statistics.recentAvailable', false, true),
+            ]);
+        }
         return true;
     }
 
@@ -660,7 +679,8 @@ class LaMarzoccoAdapter extends utils.Adapter {
             await this.setConnectionState(true);
             this.consecutivePollFailures = 0;
             this.clearReconnectTimer();
-            if (clearError && this.errorGeneration === errorGeneration) {
+            if (clearError && this.errorGeneration === errorGeneration && this.lastErrorSource !== 'http') {
+                this.lastErrorSource = null;
                 await this.setStateAsync('info.lastError', '', true);
             }
             return true;
@@ -777,6 +797,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // the power command. A marker loaded after a restart is already armed,
         // so an initial StandBy observation still restores it.
         this.lastPowerState = power;
+        await this.evaluatePendingCommand({ power, steam: steamEnabled });
         if (power && this.steamRestorePending) {
             this.steamRestoreWaitsForPowerOn = false;
         }
@@ -1140,7 +1161,6 @@ class LaMarzoccoAdapter extends utils.Adapter {
             return false;
         }
         const days = this.statisticsDays();
-        const maximumEntries = this.statisticsMaxEntries();
         await this.setStateAsync('statistics.lastAttempt', Date.now(), true);
         if (this.stopping) {
             return false;
@@ -1173,7 +1193,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         };
 
         const counter = readResult(0, 'Zähler', (output) => parseCoffeeAndFlushCounter(output));
-        const recent = readResult(1, 'Letzte Bezüge', (output) => parseLastCoffees(output, maximumEntries));
+        const recent = readResult(1, 'Letzte Bezüge', (output) => parseLastCoffees(output, null));
 
         await this.applyStatistics({ counter, recent });
         if (this.stopping) {
@@ -1228,7 +1248,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         if (recent !== null) {
-            await this.applyRecentEspressos(recent);
+            // The slots show the configured number; the notifications get the
+            // complete list so a burst of extractions is not truncated away.
+            await this.applyRecentEspressos(recent.slice(0, this.statisticsMaxEntries()));
             if (this.stopping) {
                 return false;
             }
@@ -1618,7 +1640,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
             if (this.stopping) {
                 throw new Error('Der Adapter wird beendet.');
             }
-            await this.setStateAsync(`control.${control}`, desired, true);
+            // Accepted, not executed. The control state keeps reporting what the
+            // machine last said; the verification poll below writes the truth.
+            // Without this a command sent to a machine that is off at its main
+            // switch would read as success until the next interval.
+            this.pendingCommand = { control, desired, sentAt: Date.now() };
+            await this.setStateAsync('commands.lastResult', `${control}=${desired}: angenommen, Bestätigung steht aus`, true);
             if (!this.stopping) {
                 this.scheduleCommandRefresh();
             }
@@ -1636,6 +1663,37 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const result = this.commandQueue.then(operation, operation);
         this.commandQueue = result.catch(() => {});
         return result;
+    }
+
+    // Called with every fresh observation. A command counts as executed only
+    // when the machine reports the requested value; until the window expires it
+    // may still be on its way, and after that it has demonstrably not happened.
+    async evaluatePendingCommand(observed) {
+        const pending = this.pendingCommand;
+        if (!pending) {
+            return;
+        }
+        const value = observed[pending.control];
+        if (value === pending.desired) {
+            this.pendingCommand = null;
+            await this.setStateAsync('commands.lastResult', `${pending.control}=${pending.desired}: bestätigt`, true);
+            return;
+        }
+        if (value === null || value === undefined) {
+            // Not reported in this answer - that is no evidence either way.
+            return;
+        }
+        if (Date.now() - pending.sentAt < COMMAND_CONFIRMATION_TIMEOUT_MS) {
+            return;
+        }
+        this.pendingCommand = null;
+        const message = `Befehl ${pending.control}=${pending.desired} wurde von der Cloud angenommen, `
+            + 'aber von der Maschine nicht ausgeführt. Ist sie am Hauptschalter eingeschaltet und im Netz?';
+        this.log.warn(message);
+        await Promise.all([
+            this.setStateAsync('commands.lastResult', `${pending.control}=${pending.desired}: nicht ausgeführt`, true),
+            this.setError(message),
+        ]);
     }
 
     scheduleCommandRefresh() {
@@ -1747,7 +1805,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 return started;
             })
             .catch(async (error) => {
-                await this.handleError(error, 'HTTP-API konnte nicht gestartet werden', { setDisconnected: false });
+                await this.handleError(error, 'HTTP-API konnte nicht gestartet werden', { setDisconnected: false, source: 'http' });
                 if (!this.stopping && !(error instanceof HttpConfigurationError)) {
                     this.scheduleHttpRetry();
                 }
@@ -1918,14 +1976,17 @@ class LaMarzoccoAdapter extends utils.Adapter {
         await this.setStateAsync('info.connection', connected, true);
     }
 
-    async setError(message) {
+    async setError(message, source = 'cloud') {
         if (!this.objectsReady) {
             return;
         }
+        // A successful poll may only clear what the poll itself caused. An HTTP
+        // configuration error survives it, because nothing about it was fixed.
+        this.lastErrorSource = source;
         await this.setStateAsync('info.lastError', String(message), true);
     }
 
-    async handleError(error, prefix, { setDisconnected = true } = {}) {
+    async handleError(error, prefix, { setDisconnected = true, source = 'cloud' } = {}) {
         const message = `${prefix}: ${this.sanitizeErrorText(error)}`;
         if (this.stopping) {
             this.log.debug(`${message} (ignored during shutdown)`);
@@ -1941,7 +2002,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             }
         }
         try {
-            await this.setError(message);
+            await this.setError(message, source);
         } catch (stateError) {
             this.log.warn(`Could not update info.lastError while handling an error: ${this.sanitizeErrorText(stateError)}`);
         }

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.7.0 (2026-08-05)
+
+The remaining items from the external review. One of them changes what a control state means.
+
+- **A switching command is no longer reported as success on acceptance alone.** The cloud confirms that it took a command, never that the machine ran it, so `control.power` and `control.steam` now keep the value the machine itself last reported until a dashboard shows the requested one. Switching a machine that is off at its main switch used to read as success until the next poll corrected it silently. The new state `commands.lastResult` carries `angenommen`, `bestätigt` or `nicht ausgeführt`, and a command that has demonstrably not taken effect within 90 seconds is logged as a warning and written to `info.lastError`. An answer that does not report the value at all is treated as no evidence either way and waits.
+- Notifications are no longer limited by the display slots. The recent-extraction list is parsed in full for notifications and only sliced for the `statistics.recent.*` states, so more new extractions than slots no longer silences the older ones.
+- Statistics availability flags left over from an earlier run are corrected when the adapter starts with statistics switched off. The counters and extraction history stay untouched; they are history, not a promise of freshness.
+- `info.lastError` distinguishes where an error came from. A successful status poll no longer clears an HTTP configuration error, because the poll fixed nothing about the HTTP endpoint.
+- A second integration test runs against js-controller 6.0.11, the version the adapter declares as its minimum, next to the existing one against `latest`. Its CI job is separate and non-blocking.
+
 ## 0.6.7 (2026-08-05)
 
 Documentation only; no code changed.

@@ -50,3 +50,18 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           os: ${{ matrix.os }}
+
+  minimum-controller:
+    # The declared floor, not just the newest js-controller. Kept separate so a
+    # slow run here never blocks the regular matrix.
+    needs: check-and-lint
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:integration:min

@@ -1,6 +1,6 @@
 {
   "name": "iobroker.lamarzocco",
-  "version": "0.6.7",
+  "version": "0.7.0",
   "description": "Unofficial cloud integration for monitoring and controlling La Marzocco espresso machines in ioBroker",
   "author": {
     "name": "André Schmitz",
@@ -43,7 +43,8 @@
     "test:unit": "node --test",
     "test:package": "mocha test-package/package-files.js --exit",
     "test:integration": "mocha test-integration/index.js --exit",
-    "test": "npm run test:unit && npm run test:package"
+    "test": "npm run test:unit && npm run test:package",
+    "test:integration:min": "mocha test-integration/min-controller.js --exit"
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.4.3"

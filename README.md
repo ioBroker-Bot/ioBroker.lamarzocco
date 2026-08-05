@@ -89,7 +89,7 @@ Statistics and notifications are deliberately switched off, so that an update do
 
 | State | Type | Meaning |
 |---|---|---|
-| `control.power` | boolean, writable | `true` = brewing mode, `false` = standby |
+| `control.power` | boolean, writable | `true` = brewing mode, `false` = standby. Reports what the machine last said, not what was requested |
 | `control.steam` | boolean, writable | Steam boiler on or off |
 | `control.steamRestorePending` | boolean | Steam will be re-enabled at the next standby |
 
@@ -109,6 +109,8 @@ Statistics and notifications are deliberately switched off, so that an update do
 The former state `status.rawDashboard` was removed in 0.6.0. It stored the complete cloud answer, filtered only through a list of known secret field names, so any new field the cloud might add would have been stored unfiltered. Existing installations delete the object themselves on start.
 
 **A machine in standby, switched off or off the network** is not an error. While the boilers are off the cloud delivers no boiler telemetry, and an unreachable machine additionally reports itself as not connected. In both cases the adapter applies everything that was reported and leaves the rest at its last reading, rather than overwriting it with a zero that would look like a real measurement. `info.connection` stays `true` — the cloud is reachable — and the episode is noted once in the log, not on every poll. Only a missing or unusable `CMMachineStatus` widget fails a poll.
+
+**A command is accepted before it is executed.** The cloud only ever confirms that it took a command; whether the machine carried it out shows in the next dashboard. `control.power` and `control.steam` therefore keep the machine's own reading until then, and `commands.lastResult` states whether the last switching command was `angenommen`, `bestätigt` or `nicht ausgeführt`. A command that has demonstrably not taken effect within 90 seconds is also written to `info.lastError` — that is what you see when the machine is off at its main switch.
 
 ### Commands
 
@@ -294,6 +296,14 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 ## Changelog
 
 The complete history is in [CHANGELOG.md](CHANGELOG.md).
+
+### 0.7.0 (2026-08-05)
+
+- A switching command is no longer reported as success on acceptance alone: `control.power` and `control.steam` keep the machine's own reading until a dashboard confirms the requested value, and `commands.lastResult` says whether a command was accepted, confirmed or never carried out.
+- Notifications are no longer limited by the number of display slots.
+- Stale statistics availability flags are corrected when the adapter starts with statistics switched off.
+- An HTTP configuration error survives a successful status poll.
+- A second integration test covers the declared minimum js-controller version.
 
 ### 0.6.7 (2026-08-05)
 

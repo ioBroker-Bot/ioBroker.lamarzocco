@@ -157,3 +157,11 @@ test('a non-empty list without a single usable entry is an incompatible answer',
     assert.equal(mixed.length, 1);
     assert.equal(mixed[0].extractionSeconds, 38);
 });
+
+test('the display limit does not truncate the list used for notifications', () => {
+    // More new extractions than display slots must not silence the older ones.
+    const list = { lastCoffees: [0, 1, 2, 3, 4].map((offset) => coffee({ time: COFFEE_TIME - offset * 60_000 })) };
+
+    assert.equal(parseLastCoffees(list, 2).length, 2, 'the display keeps its limit');
+    assert.equal(parseLastCoffees(list, null).length, 5, 'null keeps every readable entry');
+});
