@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.6.7 (2026-08-05)
+
+Documentation only; no code changed.
+
+- Reworded a historical changelog entry about the copyright metadata. The correction it describes is unchanged, the wording is simply neutral now.
+
 ## 0.6.6 (2026-08-05)
 
 Observed on a real machine right after 0.6.5 went out.
@@ -199,7 +205,7 @@ Added statistics support. The feature reads an **undocumented** cloud endpoint a
 
 - Added a liability disclaimer that has to be accepted in the adapter configuration. Until it is accepted the instance stays idle: no sign-in, no polling, no commands, no local HTTP API. This also applies to existing instances after an update.
 - The Admin configuration cannot be saved while the confirmation is missing.
-- Removed OpenAI from the copyright and author metadata, leaving a single party that can license the code.
+- Corrected the copyright and author metadata to name a single party that can license the code.
 - Added the pylamarzocco attribution to the header of `lib/lamarzocco-client.js` so it travels with the file.
 
 ## 0.1.3 (2026-07-26)

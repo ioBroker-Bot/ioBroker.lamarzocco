@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.6.6",
+    "version": "0.6.7",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.6.6": {
-        "de": "Eine angenommene, aber noch unbestätigte Dampf-Rückstellung wird höchstens einmal pro Abfrageintervall wiederholt. Die vorgezogene Kontrollabfrage nach einem Befehl sah teils noch den alten Zustand und löste dadurch mehrere Befehle in Sekunden aus; die Bestätigung selbst wird nie verzögert.",
-        "en": "A steam restore that was accepted but not yet confirmed is retried at most once per poll interval. The quick verification poll after a command could still see the old state and triggered a burst of commands within seconds; the confirmation itself is never delayed.",
-        "es": "Una restauración de vapor aceptada pero aún no confirmada se reintenta como máximo una vez por intervalo de consulta. La consulta de verificación inmediata tras un comando podía seguir viendo el estado anterior y provocaba varios comandos en segundos; la confirmación nunca se retrasa.",
-        "fr": "Un rétablissement de vapeur accepté mais pas encore confirmé n'est réessayé qu'une fois par intervalle d'interrogation. L'interrogation de contrôle anticipée après une commande pouvait encore voir l'ancien état et déclenchait plusieurs commandes en quelques secondes ; la confirmation n'est jamais retardée.",
-        "it": "Un ripristino del vapore accettato ma non ancora confermato viene ritentato al massimo una volta per intervallo di interrogazione. L'interrogazione di verifica anticipata dopo un comando poteva vedere ancora il vecchio stato e provocava più comandi in pochi secondi; la conferma non viene mai ritardata.",
-        "nl": "Een geaccepteerd maar nog niet bevestigd stoomherstel wordt hoogstens eenmaal per opvraaginterval herhaald. De snelle controleopvraging na een opdracht zag soms nog de oude toestand en veroorzaakte binnen seconden meerdere opdrachten; de bevestiging zelf wordt nooit vertraagd.",
-        "pl": "Przyjęte, lecz jeszcze niepotwierdzone przywrócenie pary jest ponawiane najwyżej raz na interwał odpytywania. Przyspieszone odpytanie kontrolne po poleceniu widywało jeszcze stary stan i wywoływało kilka poleceń w ciągu sekund; samo potwierdzenie nigdy nie jest opóźniane.",
-        "pt": "Uma reposição de vapor aceite mas ainda não confirmada é repetida no máximo uma vez por intervalo de consulta. A consulta de verificação imediata após um comando podia ainda ver o estado antigo e desencadeava vários comandos em segundos; a confirmação nunca é atrasada.",
-        "ru": "Принятое, но ещё не подтверждённое восстановление пара повторяется не чаще одного раза за интервал опроса. Ускоренный контрольный опрос после команды иногда ещё видел прежнее состояние и вызывал серию команд за секунды; само подтверждение при этом не задерживается.",
-        "uk": "Прийняте, але ще не підтверджене відновлення пари повторюється щонайбільше раз на інтервал опитування. Пришвидшене контрольне опитування після команди інколи ще бачило старий стан і спричиняло кілька команд за секунди; саме підтвердження ніколи не затримується.",
-        "zh-cn": "已被接受但尚未确认的蒸汽恢复，最多每个轮询周期重试一次。指令之后的快速核查轮询有时仍会读到旧状态，从而在数秒内触发多条指令；确认本身不会因此延迟。"
+      "0.6.7": {
+        "de": "Nur Dokumentation: Ein historischer Changelog-Eintrag zu den Copyright-Metadaten wurde neu formuliert. Am Code hat sich nichts geändert.",
+        "en": "Documentation only: a historical changelog entry about the copyright metadata was reworded. No code changed.",
+        "es": "Solo documentación: se ha reformulado una entrada histórica del registro de cambios sobre los metadatos de copyright. El código no ha cambiado.",
+        "fr": "Documentation uniquement : une entrée historique du journal des modifications concernant les métadonnées de copyright a été reformulée. Le code est inchangé.",
+        "it": "Solo documentazione: una voce storica del changelog sui metadati di copyright è stata riformulata. Il codice non è cambiato.",
+        "nl": "Alleen documentatie: een historische changelog-vermelding over de auteursrechtmetadata is anders geformuleerd. Aan de code is niets veranderd.",
+        "pl": "Tylko dokumentacja: przeredagowano historyczny wpis w dzienniku zmian dotyczący metadanych praw autorskich. Kod pozostał bez zmian.",
+        "pt": "Apenas documentação: uma entrada histórica do changelog sobre os metadados de direitos de autor foi reformulada. O código não mudou.",
+        "ru": "Только документация: переформулирована историческая запись журнала изменений о метаданных авторского права. Код не менялся.",
+        "uk": "Лише документація: переформульовано історичний запис журналу змін про метадані авторського права. Код не змінювався.",
+        "zh-cn": "仅文档改动：重新表述了变更日志中一条关于版权元数据的历史条目，代码未作任何更改。"
       }
     },
     "desc": {
