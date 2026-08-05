@@ -14,8 +14,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded pull request runs may be dropped. A run on main or on a tag must
+  # not be: cancelling it loses the very evidence a release depends on, and a
+  # re-run request would kill the run it is meant to repeat.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check-and-lint:
