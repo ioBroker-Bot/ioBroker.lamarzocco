@@ -451,3 +451,13 @@ test('a token renewal must not orphan the shutdown signal of running requests', 
     client.abortPendingRequests();
     client.abortPendingRequests();
 });
+
+test('the refresh margin does not drift with how busy the machine is', () => {
+    // Reading the clock twice inside setTokens made the margin depend on the
+    // milliseconds in between, so a slow machine got 29999 instead of 30000.
+    // The value has to be a pure function of the reported lifetime.
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+        const client = signedInClient({ accessToken: 'access', refreshToken: 'refresh', expiresIn: 120 });
+        assert.equal(client.refreshMargin, 30_000, 'a two minute token always yields a quarter of it');
+    }
+});

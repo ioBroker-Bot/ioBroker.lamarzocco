@@ -297,6 +297,10 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 The complete history is in [CHANGELOG.md](CHANGELOG.md).
 
+### 0.7.1 (2026-08-05)
+
+- The token refresh margin is derived from a single clock reading, so it no longer varies with how busy the machine is.
+
 ### 0.7.0 (2026-08-05)
 
 - A switching command is no longer reported as success on acceptance alone: `control.power` and `control.steam` keep the machine's own reading until a dashboard confirms the requested value, and `commands.lastResult` says whether a command was accepted, confirmed or never carried out.

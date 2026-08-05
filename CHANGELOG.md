@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.7.1 (2026-08-05)
+
+- The token refresh margin is derived from a single clock reading. `setTokens` read the clock twice — once for the expiry and once for the margin — so the milliseconds in between shrank the value. A two minute token yielded 30000 on a fast machine and 29999 on a slow one. Nothing depended on the difference in practice, but it made the margin depend on how busy the machine happened to be, and it turned the Windows CI run red.
+
 ## 0.7.0 (2026-08-05)
 
 The remaining items from the external review. One of them changes what a control state means.
