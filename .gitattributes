@@ -1,0 +1,8 @@
+# Line endings decide whether a test that anchors on line starts passes. Git for
+# Windows checks out CRLF by default, which broke the workflow assertions in CI
+# while every other platform stayed green. Text files are LF everywhere.
+* text=auto eol=lf
+
+# Binary, never touched.
+*.png binary
+*.tgz binary

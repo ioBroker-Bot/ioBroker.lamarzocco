@@ -6,6 +6,14 @@ const path = require('node:path');
 const test = require('node:test');
 
 const adapterDir = path.join(__dirname, '..');
+
+// Git for Windows checks out CRLF unless told otherwise. Assertions anchored on
+// line starts would then fail on one platform only, which is a miserable way to
+// find out. .gitattributes pins LF; reading through here makes the tests hold
+// even in a checkout that ignores it.
+function readText(...segments) {
+    return fs.readFileSync(path.join(adapterDir, ...segments), 'utf8').replace(/\r\n/g, '\n');
+}
 const packageJson = require('../package.json');
 const ioPackage = require('../io-package.json');
 
@@ -61,7 +69,7 @@ test('publication metadata points at the project repository', () => {
     assert.doesNotMatch(packageJson.repository.url, /example\.invalid/);
 
     // The copyright holder has to stay a party that can actually license the code.
-    const license = fs.readFileSync(path.join(adapterDir, 'LICENSE'), 'utf8');
+    const license = readText('LICENSE');
     for (const value of [packageJson.author.name, ioPackage.common.authors.join(' '), license]) {
         assert.doesNotMatch(value, /OpenAI/);
     }
@@ -89,7 +97,7 @@ test('Admin config attributes that must be plain strings are not translation obj
     // render the result — the configuration dialog crashes on open.
     const stringOnlyAttributes = ['validatorErrorText', 'validator', 'hidden', 'disabled', 'confirm'];
     const jsonConfig = JSON.parse(
-        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+        readText('admin', 'jsonConfig.json'),
     );
 
     // Admin requires the root to declare where translations come from. All
@@ -123,7 +131,7 @@ test('the disclaimer is opt-in and blocks the adapter until it is accepted', () 
     assert.equal(ioPackage.native.disclaimerAccepted, false);
 
     const jsonConfig = JSON.parse(
-        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+        readText('admin', 'jsonConfig.json'),
     );
     const checkbox = jsonConfig.items.disclaimer.items.disclaimerAccepted;
     assert.equal(checkbox.type, 'checkbox');
@@ -133,7 +141,7 @@ test('the disclaimer is opt-in and blocks the adapter until it is accepted', () 
         assert.ok(checkbox.label[language], `the confirmation needs a ${language} label`);
     }
 
-    const main = fs.readFileSync(path.join(adapterDir, 'main.js'), 'utf8');
+    const main = readText('main.js');
     assert.match(main, /ensureDisclaimerAccepted/);
 });
 
@@ -166,10 +174,10 @@ test('static instance objects have German and English names', () => {
 });
 
 test('release documentation references the current package and branding', () => {
-    const readme = fs.readFileSync(path.join(adapterDir, 'README.md'), 'utf8');
-    const readmeDe = fs.readFileSync(path.join(adapterDir, 'README_DE.md'), 'utf8');
-    const installation = fs.readFileSync(path.join(adapterDir, 'INSTALL_DE.md'), 'utf8');
-    const notices = fs.readFileSync(path.join(adapterDir, 'THIRD_PARTY_NOTICES.md'), 'utf8');
+    const readme = readText('README.md');
+    const readmeDe = readText('README_DE.md');
+    const installation = readText('INSTALL_DE.md');
+    const notices = readText('THIRD_PARTY_NOTICES.md');
 
     for (const document of [readme, readmeDe, installation]) {
         assert.match(document, /npm install iobroker\.lamarzocco@latest/);
@@ -194,8 +202,8 @@ test('release documentation references the current package and branding', () => 
 });
 
 test('README.md meets what the ioBroker adapter checker requires of it', () => {
-    const readme = fs.readFileSync(path.join(adapterDir, 'README.md'), 'utf8');
-    const readmeDe = fs.readFileSync(path.join(adapterDir, 'README_DE.md'), 'utf8');
+    const readme = readText('README.md');
+    const readmeDe = readText('README_DE.md');
 
     // The checker rejects a README that is not English and one without these
     // two headings (E6003, E6004, E6015).
@@ -219,10 +227,7 @@ test('README.md meets what the ioBroker adapter checker requires of it', () => {
 });
 
 test('the CI workflow uses ioBroker checks and a guarded release job', () => {
-    const workflow = fs.readFileSync(
-        path.join(adapterDir, '.github', 'workflows', 'test-and-release.yml'),
-        'utf8',
-    );
+    const workflow = readText('.github', 'workflows', 'test-and-release.yml');
 
     assert.match(workflow, /ioBroker\/testing-action-check@v1/);
     assert.match(workflow, /ioBroker\/testing-action-adapter@v1/);
@@ -256,7 +261,7 @@ test('the CI workflow uses ioBroker checks and a guarded release job', () => {
 });
 
 test('the package lock is in sync with the package version', () => {
-    const lock = JSON.parse(fs.readFileSync(path.join(adapterDir, 'package-lock.json'), 'utf8'));
+    const lock = JSON.parse(readText('package-lock.json'));
     assert.equal(lock.version, packageJson.version);
     assert.equal(lock.packages[''].version, packageJson.version);
 });
@@ -270,7 +275,7 @@ test('the statistics configuration ships with safe defaults', () => {
     assert.equal(ioPackage.native.statisticsMaxEntries, 10);
 
     const jsonConfig = JSON.parse(
-        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+        readText('admin', 'jsonConfig.json'),
     );
     const panel = jsonConfig.items.statistics;
     assert.equal(panel.type, 'panel');
@@ -341,7 +346,7 @@ test('every inline Admin translation covers all repository languages', () => {
     // Admin renders each label in the language of its own interface, so a
     // missing translation silently falls back to English for that user.
     const jsonConfig = JSON.parse(
-        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+        readText('admin', 'jsonConfig.json'),
     );
 
     const gaps = [];
@@ -371,7 +376,7 @@ test('the guide panel is in sync with its generator', () => {
     // Regenerate with tools/make-help-panel.js after editing the guide text.
     const { buildHelpPanel, LANGUAGES } = require('../tools/make-help-panel');
     const jsonConfig = JSON.parse(
-        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+        readText('admin', 'jsonConfig.json'),
     );
 
     assert.deepEqual(jsonConfig.items.guide, buildHelpPanel());
@@ -415,7 +420,7 @@ test('the guide panel is in sync with its generator', () => {
 test('the Admin config is normalized for responsive repository checks', () => {
     const { normalizeJsonConfig, RESPONSIVE_ATTRIBUTES, RESPONSIVE_TYPES } = require('../tools/normalize-json-config');
     const jsonConfig = JSON.parse(
-        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+        readText('admin', 'jsonConfig.json'),
     );
     const normalized = normalizeJsonConfig(JSON.parse(JSON.stringify(jsonConfig)));
     assert.deepEqual(normalized, jsonConfig, 'run tools/normalize-json-config.js after editing Admin config');
@@ -453,7 +458,7 @@ test('the mode and notification defaults are safe out of the box', () => {
     assert.match(ioPackage.native.notificationTemplate, /\{seconds\}/);
 
     const jsonConfig = JSON.parse(
-        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+        readText('admin', 'jsonConfig.json'),
     );
     const panel = jsonConfig.items.notifications;
     assert.equal(panel.type, 'panel');
@@ -470,7 +475,7 @@ test('the mode and notification defaults are safe out of the box', () => {
 test('the notification tab pre-fills the instance and offers the matching adapter link', () => {
     const { supportedServices, adapterFor, defaultInstanceFor } = require('../lib/notifications');
     const jsonConfig = JSON.parse(
-        fs.readFileSync(path.join(adapterDir, 'admin', 'jsonConfig.json'), 'utf8'),
+        readText('admin', 'jsonConfig.json'),
     );
     const items = jsonConfig.items.notifications.items;
 
