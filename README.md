@@ -38,7 +38,7 @@ The disclaimer has to be accepted in the **Disclaimer** tab of the adapter confi
 
 ## Installation
 
-Choose the installation source that is currently available. During the release audit on **2026-07-29**, the public npm registry still returned `E404` for `iobroker.lamarzocco`. This is a dated status, not a permanent installation requirement; you can check the current availability with `npm view iobroker.lamarzocco version`.
+Choose the installation source that is currently available. As of **2026-08-05**, the public npm registry still returns `E404` for `iobroker.lamarzocco`. This is a dated status, not a permanent installation requirement; you can check the current availability with `npm view iobroker.lamarzocco version`.
 
 ### From npm after publication
 
@@ -201,7 +201,7 @@ The adapter does not send anything itself; it hands the message to the respectiv
 
 Two prerequisites: **statistics have to be enabled**, because that is where the extraction time comes from, and the messaging adapter has to be running. WhatsApp and Signal additionally require a one-time activation with the CallMeBot service.
 
-The text is freely configurable, the default being `Espresso fertig: {seconds} s um {time} Uhr`:
+The text is freely configurable, the default being `ShotTimer: {seconds} s um {time} Uhr & {totalCoffee} Bezüge`:
 
 | Placeholder | Content |
 |---|---|

@@ -201,7 +201,7 @@ Der Adapter verschickt nicht selbst, sondern übergibt die Nachricht per `sendTo
 
 Zwei Voraussetzungen: Die **Statistiken müssen aktiviert** sein, denn von dort stammt die Extraktionsdauer, und der Nachrichten-Adapter muss laufen. WhatsApp und Signal setzen zusätzlich eine einmalige Freischaltung beim Dienst CallMeBot voraus.
 
-Der Text ist frei wählbar, voreingestellt ist `Espresso fertig: {seconds} s um {time} Uhr`:
+Der Text ist frei wählbar, voreingestellt ist `ShotTimer: {seconds} s um {time} Uhr & {totalCoffee} Bezüge`:
 
 | Platzhalter | Inhalt |
 |---|---|
