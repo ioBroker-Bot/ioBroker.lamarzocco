@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.7.8",
+    "version": "0.7.9",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.8": {
-        "de": "Welche Dependabot-Updates von allein mergen dürfen, steht in .github/auto-merge.yml und wird vom Workflow ausgewertet: Entwicklungsabhängigkeiten bis zu einem Minor-Sprung, Laufzeitabhängigkeiten nur um einen Patch. Major-Updates werden abgelehnt, egal was in der Datei steht.",
-        "en": "Which dependabot updates may merge on their own is written in .github/auto-merge.yml and read by the workflow: development dependencies up to a minor bump, production dependencies only by a patch. Major updates are refused whatever the file says.",
-        "es": "Qué actualizaciones de dependabot pueden fusionarse solas está en .github/auto-merge.yml y lo lee el flujo de trabajo: dependencias de desarrollo hasta un salto menor, dependencias de producción solo un parche. Las mayores se rechazan diga lo que diga el archivo.",
-        "fr": "Les mises à jour dependabot autorisées à fusionner seules sont décrites dans .github/auto-merge.yml et lues par le flux de travail : dépendances de développement jusqu'à un saut mineur, dépendances de production seulement d'un correctif. Les majeures sont refusées quoi qu'en dise le fichier.",
-        "it": "Quali aggiornamenti di dependabot possono unirsi da soli è scritto in .github/auto-merge.yml e letto dal workflow: dipendenze di sviluppo fino a un salto minore, dipendenze di produzione solo di una patch. Gli aggiornamenti maggiori vengono rifiutati comunque.",
-        "nl": "Welke dependabot-updates zelfstandig mogen mergen staat in .github/auto-merge.yml en wordt door de workflow gelezen: ontwikkelafhankelijkheden tot een minor-sprong, productieafhankelijkheden alleen een patch. Major-updates worden geweigerd, wat er ook in het bestand staat.",
-        "pl": "To, które aktualizacje dependabota mogą scalać się same, zapisano w .github/auto-merge.yml i odczytuje to przepływ pracy: zależności deweloperskie do skoku minor, produkcyjne tylko o patch. Aktualizacje major są odrzucane niezależnie od pliku.",
-        "pt": "As atualizações do dependabot que podem ser integradas sozinhas estão em .github/auto-merge.yml e são lidas pelo fluxo de trabalho: dependências de desenvolvimento até um salto menor, dependências de produção apenas por um patch. As maiores são recusadas, diga o ficheiro o que disser.",
-        "ru": "Какие обновления dependabot могут сливаться сами, записано в .github/auto-merge.yml и читается рабочим процессом: зависимости разработки — до минорного шага, рабочие — только патч. Мажорные обновления отклоняются независимо от файла.",
-        "uk": "Які оновлення dependabot можуть зливатися самі, записано в .github/auto-merge.yml і читає робочий процес: залежності розробки — до мінорного кроку, робочі — лише патч. Мажорні оновлення відхиляються незалежно від файлу.",
-        "zh-cn": "哪些 dependabot 更新可以自动合并，写在 .github/auto-merge.yml 中并由工作流读取：开发依赖最多到次版本，运行依赖只允许补丁。无论文件怎么写，主版本更新一律拒绝。"
+      "0.7.9": {
+        "de": "Die geforderte Admin-Version folgt dem Repository-Bot auf 7.8.23, und der Prüf-Job läuft auf Node 24 — die Testmatrix deckt weiterhin 22 und 24 ab.",
+        "en": "The declared Admin floor follows the repository bot to 7.8.23, and the check job runs on Node 24 while the test matrix keeps covering 22 and 24.",
+        "es": "La versión mínima de Admin sigue al bot del repositorio hasta la 7.8.23 y la tarea de comprobación se ejecuta en Node 24, mientras la matriz de pruebas sigue cubriendo 22 y 24.",
+        "fr": "La version minimale d'Admin suit le bot du référentiel jusqu'à 7.8.23 et la tâche de vérification tourne sur Node 24, la matrice de tests couvrant toujours 22 et 24.",
+        "it": "La versione minima di Admin segue il bot del repository fino alla 7.8.23 e il job di verifica gira su Node 24, mentre la matrice di test copre ancora 22 e 24.",
+        "nl": "De vereiste Admin-versie volgt de repository-bot naar 7.8.23 en de controletaak draait op Node 24; de testmatrix dekt nog steeds 22 en 24.",
+        "pl": "Minimalna wersja Admina podąża za botem repozytorium do 7.8.23, a zadanie sprawdzające działa na Node 24; macierz testów nadal obejmuje 22 i 24.",
+        "pt": "A versão mínima do Admin acompanha o bot do repositório até 7.8.23 e a tarefa de verificação corre em Node 24, enquanto a matriz de testes continua a cobrir 22 e 24.",
+        "ru": "Минимальная версия Admin повышена вслед за ботом репозитория до 7.8.23, а задание проверки выполняется на Node 24; тестовая матрица по-прежнему охватывает 22 и 24.",
+        "uk": "Мінімальна версія Admin слідує за ботом репозиторію до 7.8.23, а завдання перевірки виконується на Node 24; тестова матриця й далі охоплює 22 і 24.",
+        "zh-cn": "所需的 Admin 最低版本随仓库机器人提升到 7.8.23，检查任务改在 Node 24 上运行，测试矩阵仍覆盖 22 和 24。"
       }
     },
     "desc": {
@@ -78,7 +78,7 @@
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.6.20"
+        "admin": ">=7.8.23"
       }
     ],
     "messagebox": true

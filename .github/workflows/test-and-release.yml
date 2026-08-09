@@ -27,7 +27,9 @@ jobs:
     steps:
       - uses: ioBroker/testing-action-check@v1
         with:
-          node-version: '22.x'
+          # The checks themselves run on the newest supported line; the matrix
+          # below is what proves the adapter works on the declared floor too.
+          node-version: '24.x'
           lint: true
       - run: npm pack --dry-run
 

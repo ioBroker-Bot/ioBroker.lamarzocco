@@ -271,6 +271,10 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 ## Changelog
 
+### 0.7.9 (2026-08-09)
+
+- The declared Admin floor follows the repository bot to 7.8.23, and the check job runs on Node 24. The test matrix still covers 22 and 24, which is what proves the adapter runs on the version it declares.
+
 ### 0.7.8 (2026-08-09)
 
 - Which dependabot updates may merge on their own is now written in `.github/auto-merge.yml` and actually read by the workflow (S8914): development dependencies up to a minor bump, production dependencies only by a patch. Major updates are refused by the workflow itself whatever the file says, and a file that cannot be parsed means nothing merges.

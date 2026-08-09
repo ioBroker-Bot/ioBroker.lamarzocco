@@ -20,11 +20,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.7.8', () => {
+test('release metadata consistently describes version 0.7.9', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.7.8');
-    assert.equal(ioPackage.common.version, '0.7.8');
+    assert.equal(packageJson.version, '0.7.9');
+    assert.equal(ioPackage.common.version, '0.7.9');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.7.8', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.7.8']);
+    assert.ok(ioPackage.common.news['0.7.9']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -82,10 +82,10 @@ test('the adapter is categorised as the household device it drives', () => {
     assert.equal(ioPackage.common.connectionType, 'cloud');
     assert.equal(ioPackage.common.dataSource, 'poll');
 
-    // 7.6.20 is the current repository checker's recommended floor. Going lower
-    // would let installations in whose Admin cannot render the jsonConfig.
+    // The floor the repository bot asks for. Going lower would let
+    // installations in whose Admin cannot render the jsonConfig.
     const admin = ioPackage.common.globalDependencies.map(dependency => dependency.admin).find(Boolean);
-    assert.equal(admin, '>=7.6.20');
+    assert.equal(admin, '>=7.8.23');
 });
 
 test('Admin config attributes that must be plain strings are not translation objects', () => {
