@@ -1,0 +1,13 @@
+{
+    "json.schemas": [
+        {
+            "fileMatch": ["admin/jsonConfig.json"],
+            "url": "https://raw.githubusercontent.com/ioBroker/adapter-react-v5/main/schemas/jsonConfig.json"
+        },
+        {
+            "fileMatch": ["io-package.json"],
+            "url": "https://json.schemastore.org/io-package.json"
+        }
+    ],
+    "files.eol": "\n"
+}

@@ -20,11 +20,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.7.3', () => {
+test('release metadata consistently describes version 0.7.4', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.7.3');
-    assert.equal(ioPackage.common.version, '0.7.3');
+    assert.equal(packageJson.version, '0.7.4');
+    assert.equal(ioPackage.common.version, '0.7.4');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.7.3', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.7.3']);
+    assert.ok(ioPackage.common.news['0.7.4']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -183,9 +183,12 @@ test('release documentation references the current package and branding', () => 
         // Installation goes through the ioBroker tooling. A direct package
         // manager call bypasses the instance management, and the repository
         // checker rejects documentation that suggests it (E6012).
-        assert.match(document, /iobroker url https:\/\/github\.com\/mrandreschmitz\/ioBroker\.lamarzocco/);
-        assert.match(document, /iobroker\.lamarzocco-current\.tgz/);
+        // Installation goes through the ioBroker repository. Neither GitHub nor
+        // the package manager may be suggested - the checker rejects both
+        // (E6012, E6013), and both leave the instance management uninformed.
+        assert.match(document, /iobroker add lamarzocco|Plus/);
         assert.doesNotMatch(document, /npm i(nstall)? +(-g +)?iobroker\./);
+        assert.doesNotMatch(document, /github\.com\/mrandreschmitz\/ioBroker\.lamarzocco[^)\s]*\n?```/);
         assert.doesNotMatch(document, /iobroker\.lamarzocco-\d+\.\d+\.\d+\.tgz/);
     }
     assert.match(readmeDe, /Haftungsausschluss/);

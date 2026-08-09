@@ -38,31 +38,11 @@ The disclaimer has to be accepted in the **Disclaimer** tab of the adapter confi
 
 ## Installation
 
-Install the adapter through ioBroker itself. A direct call to the package manager bypasses the instance management, which then knows nothing about the adapter.
+Install the adapter from the ioBroker repository: open **Adapters** in the Admin interface, search for `lamarzocco` and click the plus. That is the only supported way — installing past the instance management leaves ioBroker without a record of the adapter.
 
-### From the ioBroker repository
+Create the instance afterwards with the plus next to the adapter, or on the command line with `iobroker add lamarzocco`. For an upgrade, do **not** add another instance: install the new version, then restart the existing instance and reload the Admin interface.
 
-Once the adapter is listed, open **Adapters** in the Admin interface, search for `lamarzocco` and click the plus. That is the ordinary way and the one to prefer.
-
-### From GitHub or a local archive
-
-Until the listing is complete, use the Admin interface: **Adapters**, then the cat icon *Install from custom URL*, and enter
-
-```text
-https://github.com/mrandreschmitz/ioBroker.lamarzocco
-```
-
-On the command line the equivalent is the ioBroker CLI, which also works with a downloaded release archive:
-
-```bash
-iobroker url https://github.com/mrandreschmitz/ioBroker.lamarzocco
-```
-
-```bash
-iobroker url /tmp/iobroker.lamarzocco-current.tgz
-```
-
-For a first installation, create the instance afterwards with `iobroker add lamarzocco`, or click the plus next to the adapter in Admin. For an upgrade, do **not** add another instance: install the new version, then restart the existing instance and reload the Admin interface. A detailed walkthrough in German is in [INSTALL_DE.md](INSTALL_DE.md).
+A detailed walkthrough in German, including what to do while the adapter is not listed yet, is in [INSTALL_DE.md](INSTALL_DE.md).
 
 ## Configuration
 
@@ -294,6 +274,14 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 ### Unveröffentlicht
 
 - CI only: a guarded `deploy` job publishes a version tag from GitHub Actions. It waits for the checks and the adapter matrix, runs only for `refs/tags/v*`, and its write permissions are scoped to that one job. Publishing from CI is also what produces npm provenance, which a publish from a laptop cannot provide. Requires an npm automation token stored as the repository secret `NPM_TOKEN`.
+
+### 0.7.4 (2026-08-09)
+
+Documentation and packaging; no code changed.
+
+- The installation instructions point at the ioBroker repository and nothing else. Installing from GitHub or straight from the package manager is discouraged, and the repository checker rejects documentation that suggests it (E6013). The German walkthrough covers the local archive for the time before the listing is complete.
+- `CHANGELOG_OLD.md` no longer travels inside the npm package (S9508).
+- `.vscode/settings.json` was written in 0.7.2 but excluded by `.gitignore`, so it never reached the repository (S4036).
 
 ### 0.7.3 (2026-08-09)
 

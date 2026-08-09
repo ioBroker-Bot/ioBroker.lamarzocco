@@ -8,31 +8,11 @@
 
 Beim Release-Audit am **29.07.2026** lieferte die öffentliche npm-Registry für `iobroker.lamarzocco` noch `E404`. Dieser datierte Hinweis bleibt auch nach einer späteren Veröffentlichung sachlich korrekt. Prüfe vor der Installation die aktuelle Verfügbarkeit:
 
-```bash
-npm view iobroker.lamarzocco version
-```
+## Variante A: Aus dem ioBroker-Verzeichnis
 
-Gibt der Befehl eine Version aus, kann Variante A verwendet werden. Bei `E404` stehen GitHub und das lokale Archiv zur Verfügung.
+Der reguläre Weg, sobald der Adapter dort gelistet ist: im Admin auf **Adapter**, nach `lamarzocco` suchen, auf das Plus klicken. Mehr ist nicht zu tun — Installation und Instanz entstehen in einem Schritt.
 
-## Variante A: Nach der Veröffentlichung über npm
-
-```bash
-cd /opt/iobroker
-iobroker url https://github.com/mrandreschmitz/ioBroker.lamarzocco
-sudo -u iobroker iobroker upload lamarzocco
-```
-
-## Variante B: Alternativ über GitHub
-
-Diese Variante installiert den aktuellen Stand des Branches `main`:
-
-```bash
-cd /opt/iobroker
-iobroker url https://github.com/mrandreschmitz/ioBroker.lamarzocco
-sudo -u iobroker iobroker upload lamarzocco
-```
-
-## Variante C: Lokales Release-Archiv
+## Variante B: Lokales Release-Archiv
 
 1. Das gewünschte Release-Archiv auf den ioBroker-Rechner kopieren und dort eindeutig `/tmp/iobroker.lamarzocco-current.tgz` nennen. Der feste Zielname ist absichtlich unversioniert und vermeidet, dass ein Shell-Platzhalter versehentlich mehrere Archive auswählt.
 2. Per SSH anmelden.

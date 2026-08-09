@@ -1,6 +1,6 @@
 {
   "name": "iobroker.lamarzocco",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "Unofficial cloud integration for monitoring and controlling La Marzocco espresso machines in ioBroker",
   "author": {
     "name": "André Schmitz",
@@ -33,7 +33,6 @@
     "io-package.json",
     "README.md",
     "README_DE.md",
-    "CHANGELOG_OLD.md",
     "INSTALL_DE.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

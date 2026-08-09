@@ -38,31 +38,11 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 
 ## Installation
 
-Installiere den Adapter über ioBroker selbst. Ein direkter Aufruf des Paketmanagers geht an der Instanzverwaltung vorbei, die dann nichts von dem Adapter weiß.
+Installiere den Adapter aus dem ioBroker-Verzeichnis: im Admin auf **Adapter**, nach `lamarzocco` suchen, auf das Plus klicken. Das ist der einzige unterstützte Weg — wer an der Instanzverwaltung vorbei installiert, hinterlässt in ioBroker keinen Eintrag über den Adapter.
 
-### Aus dem ioBroker-Verzeichnis
+Die Instanz legst du danach über das Plus neben dem Adapter an oder auf der Kommandozeile mit `iobroker add lamarzocco`. Bei einem Update **keine** zweite Instanz anlegen: neue Version installieren, bestehende Instanz neu starten, Admin-Oberfläche neu laden.
 
-Sobald der Adapter dort gelistet ist: im Admin auf **Adapter**, nach `lamarzocco` suchen und auf das Plus klicken. Das ist der normale Weg und der, den du bevorzugen solltest.
-
-### Von GitHub oder aus einem Archiv
-
-Solange die Aufnahme läuft, geht es über den Admin: **Adapter**, dann das Katzensymbol *Aus eigener URL installieren*, und dort eintragen:
-
-```text
-https://github.com/mrandreschmitz/ioBroker.lamarzocco
-```
-
-Auf der Kommandozeile macht dasselbe das ioBroker-Werkzeug, das auch mit einem heruntergeladenen Archiv umgehen kann:
-
-```bash
-iobroker url https://github.com/mrandreschmitz/ioBroker.lamarzocco
-```
-
-```bash
-iobroker url /tmp/iobroker.lamarzocco-current.tgz
-```
-
-Bei der Erstinstallation legst du die Instanz danach mit `iobroker add lamarzocco` an oder klickst im Admin auf das Plus neben dem Adapter. Bei einem Update **keine** zweite Instanz anlegen: neue Version installieren, bestehende Instanz neu starten, Admin-Oberfläche neu laden. Die ausführliche Anleitung steht in [INSTALL_DE.md](INSTALL_DE.md).
+Die ausführliche Anleitung — auch für die Zeit, in der der Adapter noch nicht im Verzeichnis steht — findest du in [INSTALL_DE.md](INSTALL_DE.md).
 
 ## Konfiguration
 

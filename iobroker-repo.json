@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.7.3",
+    "version": "0.7.4",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.3": {
-        "de": "Die Installationsanleitungen verwenden die ioBroker-Werkzeuge statt direkter Paketmanager-Aufrufe, wie es das Verzeichnis verlangt, und der Versionsbereich von @types/node lässt keine neuere Hauptversion mehr zu als die deklarierte Node.js-Version.",
-        "en": "The installation instructions use the ioBroker tooling instead of direct package manager calls, which is what the repository requires, and the @types/node range no longer allows a newer major than the declared Node.js version.",
-        "es": "Las instrucciones de instalación usan las herramientas de ioBroker en lugar de llamadas directas al gestor de paquetes, como exige el repositorio, y el rango de versiones de @types/node ya no permite una versión mayor superior a la declarada para Node.js.",
-        "fr": "Les instructions d'installation utilisent les outils ioBroker plutôt que des appels directs au gestionnaire de paquets, comme l'exige le référentiel, et la plage de versions de @types/node n'autorise plus de version majeure supérieure à celle déclarée pour Node.js.",
-        "it": "Le istruzioni di installazione usano gli strumenti di ioBroker invece di chiamate dirette al gestore di pacchetti, come richiede il repository, e l'intervallo di versioni di @types/node non consente più una major superiore a quella dichiarata per Node.js.",
-        "nl": "De installatie-instructies gebruiken de ioBroker-hulpmiddelen in plaats van directe aanroepen van de pakketbeheerder, zoals de catalogus vereist, en het versiebereik van @types/node laat geen nieuwere hoofdversie meer toe dan de opgegeven Node.js-versie.",
-        "pl": "Instrukcje instalacji korzystają z narzędzi ioBroker zamiast bezpośrednich wywołań menedżera pakietów, czego wymaga katalog, a zakres wersji @types/node nie dopuszcza już wyższej wersji głównej niż zadeklarowana dla Node.js.",
-        "pt": "As instruções de instalação passam a usar as ferramentas do ioBroker em vez de chamadas diretas ao gestor de pacotes, como o repositório exige, e o intervalo de versões de @types/node já não permite uma versão maior do que a declarada para Node.js.",
-        "ru": "Инструкции по установке используют инструменты ioBroker вместо прямых вызовов пакетного менеджера, как того требует каталог, а диапазон версий @types/node больше не допускает мажорную версию новее заявленной для Node.js.",
-        "uk": "Інструкції зі встановлення використовують інструменти ioBroker замість прямих викликів пакетного менеджера, як того вимагає каталог, а діапазон версій @types/node більше не допускає новішу мажорну версію, ніж оголошена для Node.js.",
-        "zh-cn": "安装说明改为使用 ioBroker 自带的工具，而不是直接调用包管理器，这是目录的要求；同时 @types/node 的版本范围不再允许高于所声明 Node.js 的主版本。"
+      "0.7.4": {
+        "de": "Die Installationsanleitungen verweisen nur noch auf das ioBroker-Verzeichnis. Von einer Installation über GitHub oder den Paketmanager wird abgeraten, und der Checker weist Dokumentation zurück, die das nahelegt. Das Changelog-Archiv wird nicht mehr im npm-Paket mitgeliefert, und die VS-Code-Einstellungen werden nicht mehr von der .gitignore ausgeschlossen.",
+        "en": "The installation instructions point at the ioBroker repository only. Installing from GitHub or the package manager is discouraged, and the checker rejects documentation that suggests it. The changelog archive no longer travels in the npm package, and the VS Code settings are no longer excluded by .gitignore.",
+        "es": "Las instrucciones de instalación remiten solo al repositorio de ioBroker. Instalar desde GitHub o el gestor de paquetes está desaconsejado y el verificador rechaza la documentación que lo sugiere. El archivo del registro de cambios ya no viaja en el paquete npm y los ajustes de VS Code ya no quedan excluidos por .gitignore.",
+        "fr": "Les instructions d'installation renvoient uniquement au référentiel ioBroker. L'installation depuis GitHub ou le gestionnaire de paquets est déconseillée et le vérificateur refuse la documentation qui la suggère. L'archive du journal des modifications ne voyage plus dans le paquet npm et les réglages VS Code ne sont plus exclus par .gitignore.",
+        "it": "Le istruzioni di installazione rimandano solo al repository ioBroker. Installare da GitHub o dal gestore di pacchetti è sconsigliato e il verificatore rifiuta la documentazione che lo suggerisce. L'archivio del changelog non viaggia più nel pacchetto npm e le impostazioni di VS Code non sono più escluse da .gitignore.",
+        "nl": "De installatie-instructies verwijzen alleen nog naar de ioBroker-catalogus. Installeren via GitHub of de pakketbeheerder wordt afgeraden en de checker wijst documentatie af die dat suggereert. Het changelog-archief zit niet langer in het npm-pakket en de VS Code-instellingen worden niet meer door .gitignore uitgesloten.",
+        "pl": "Instrukcje instalacji odsyłają wyłącznie do katalogu ioBroker. Instalacja z GitHuba lub przez menedżera pakietów jest odradzana, a checker odrzuca dokumentację, która ją sugeruje. Archiwum dziennika zmian nie trafia już do pakietu npm, a ustawienia VS Code nie są już wykluczane przez .gitignore.",
+        "pt": "As instruções de instalação remetem apenas para o repositório ioBroker. Instalar a partir do GitHub ou do gestor de pacotes é desaconselhado e o verificador rejeita documentação que o sugira. O arquivo do changelog deixa de seguir no pacote npm e as definições do VS Code já não são excluídas pelo .gitignore.",
+        "ru": "Инструкции по установке ссылаются только на каталог ioBroker: установка через GitHub или пакетный менеджер не рекомендуется, и проверка отклоняет документацию, которая её предлагает. Архив журнала изменений больше не входит в пакет npm, а настройки VS Code больше не исключаются файлом .gitignore.",
+        "uk": "Інструкції зі встановлення посилаються лише на каталог ioBroker. Встановлення з GitHub або через пакетний менеджер не рекомендується, і перевірка відхиляє документацію, яка це пропонує. Архів журналу змін більше не входить до пакета npm, а налаштування VS Code більше не виключаються файлом .gitignore.",
+        "zh-cn": "安装说明现在只指向 ioBroker 目录。不建议从 GitHub 或包管理器安装，检查器也会拒绝这样建议的文档。变更日志存档不再随 npm 包一起发布，VS Code 设置也不再被 .gitignore 排除。"
       }
     },
     "desc": {
