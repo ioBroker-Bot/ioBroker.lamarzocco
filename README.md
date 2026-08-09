@@ -271,9 +271,10 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 ## Changelog
 
-### Unveröffentlicht
+### 0.7.6 (2026-08-09)
 
-- CI only: a guarded `deploy` job publishes a version tag from GitHub Actions. It waits for the checks and the adapter matrix, runs only for `refs/tags/v*`, and its write permissions are scoped to that one job. Publishing from CI is also what produces npm provenance, which a publish from a laptop cannot provide. Requires an npm automation token stored as the repository secret `NPM_TOKEN`.
+- The editor settings carry the jsonConfig schema Admin ships, matched against all three config files (W4042), and `eslint` is no longer pinned twice - it arrives as a peer of the shared configuration (E0078).
+- A leftover changelog section that never became a release is gone; it still claimed an npm token was needed, which stopped being true when publishing moved to trusted publishing (W6028).
 
 ### 0.7.5 (2026-08-09)
 

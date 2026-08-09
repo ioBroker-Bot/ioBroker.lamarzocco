@@ -20,11 +20,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.7.5', () => {
+test('release metadata consistently describes version 0.7.6', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.7.5');
-    assert.equal(ioPackage.common.version, '0.7.5');
+    assert.equal(packageJson.version, '0.7.6');
+    assert.equal(ioPackage.common.version, '0.7.6');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.7.5', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.7.5']);
+    assert.ok(ioPackage.common.news['0.7.6']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -138,7 +138,9 @@ test('linting uses the shared ioBroker configuration', () => {
     // against. eslint stays on 9 because eslint-plugin-import, one of its
     // peers, has no build for 10 yet.
     assert.ok(packageJson.devDependencies['@iobroker/eslint-config']);
-    assert.match(packageJson.devDependencies.eslint, /\^9\./);
+    // eslint itself is not pinned here: it arrives as a peer of the shared
+    // configuration, and a second pin is what E0078 objects to.
+    assert.equal(packageJson.devDependencies.eslint, undefined);
     assert.equal(packageJson.devDependencies['@eslint/js'], undefined);
     assert.match(readText('eslint.config.mjs'), /@iobroker\/eslint-config/);
     assert.match(readText('prettier.config.mjs'), /@iobroker\/eslint-config\/prettier\.config\.mjs/);
@@ -153,7 +155,17 @@ test('the editor settings point at the schemas the checker expects', () => {
         schemaFor('io-package.json'),
         'https://raw.githubusercontent.com/ioBroker/ioBroker.js-controller/master/schemas/io-package.json',
     );
-    assert.match(schemaFor('admin/jsonConfig.json'), /adapter-react-v5\/main\/schemas\/jsonConfig\.json$/);
+    const jsonConfigSchema = settings['json.schemas'].find(entry => entry.fileMatch.includes('admin/jsonConfig.json'));
+    assert.equal(
+        jsonConfigSchema.url,
+        'https://raw.githubusercontent.com/ioBroker/ioBroker.admin/master/packages/jsonConfig/schemas/jsonConfig.json',
+    );
+    // The checker expects all three config files behind the one schema (W4042).
+    assert.deepEqual(jsonConfigSchema.fileMatch, [
+        'admin/jsonConfig.json',
+        'admin/jsonCustom.json',
+        'admin/jsonTab.json',
+    ]);
 });
 
 test('every label in the Admin config is an inline translation object', () => {

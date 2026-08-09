@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.7.5",
+    "version": "0.7.6",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.5": {
-        "de": "Der Adapter wird mit der gemeinsamen ioBroker-ESLint-Konfiguration geprüft und formatiert — denselben Regeln, an denen jeder Adapter im Verzeichnis gemessen wird. Alle Module in lib/ und tools/ haben jetzt JSDoc. Die Formatierung hat sich durchgehend geändert, das Verhalten nicht.",
-        "en": "The adapter is linted and formatted with the shared ioBroker ESLint config, the same rules every adapter in the repository is reviewed against. Every module in lib/ and tools/ now carries JSDoc. Formatting changed throughout; behaviour did not.",
-        "es": "El adaptador se revisa y formatea con la configuración de ESLint compartida de ioBroker, las mismas reglas con las que se examina cada adaptador del repositorio. Todos los módulos de lib/ y tools/ llevan ahora JSDoc. El formato ha cambiado por completo; el comportamiento no.",
-        "fr": "L'adaptateur est vérifié et formaté avec la configuration ESLint partagée d'ioBroker, les règles auxquelles chaque adaptateur du référentiel est confronté. Tous les modules de lib/ et tools/ portent désormais du JSDoc. La mise en forme a changé partout, le comportement non.",
-        "it": "L'adapter viene verificato e formattato con la configurazione ESLint condivisa di ioBroker, le stesse regole con cui viene esaminato ogni adapter del repository. Tutti i moduli in lib/ e tools/ ora hanno JSDoc. La formattazione è cambiata ovunque, il comportamento no.",
-        "nl": "De adapter wordt gecontroleerd en opgemaakt met de gedeelde ioBroker-ESLint-configuratie, dezelfde regels waaraan elke adapter in de catalogus wordt getoetst. Alle modules in lib/ en tools/ hebben nu JSDoc. De opmaak is overal veranderd, het gedrag niet.",
-        "pl": "Adapter jest sprawdzany i formatowany wspólną konfiguracją ESLint dla ioBrokera — tymi samymi regułami, według których oceniany jest każdy adapter w katalogu. Wszystkie moduły w lib/ i tools/ mają teraz JSDoc. Formatowanie zmieniło się wszędzie, zachowanie nie.",
-        "pt": "O adaptador é verificado e formatado com a configuração ESLint partilhada do ioBroker, as mesmas regras por que todos os adaptadores do repositório são avaliados. Todos os módulos em lib/ e tools/ passam a ter JSDoc. A formatação mudou por completo; o comportamento não.",
-        "ru": "Адаптер проверяется и форматируется общей конфигурацией ESLint для ioBroker — теми же правилами, по которым оценивается каждый адаптер в каталоге. Все модули в lib/ и tools/ теперь снабжены JSDoc. Форматирование изменилось повсюду, поведение — нет.",
-        "uk": "Адаптер перевіряється та форматується спільною конфігурацією ESLint для ioBroker — тими самими правилами, за якими оцінюють кожен адаптер у каталозі. Усі модулі в lib/ і tools/ тепер мають JSDoc. Форматування змінилося всюди, поведінка — ні.",
-        "zh-cn": "适配器改用 ioBroker 的共享 ESLint 配置进行检查和格式化，与目录中每个适配器所依据的规则相同。lib/ 和 tools/ 下的所有模块现在都带有 JSDoc。格式全面改变，行为没有变化。"
+      "0.7.6": {
+        "de": "Die Editor-Einstellungen verweisen auf das jsonConfig-Schema, das Admin mitliefert, und gelten für alle drei Konfigurationsdateien. eslint ist nicht mehr doppelt festgelegt — es kommt als Peer der gemeinsamen Konfiguration. Ein übrig gebliebener Changelog-Abschnitt, der nie ein Release wurde, ist entfernt.",
+        "en": "The editor settings carry the jsonConfig schema Admin ships, matched against all three config files, and eslint is no longer pinned twice - it arrives as a peer of the shared configuration. A leftover changelog section that never became a release is gone.",
+        "es": "Los ajustes del editor apuntan al esquema jsonConfig que incluye Admin y abarcan los tres archivos de configuración. eslint ya no está fijado dos veces: llega como peer de la configuración compartida. Se ha eliminado una sección del registro de cambios que nunca llegó a ser una versión.",
+        "fr": "Les réglages de l'éditeur pointent vers le schéma jsonConfig fourni par Admin et couvrent les trois fichiers de configuration. eslint n'est plus épinglé deux fois : il arrive comme pair de la configuration partagée. Une section de journal restée sans version a été supprimée.",
+        "it": "Le impostazioni dell'editor puntano allo schema jsonConfig fornito da Admin e coprono tutti e tre i file di configurazione. eslint non è più fissato due volte: arriva come peer della configurazione condivisa. È stata rimossa una sezione di changelog che non è mai diventata una versione.",
+        "nl": "De editorinstellingen verwijzen naar het jsonConfig-schema dat Admin meelevert en gelden voor alle drie de configuratiebestanden. eslint staat niet langer dubbel vast — het komt mee als peer van de gedeelde configuratie. Een achtergebleven changelog-sectie die nooit een release werd, is verwijderd.",
+        "pl": "Ustawienia edytora wskazują na schemat jsonConfig dostarczany z Adminem i obejmują wszystkie trzy pliki konfiguracyjne. eslint nie jest już przypięty dwa razy — przychodzi jako peer wspólnej konfiguracji. Usunięto pozostawioną sekcję dziennika zmian, która nigdy nie stała się wydaniem.",
+        "pt": "As definições do editor apontam para o esquema jsonConfig que o Admin fornece e abrangem os três ficheiros de configuração. O eslint deixa de estar fixado duas vezes — chega como peer da configuração partilhada. Foi removida uma secção do changelog que nunca chegou a ser uma versão.",
+        "ru": "Настройки редактора указывают на схему jsonConfig, поставляемую с Admin, и охватывают все три файла конфигурации. eslint больше не закреплён дважды — он приходит как peer общей конфигурации. Устаревший раздел журнала изменений, так и не ставший выпуском, удалён.",
+        "uk": "Налаштування редактора вказують на схему jsonConfig, яку постачає Admin, і охоплюють усі три файли конфігурації. eslint більше не закріплено двічі — він приходить як peer спільної конфігурації. Прибрано залишений розділ журналу змін, який так і не став випуском.",
+        "zh-cn": "编辑器设置指向 Admin 自带的 jsonConfig 架构，并覆盖全部三个配置文件；eslint 不再重复固定，它作为共享配置的 peer 一同安装。一段从未成为发行版的遗留变更日志已删除。"
       }
     },
     "desc": {
