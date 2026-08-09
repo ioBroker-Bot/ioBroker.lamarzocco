@@ -561,27 +561,99 @@
           },
           "options": [
             {
-              "label": "Telegram",
+              "label": {
+                "en": "Telegram",
+                "de": "Telegram",
+                "ru": "Telegram",
+                "pt": "Telegram",
+                "nl": "Telegram",
+                "fr": "Telegram",
+                "it": "Telegram",
+                "es": "Telegram",
+                "pl": "Telegram",
+                "uk": "Telegram",
+                "zh-cn": "Telegram"
+              },
               "value": "telegram"
             },
             {
-              "label": "WhatsApp",
+              "label": {
+                "en": "WhatsApp",
+                "de": "WhatsApp",
+                "ru": "WhatsApp",
+                "pt": "WhatsApp",
+                "nl": "WhatsApp",
+                "fr": "WhatsApp",
+                "it": "WhatsApp",
+                "es": "WhatsApp",
+                "pl": "WhatsApp",
+                "uk": "WhatsApp",
+                "zh-cn": "WhatsApp"
+              },
               "value": "whatsapp-cmb"
             },
             {
-              "label": "Signal",
+              "label": {
+                "en": "Signal",
+                "de": "Signal",
+                "ru": "Signal",
+                "pt": "Signal",
+                "nl": "Signal",
+                "fr": "Signal",
+                "it": "Signal",
+                "es": "Signal",
+                "pl": "Signal",
+                "uk": "Signal",
+                "zh-cn": "Signal"
+              },
               "value": "signal-cmb"
             },
             {
-              "label": "Pushover",
+              "label": {
+                "en": "Pushover",
+                "de": "Pushover",
+                "ru": "Pushover",
+                "pt": "Pushover",
+                "nl": "Pushover",
+                "fr": "Pushover",
+                "it": "Pushover",
+                "es": "Pushover",
+                "pl": "Pushover",
+                "uk": "Pushover",
+                "zh-cn": "Pushover"
+              },
               "value": "pushover"
             },
             {
-              "label": "E-Mail",
+              "label": {
+                "en": "E-Mail",
+                "de": "E-Mail",
+                "ru": "E-Mail",
+                "pt": "E-Mail",
+                "nl": "E-Mail",
+                "fr": "E-Mail",
+                "it": "E-Mail",
+                "es": "E-Mail",
+                "pl": "E-Mail",
+                "uk": "E-Mail",
+                "zh-cn": "E-Mail"
+              },
               "value": "email"
             },
             {
-              "label": "Discord",
+              "label": {
+                "en": "Discord",
+                "de": "Discord",
+                "ru": "Discord",
+                "pt": "Discord",
+                "nl": "Discord",
+                "fr": "Discord",
+                "it": "Discord",
+                "es": "Discord",
+                "pl": "Discord",
+                "uk": "Discord",
+                "zh-cn": "Discord"
+              },
               "value": "discord"
             }
           ]
@@ -1143,23 +1215,83 @@
           },
           "options": [
             {
-              "label": "Deutsch",
+              "label": {
+                "en": "Deutsch",
+                "de": "Deutsch",
+                "ru": "Deutsch",
+                "pt": "Deutsch",
+                "nl": "Deutsch",
+                "fr": "Deutsch",
+                "it": "Deutsch",
+                "es": "Deutsch",
+                "pl": "Deutsch",
+                "uk": "Deutsch",
+                "zh-cn": "Deutsch"
+              },
               "value": "de"
             },
             {
-              "label": "English",
+              "label": {
+                "en": "English",
+                "de": "English",
+                "ru": "English",
+                "pt": "English",
+                "nl": "English",
+                "fr": "English",
+                "it": "English",
+                "es": "English",
+                "pl": "English",
+                "uk": "English",
+                "zh-cn": "English"
+              },
               "value": "en"
             },
             {
-              "label": "Italiano",
+              "label": {
+                "en": "Italiano",
+                "de": "Italiano",
+                "ru": "Italiano",
+                "pt": "Italiano",
+                "nl": "Italiano",
+                "fr": "Italiano",
+                "it": "Italiano",
+                "es": "Italiano",
+                "pl": "Italiano",
+                "uk": "Italiano",
+                "zh-cn": "Italiano"
+              },
               "value": "it"
             },
             {
-              "label": "Español",
+              "label": {
+                "en": "Español",
+                "de": "Español",
+                "ru": "Español",
+                "pt": "Español",
+                "nl": "Español",
+                "fr": "Español",
+                "it": "Español",
+                "es": "Español",
+                "pl": "Español",
+                "uk": "Español",
+                "zh-cn": "Español"
+              },
               "value": "es"
             },
             {
-              "label": "Français",
+              "label": {
+                "en": "Français",
+                "de": "Français",
+                "ru": "Français",
+                "pt": "Français",
+                "nl": "Français",
+                "fr": "Français",
+                "it": "Français",
+                "es": "Français",
+                "pl": "Français",
+                "uk": "Français",
+                "zh-cn": "Français"
+              },
               "value": "fr"
             }
           ],

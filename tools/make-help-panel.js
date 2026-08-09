@@ -795,7 +795,14 @@ function buildHelpPanel() {
                 es: 'Idioma de esta guía',
                 fr: 'Langue de ce guide',
             }),
-            options: LANGUAGES.map(({ code, label }) => ({ label, value: code })),
+            // The endonyms stay identical in every language - a language
+            // picker that translates its own entries is unusable. They still
+            // have to be inline translation objects, because with i18n=false
+            // Admin renders a plain string verbatim (W5617).
+            options: LANGUAGES.map(({ code, label }) => ({
+                label: completeInlineTranslations({ en: label }),
+                value: code,
+            })),
             newLine: true,
             xs: 12,
             sm: 6,

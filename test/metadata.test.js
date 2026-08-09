@@ -125,6 +125,40 @@ test('Admin config attributes that must be plain strings are not translation obj
     assert.deepEqual(offenders, []);
 });
 
+test('every label in the Admin config is an inline translation object', () => {
+    // With i18n=false there are no translation files, so Admin renders labels
+    // verbatim. A plain string then shows the same text to every user, which
+    // the checker flags (W5617). Product names and the endonyms in the help
+    // language picker are deliberately identical across all languages - they
+    // still have to be objects.
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
+    const plain = [];
+    const walk = (node, trail) => {
+        if (Array.isArray(node)) {
+            node.forEach((entry, index) => walk(entry, `${trail}[${index}]`));
+            return;
+        }
+        if (!node || typeof node !== 'object') {
+            return;
+        }
+        for (const [key, value] of Object.entries(node)) {
+            if (key === 'label') {
+                if (typeof value === 'string') {
+                    plain.push(`${trail}/label`);
+                    continue;
+                }
+                for (const language of REPOSITORY_LANGUAGES) {
+                    assert.ok(value[language], `${trail}/label is missing ${language}`);
+                }
+                continue;
+            }
+            walk(value, `${trail}/${key}`);
+        }
+    };
+    walk(jsonConfig, '');
+    assert.deepEqual(plain, []);
+});
+
 test('the disclaimer is opt-in and blocks the adapter until it is accepted', () => {
     // Shipping "false" as the default means an update also stops an existing
     // instance until its owner has accepted the disclaimer.
