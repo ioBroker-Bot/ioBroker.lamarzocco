@@ -1,7 +1,7 @@
 {
   "lamarzocco": {
     "name": "lamarzocco",
-    "version": "0.7.1",
+    "version": "0.7.2",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.1": {
-        "de": "Die Token-Erneuerungsspanne wird aus einer einzigen Uhrzeitabfrage abgeleitet. Zweimaliges Lesen der Uhr ließ die Millisekunden dazwischen den Wert verkleinern, wodurch eine langsamere Maschine eine leicht abweichende Spanne errechnete und der Windows-CI-Lauf rot wurde.",
-        "en": "The token refresh margin is derived from a single clock reading. Reading the clock twice let the milliseconds in between shrink the value, which made a slower machine compute a slightly different margin and turned the Windows CI run red.",
-        "es": "El margen de renovación del token se deriva de una única lectura del reloj. Leerlo dos veces permitía que los milisegundos intermedios redujeran el valor, de modo que una máquina más lenta calculaba un margen algo distinto y la ejecución de CI en Windows fallaba.",
-        "fr": "La marge de renouvellement du jeton découle désormais d'une seule lecture de l'horloge. La lire deux fois laissait les millisecondes intermédiaires réduire la valeur, si bien qu'une machine plus lente calculait une marge légèrement différente et que l'exécution CI sous Windows échouait.",
-        "it": "Il margine di rinnovo del token deriva da un'unica lettura dell'orologio. Leggerlo due volte lasciava che i millisecondi intermedi riducessero il valore, così una macchina più lenta calcolava un margine leggermente diverso e la CI su Windows falliva.",
-        "nl": "De vernieuwingsmarge van het token wordt uit één klokaflezing afgeleid. Twee keer aflezen liet de milliseconden ertussen de waarde verkleinen, waardoor een tragere machine een iets andere marge berekende en de Windows-CI-run rood werd.",
-        "pl": "Margines odnowienia tokenu wynika z jednego odczytu zegara. Dwukrotny odczyt pozwalał milisekundom pomiędzy zmniejszyć wartość, przez co wolniejsza maszyna wyliczała nieco inny margines, a przebieg CI na Windows kończył się błędem.",
-        "pt": "A margem de renovação do token passa a derivar de uma única leitura do relógio. Ler o relógio duas vezes deixava os milissegundos intermédios reduzirem o valor, pelo que uma máquina mais lenta calculava uma margem ligeiramente diferente e a execução de CI no Windows ficava vermelha.",
-        "ru": "Запас времени на обновление токена вычисляется по одному считыванию часов. Двойное считывание позволяло миллисекундам между ними уменьшать значение, из-за чего на более медленной машине получался другой запас, а сборка CI под Windows становилась красной.",
-        "uk": "Запас часу на оновлення токена визначається за одним зчитуванням годинника. Подвійне зчитування дозволяло мілісекундам між ними зменшувати значення, тож повільніша машина отримувала інший запас, а запуск CI під Windows ставав червоним.",
-        "zh-cn": "令牌续期余量改为基于一次时钟读取。此前读取两次，其间的毫秒会缩小该数值，导致较慢的机器算出略有差异的余量，并使 Windows 的 CI 运行失败。"
+      "0.7.2": {
+        "de": "Aufräumarbeiten für die Verzeichnisaufnahme: Der Changelog steht jetzt in der README.md, ältere Einträge im Archiv CHANGELOG_OLD.md, und die Veröffentlichung erfolgt aus der CI heraus, sodass npm eine Herkunftssignatur hinterlegt. Keine funktionale Änderung.",
+        "en": "Housekeeping for the repository listing: the changelog now lives in README.md with older entries in CHANGELOG_OLD.md, and the release is published from CI so npm records a provenance signature. No functional change.",
+        "es": "Tareas de orden para la inclusión en el catálogo: el registro de cambios pasa a README.md, las entradas antiguas a CHANGELOG_OLD.md, y la publicación se hace desde CI para que npm registre una firma de procedencia. Sin cambios funcionales.",
+        "fr": "Rangement en vue du référencement : le journal des modifications se trouve désormais dans README.md, les anciennes entrées dans CHANGELOG_OLD.md, et la publication se fait depuis la CI afin que npm enregistre une signature de provenance. Aucun changement fonctionnel.",
+        "it": "Riordino in vista dell'inserimento nel catalogo: il changelog ora risiede in README.md, le voci più vecchie in CHANGELOG_OLD.md, e la pubblicazione avviene dalla CI così che npm registri una firma di provenienza. Nessuna modifica funzionale.",
+        "nl": "Opruimwerk voor de opname in de catalogus: de changelog staat nu in README.md, oudere vermeldingen in CHANGELOG_OLD.md, en de publicatie gebeurt vanuit CI zodat npm een herkomsthandtekening vastlegt. Geen functionele wijziging.",
+        "pl": "Porządki przed wpisem do katalogu: dziennik zmian znajduje się teraz w README.md, starsze wpisy w CHANGELOG_OLD.md, a publikacja odbywa się z CI, dzięki czemu npm zapisuje podpis pochodzenia. Bez zmian funkcjonalnych.",
+        "pt": "Arrumação para a inclusão no catálogo: o changelog passa a estar no README.md, as entradas antigas em CHANGELOG_OLD.md, e a publicação é feita a partir da CI para que o npm registe uma assinatura de proveniência. Sem alterações funcionais.",
+        "ru": "Подготовка к включению в каталог: журнал изменений теперь находится в README.md, старые записи — в CHANGELOG_OLD.md, а публикация выполняется из CI, поэтому npm фиксирует подпись происхождения. Функциональных изменений нет.",
+        "uk": "Впорядкування перед внесенням до каталогу: журнал змін тепер у README.md, старіші записи — у CHANGELOG_OLD.md, а публікація виконується з CI, тож npm фіксує підпис походження. Функціональних змін немає.",
+        "zh-cn": "为进入适配器目录所做的整理：变更日志现位于 README.md，较早的条目移入 CHANGELOG_OLD.md；发布改由 CI 完成，因此 npm 会记录来源签名。功能没有变化。"
       }
     },
     "desc": {

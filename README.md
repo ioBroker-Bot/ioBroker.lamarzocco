@@ -295,110 +295,31 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 ## Changelog
 
-The complete history is in [CHANGELOG.md](CHANGELOG.md).
+### Unveröffentlicht
+
+- CI only: a guarded `deploy` job publishes a version tag from GitHub Actions. It waits for the checks and the adapter matrix, runs only for `refs/tags/v*`, and its write permissions are scoped to that one job. Publishing from CI is also what produces npm provenance, which a publish from a laptop cannot provide. Requires an npm automation token stored as the repository secret `NPM_TOKEN`.
+
+### 0.7.2 (2026-08-09)
+
+Housekeeping for the repository listing; no functional change.
+
+- The changelog lives here in README.md now, with entries up to 0.6.7 moved to [CHANGELOG_OLD.md](CHANGELOG_OLD.md). CHANGELOG.md is gone, which is what the repository checker asks for.
+- This version is published from the release workflow rather than from a laptop, so npm records a provenance signature for it.
+- Added `@types/node`, a `tsconfig.json` and VS Code JSON schema settings. None of them affect the published package; they only give an editor something to check against.
 
 ### 0.7.1 (2026-08-05)
 
-- The token refresh margin is derived from a single clock reading, so it no longer varies with how busy the machine is.
+- The token refresh margin is derived from a single clock reading. `setTokens` read the clock twice — once for the expiry and once for the margin — so the milliseconds in between shrank the value. A two minute token yielded 30000 on a fast machine and 29999 on a slow one. Nothing depended on the difference in practice, but it made the margin depend on how busy the machine happened to be, and it turned the Windows CI run red.
 
 ### 0.7.0 (2026-08-05)
 
-- A switching command is no longer reported as success on acceptance alone: `control.power` and `control.steam` keep the machine's own reading until a dashboard confirms the requested value, and `commands.lastResult` says whether a command was accepted, confirmed or never carried out.
-- Notifications are no longer limited by the number of display slots.
-- Stale statistics availability flags are corrected when the adapter starts with statistics switched off.
-- An HTTP configuration error survives a successful status poll.
-- A second integration test covers the declared minimum js-controller version.
+The remaining items from the external review. One of them changes what a control state means.
 
-### 0.6.7 (2026-08-05)
-
-- Documentation only: a historical changelog entry about the copyright metadata was reworded. No code changed.
-
-### 0.6.6 (2026-08-05)
-
-- A steam restore that was accepted but not yet confirmed is retried at most once per poll interval. The quick verification poll after a command could still see the old machine state and triggered a burst of commands within seconds. The confirmation is never delayed by this.
-
-### 0.6.5 (2026-08-05)
-
-Result of an external review. Concurrency and persistence hardening.
-
-- Modes and single commands share one queue, so a command issued while a mode is running decides the final state instead of being overwritten by it.
-- A pending steam restore is cleared only once a dashboard actually reports the steam boiler as on; acceptance by the cloud is not proof of execution.
-- A stored restore marker is discarded when the option is switched off.
-- Boiler target values the cloud does not report keep their last reading; a present but unusable field raises a clear error.
-- A list of recent extractions in which nothing can be read counts as an incompatible answer instead of an empty result.
-- Extraction timestamps far in the future no longer freeze the notification cursor, and Signal-CMB batches are paced.
-
-### 0.6.4 (2026-08-02)
-
-0.6.3 fixed the wrong half: it only calmed an unreachable machine, while the report came from a machine in standby, which is reachable and simply has its boilers off.
-
-- Only `CMMachineStatus` is required. A missing boiler widget no longer costs the poll; the affected states keep their last reading and everything the cloud does report is applied.
-- Standby settles heating and readiness on its own, so those two are written rather than skipped.
-- A present but malformed widget still throws, so a changed cloud format keeps surfacing.
-
-### 0.6.3 (2026-08-02)
-
-- A machine that is switched off at its main switch or off the network is no longer treated as a failed status poll. `device.cloudConnected` goes to `false`, the last known values stay, `info.connection` remains `true`, and the outage is logged once instead of once per interval.
-- Missing widgets still fail loudly when the cloud claims the machine is connected, so a changed cloud format cannot hide behind the new path.
-
-### 0.6.2 (2026-07-29)
-
-The two findings the official adapter checker still reported for 0.6.1. No behaviour changed.
-
-- The shutdown deadline is spelled out as `globalThis.setTimeout`. It has to stay Node's own timer, because `Adapter#setTimeout` refuses new timers once ioBroker begins shutdown, which would remove the two-second safety net; the explicit spelling documents the exception (E5005).
-- `mocha` is out of the devDependencies again, because it arrives with `@iobroker/testing` (E0063).
-
-### 0.6.1 (2026-07-29)
-
-Follow-up hardening after the tagged 0.6.0 development snapshot. This is the intended first public npm release.
-
-- Steam restoration is restart-safe, single-flight and transactional; failed restores retain their marker, while concurrent mode changes and older in-flight restores cannot clear a newer espresso session.
-- Failed object creation retries the complete startup before cloud access, without parallel initialization or duplicate retry timers.
-- Boolean configuration is fail-closed; HTTP bind addresses, ports and IPv6 URLs are validated, and transient server failures retry independently.
-- Request bodies and excess pending controls are rejected, and shutdown fences all in-flight cloud, command, statistics and notification work.
-- CI uses official ioBroker checks and real cross-platform js-controller startup tests on Node.js 22 and 24.
-- Admin metadata, dependencies, documentation and package validation were brought in line with the current release checks.
-
-### 0.6.0 (2026-07-29)
-
-Result of an independent audit. The behaviour of the local HTTP API changed.
-
-- **Breaking:** switching endpoints now require `POST`, `/api/status` requires `GET`. A wrong method returns `405` with an `Allow` header.
-- **Breaking:** the API token is only read from `Authorization: Bearer …` or `X-API-Token`. A token in the query string is rejected with `401`.
-- Internal failures return `{"ok":false,"error":"internal_error"}` instead of the raw exception message, which could contain paths and the serial number.
-- Cloud error bodies are no longer stringified into the log and `info.lastError`; only an allow list of diagnostic fields is quoted, the serial number is masked and the text is bounded.
-- Removed `status.rawDashboard`, which stored the entire cloud answer behind a negative list. Existing installations delete it on start.
-- Fixed the shutdown abort controller being replaced on every token renewal, which made earlier requests run into the full 15 second timeout.
-- A failed steam restore no longer loses `control.steamRestorePending`.
-- All extractions newer than `notifications.lastNotified` are announced, oldest first, with progress persisted after each message.
-- Discord now uses `userId`, or `serverId` plus `channelId`, instead of a generic `target` its adapter does not know.
-- Two coffee machines in one account no longer resolve to an arbitrary first entry.
-- Adapter checker findings: adapter-managed timers in the client, `common.news` limited to seven entries, minimum Node.js 22, `mocha` dropped from the devDependencies, workflow renamed to `test-and-release.yml` with read-only permissions, English README with a German [README_DE.md](README_DE.md).
-
-### 0.5.0 (2026-07-28)
-
-- Removed the daily trend including its settings, its states, the trend endpoint and the trend parser. Existing installations are cleaned up on start.
-- Untouched: the lifetime counters, the recent extractions, `commands.refreshStatistics` and the post-brew refresh.
-
-### 0.4.1 (2026-07-28)
-
-- Pending cloud requests are aborted on shutdown, and the connection state is no longer written before its object exists.
-
-### 0.4.0 (2026-07-28)
-
-- Focused the notification services on Telegram, WhatsApp, Signal, Pushover, e-mail and Discord, pre-filled the target instance per service, and added a button leading to the required adapter.
-
-### 0.3.2 (2026-07-28)
-
-- Corrected the guide on writing values manually: use the value column, and remove the acknowledged tick, otherwise the adapter ignores the write.
-
-### 0.3.1 (2026-07-28)
-
-- Added a test notification button, because the read-only state that had to be edited for testing cannot be changed in Admin.
-
-### 0.3.0 (2026-07-28)
-
-- Added espresso and cappuccino modes with an automatic steam restore on standby, plus push notifications with the extraction time.
+- **A switching command is no longer reported as success on acceptance alone.** The cloud confirms that it took a command, never that the machine ran it, so `control.power` and `control.steam` now keep the value the machine itself last reported until a dashboard shows the requested one. Switching a machine that is off at its main switch used to read as success until the next poll corrected it silently. The new state `commands.lastResult` carries `angenommen`, `bestätigt` or `nicht ausgeführt`, and a command that has demonstrably not taken effect within 90 seconds is logged as a warning and written to `info.lastError`. An answer that does not report the value at all is treated as no evidence either way and waits.
+- Notifications are no longer limited by the display slots. The recent-extraction list is parsed in full for notifications and only sliced for the `statistics.recent.*` states, so more new extractions than slots no longer silences the older ones.
+- Statistics availability flags left over from an earlier run are corrected when the adapter starts with statistics switched off. The counters and extraction history stay untouched; they are history, not a promise of freshness.
+- `info.lastError` distinguishes where an error came from. A successful status poll no longer clears an HTTP configuration error, because the poll fixed nothing about the HTTP endpoint.
+- A second integration test runs against js-controller 6.0.11, the version the adapter declares as its minimum, next to the existing one against `latest`. Its CI job is separate and non-blocking.
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

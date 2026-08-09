@@ -295,7 +295,7 @@ Nicht unter realen Bedingungen erprobt sind die Zustellwege für WhatsApp, Signa
 
 Der aktuelle Stand stammt aus einem unabhängigen Audit und ändert das Verhalten der lokalen HTTP-API: Schaltbefehle verlangen jetzt `POST`, und das Token wird ausschließlich aus der Kopfzeile gelesen. Anfragekörper werden mit `413` und eine neunte gleichzeitig anstehende Schaltanfrage mit `429` abgewiesen; Bind-Adresse, Port und IPv6-URLs werden streng geprüft beziehungsweise korrekt formatiert. Bestehende Kurzbefehle mit `GET` oder `?token=` müssen angepasst werden.
 
-Die vollständige Änderungshistorie steht in [CHANGELOG.md](CHANGELOG.md).
+Die Änderungshistorie steht im Changelog-Abschnitt der [englischen README](README.md#changelog); ältere Einträge im [Archiv](CHANGELOG_OLD.md).
 
 ## Namensnennung und Marken
 
