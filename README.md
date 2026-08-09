@@ -400,6 +400,8 @@ Result of an independent audit. The behaviour of the local HTTP API changed.
 
 - Added espresso and cappuccino modes with an automatic steam restore on standby, plus push notifications with the extraction time.
 
+[Older changelogs can be found there](CHANGELOG_OLD.md)
+
 ## Attribution and trademarks
 
 The adapter icon is an espresso cup created specifically for this project in a neutral black and white palette; the generating script is in `tools/make-icon.py`. No artwork of La Marzocco is used. La Marzocco and the Marzocco lion are trademarks of La Marzocco S.r.l. This unofficial project is neither affiliated with nor endorsed by La Marzocco S.r.l.
