@@ -28,7 +28,7 @@ jobs:
 
       # The base branch, never the proposed one. pull_request_target hands out a
       # write token, so nothing from the pull request may be checked out or run.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Apply the policy in .github/auto-merge.yml
         id: policy
