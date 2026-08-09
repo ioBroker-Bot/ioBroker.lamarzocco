@@ -271,6 +271,10 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 ## Changelog
 
+### 0.7.7 (2026-08-09)
+
+- A release no longer has to be edited by hand. The release job takes the headline from the tag annotation — written at the same moment as the tag, so it cannot go stale — and uploads the tarball it just published. Tags annotated with nothing but the version keep the title the action gives them.
+
 ### 0.7.6 (2026-08-09)
 
 - The editor settings carry the jsonConfig schema Admin ships, matched against all three config files (W4042), and `eslint` is no longer pinned twice - it arrives as a peer of the shared configuration (E0078).

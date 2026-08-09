@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.7.6",
+    "version": "0.7.7",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.6": {
-        "de": "Die Editor-Einstellungen verweisen auf das jsonConfig-Schema, das Admin mitliefert, und gelten für alle drei Konfigurationsdateien. eslint ist nicht mehr doppelt festgelegt — es kommt als Peer der gemeinsamen Konfiguration. Ein übrig gebliebener Changelog-Abschnitt, der nie ein Release wurde, ist entfernt.",
-        "en": "The editor settings carry the jsonConfig schema Admin ships, matched against all three config files, and eslint is no longer pinned twice - it arrives as a peer of the shared configuration. A leftover changelog section that never became a release is gone.",
-        "es": "Los ajustes del editor apuntan al esquema jsonConfig que incluye Admin y abarcan los tres archivos de configuración. eslint ya no está fijado dos veces: llega como peer de la configuración compartida. Se ha eliminado una sección del registro de cambios que nunca llegó a ser una versión.",
-        "fr": "Les réglages de l'éditeur pointent vers le schéma jsonConfig fourni par Admin et couvrent les trois fichiers de configuration. eslint n'est plus épinglé deux fois : il arrive comme pair de la configuration partagée. Une section de journal restée sans version a été supprimée.",
-        "it": "Le impostazioni dell'editor puntano allo schema jsonConfig fornito da Admin e coprono tutti e tre i file di configurazione. eslint non è più fissato due volte: arriva come peer della configurazione condivisa. È stata rimossa una sezione di changelog che non è mai diventata una versione.",
-        "nl": "De editorinstellingen verwijzen naar het jsonConfig-schema dat Admin meelevert en gelden voor alle drie de configuratiebestanden. eslint staat niet langer dubbel vast — het komt mee als peer van de gedeelde configuratie. Een achtergebleven changelog-sectie die nooit een release werd, is verwijderd.",
-        "pl": "Ustawienia edytora wskazują na schemat jsonConfig dostarczany z Adminem i obejmują wszystkie trzy pliki konfiguracyjne. eslint nie jest już przypięty dwa razy — przychodzi jako peer wspólnej konfiguracji. Usunięto pozostawioną sekcję dziennika zmian, która nigdy nie stała się wydaniem.",
-        "pt": "As definições do editor apontam para o esquema jsonConfig que o Admin fornece e abrangem os três ficheiros de configuração. O eslint deixa de estar fixado duas vezes — chega como peer da configuração partilhada. Foi removida uma secção do changelog que nunca chegou a ser uma versão.",
-        "ru": "Настройки редактора указывают на схему jsonConfig, поставляемую с Admin, и охватывают все три файла конфигурации. eslint больше не закреплён дважды — он приходит как peer общей конфигурации. Устаревший раздел журнала изменений, так и не ставший выпуском, удалён.",
-        "uk": "Налаштування редактора вказують на схему jsonConfig, яку постачає Admin, і охоплюють усі три файли конфігурації. eslint більше не закріплено двічі — він приходить як peer спільної конфігурації. Прибрано залишений розділ журналу змін, який так і не став випуском.",
-        "zh-cn": "编辑器设置指向 Admin 自带的 jsonConfig 架构，并覆盖全部三个配置文件；eslint 不再重复固定，它作为共享配置的 peer 一同安装。一段从未成为发行版的遗留变更日志已删除。"
+      "0.7.7": {
+        "de": "Ein Release trägt Überschrift und Archiv, ohne dass jemand nachbessert: Der Release-Job nimmt die Überschrift aus der Tag-Annotation und lädt das gerade veröffentlichte Archiv hoch.",
+        "en": "A release is titled and carries its archive without anyone editing it: the release job takes the headline from the tag annotation and uploads the tarball it just published.",
+        "es": "Una publicación lleva título y archivo sin retoques: la tarea de publicación toma el título de la anotación de la etiqueta y sube el archivo recién publicado.",
+        "fr": "Une publication porte un titre et son archive sans retouche : la tâche de publication prend le titre dans l'annotation de l'étiquette et téléverse l'archive qui vient d'être publiée.",
+        "it": "Una release ha titolo e archivio senza interventi manuali: il job di rilascio prende il titolo dall'annotazione del tag e carica l'archivio appena pubblicato.",
+        "nl": "Een release krijgt titel en archief zonder handwerk: de release-taak haalt de kop uit de tag-annotatie en uploadt het zojuist gepubliceerde archief.",
+        "pl": "Wydanie ma tytuł i archiwum bez ręcznych poprawek: zadanie wydania bierze tytuł z adnotacji tagu i wysyła właśnie opublikowane archiwum.",
+        "pt": "Uma versão passa a ter título e arquivo sem edição manual: a tarefa de lançamento tira o título da anotação da etiqueta e carrega o arquivo acabado de publicar.",
+        "ru": "Выпуск получает заголовок и архив без ручной правки: задание релиза берёт заголовок из аннотации тега и загружает только что опубликованный архив.",
+        "uk": "Випуск має заголовок і архів без ручного втручання: завдання релізу бере заголовок з анотації тегу та вивантажує щойно опублікований архів.",
+        "zh-cn": "发行版无需手动编辑即可带上标题和归档：发布任务从标签注释中取标题，并上传刚刚发布的压缩包。"
       }
     },
     "desc": {

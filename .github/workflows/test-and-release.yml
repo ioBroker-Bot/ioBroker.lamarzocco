@@ -92,3 +92,30 @@ jobs:
           # which authenticates through the OIDC token above. A token here would
           # take precedence and suppress the provenance signature.
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # The action names the release after the tag, so every release used to be
+      # titled "v0.7.3" and carry no archive. Both are filled in here: the
+      # headline comes from the tag annotation - which is where a release title
+      # belongs in git, and which cannot go stale because it is written at the
+      # same moment as the tag - and the archive is the very tarball that was
+      # just published.
+      - name: Title the release and attach the package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          headline="$(git for-each-ref "refs/tags/${TAG}" --format='%(contents:subject)' || true)"
+          # Older tags carry the version inside the annotation. Strip it, so the
+          # title reads "v0.7.7 — Something" and never "v0.7.7 — 0.7.7 — Something".
+          version_pattern="$(printf '%s' "$version" | sed 's/\./\\./g')"
+          headline="$(printf '%s' "$headline" \
+            | sed -E "s/^v?${version_pattern}[[:space:]]*(—|–|-|:)?[[:space:]]*//")"
+          # A lightweight tag, or one annotated with nothing but the version,
+          # leaves the title as the action set it.
+          if [ -n "$headline" ]; then
+            gh release edit "$TAG" --title "$TAG — $headline"
+          fi
+          npm pack
+          gh release upload "$TAG" "iobroker.lamarzocco-${version}.tgz" --clobber

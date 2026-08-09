@@ -20,11 +20,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.7.6', () => {
+test('release metadata consistently describes version 0.7.7', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.7.6');
-    assert.equal(ioPackage.common.version, '0.7.6');
+    assert.equal(packageJson.version, '0.7.7');
+    assert.equal(ioPackage.common.version, '0.7.7');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.7.6', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.7.6']);
+    assert.ok(ioPackage.common.news['0.7.7']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -330,6 +330,15 @@ test('the CI workflow uses ioBroker checks and a guarded release job', () => {
     // and a token would suppress the provenance signature.
     assert.deepEqual([...new Set(secretsUsed)].sort(), ['GITHUB_TOKEN']);
     assert.doesNotMatch(workflow, /^\s*npm-token:/m, 'a token parameter would suppress provenance');
+
+    // The deploy action names the release after the tag and attaches nothing.
+    // The headline is taken from the tag annotation and the published tarball
+    // is uploaded, so a release never has to be edited by hand.
+    assert.match(workflow, /gh release edit "\$TAG" --title/);
+    assert.match(workflow, /gh release upload "\$TAG"/);
+    // A bracket expression would split the em dash byte by byte and leave the
+    // title mangled; the separators have to stay an alternation.
+    assert.doesNotMatch(workflow, /\[—–-\]/);
 
     // The deploy job may not run before the tests it depends on.
     const deploySection = workflow.slice(workflow.indexOf('  deploy:'));
