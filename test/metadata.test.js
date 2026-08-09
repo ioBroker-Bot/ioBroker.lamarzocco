@@ -20,11 +20,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.7.7', () => {
+test('release metadata consistently describes version 0.7.8', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.7.7');
-    assert.equal(ioPackage.common.version, '0.7.7');
+    assert.equal(packageJson.version, '0.7.8');
+    assert.equal(ioPackage.common.version, '0.7.8');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.7.7', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.7.7']);
+    assert.ok(ioPackage.common.news['0.7.8']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -127,10 +127,23 @@ test('dependabot pull requests are merged automatically only below a major bump'
     const workflow = readText('.github', 'workflows', 'automerge-dependabot.yml');
     assert.match(workflow, /if: github\.actor == 'dependabot\[bot\]'/);
     assert.match(workflow, /update-type != 'version-update:semver-major'/);
-    // Nothing from the proposed branch may be checked out or run here, because
-    // pull_request_target hands out a token with write access.
-    assert.doesNotMatch(workflow, /actions\/checkout/);
+    // pull_request_target hands out a token with write access, so the checkout
+    // must stay on the base branch and nothing from the pull request may run.
+    assert.doesNotMatch(workflow, /ref:\s*\$\{\{\s*github\.event\.pull_request\.head/);
     assert.doesNotMatch(workflow, /npm (ci|install|run)/);
+
+    // The policy file has to be read, not merely present: a configuration
+    // nothing consults would be decoration (S8914).
+    assert.match(workflow, /auto-merge\.yml/);
+    assert.match(workflow, /steps\.policy\.outputs\.merge == 'true'/);
+
+    const policy = readText('.github', 'auto-merge.yml');
+    assert.match(policy, /dependency_type: development/);
+    assert.match(policy, /dependency_type: production/);
+    // Production dependencies ship to every installation, so they may only
+    // move by a patch on their own.
+    assert.match(policy, /dependency_type: production\n {4}update_type: 'semver:patch'/);
+    assert.doesNotMatch(policy, /semver:major/);
 });
 
 test('linting uses the shared ioBroker configuration', () => {

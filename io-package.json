@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.7.7",
+    "version": "0.7.8",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.7": {
-        "de": "Ein Release trägt Überschrift und Archiv, ohne dass jemand nachbessert: Der Release-Job nimmt die Überschrift aus der Tag-Annotation und lädt das gerade veröffentlichte Archiv hoch.",
-        "en": "A release is titled and carries its archive without anyone editing it: the release job takes the headline from the tag annotation and uploads the tarball it just published.",
-        "es": "Una publicación lleva título y archivo sin retoques: la tarea de publicación toma el título de la anotación de la etiqueta y sube el archivo recién publicado.",
-        "fr": "Une publication porte un titre et son archive sans retouche : la tâche de publication prend le titre dans l'annotation de l'étiquette et téléverse l'archive qui vient d'être publiée.",
-        "it": "Una release ha titolo e archivio senza interventi manuali: il job di rilascio prende il titolo dall'annotazione del tag e carica l'archivio appena pubblicato.",
-        "nl": "Een release krijgt titel en archief zonder handwerk: de release-taak haalt de kop uit de tag-annotatie en uploadt het zojuist gepubliceerde archief.",
-        "pl": "Wydanie ma tytuł i archiwum bez ręcznych poprawek: zadanie wydania bierze tytuł z adnotacji tagu i wysyła właśnie opublikowane archiwum.",
-        "pt": "Uma versão passa a ter título e arquivo sem edição manual: a tarefa de lançamento tira o título da anotação da etiqueta e carrega o arquivo acabado de publicar.",
-        "ru": "Выпуск получает заголовок и архив без ручной правки: задание релиза берёт заголовок из аннотации тега и загружает только что опубликованный архив.",
-        "uk": "Випуск має заголовок і архів без ручного втручання: завдання релізу бере заголовок з анотації тегу та вивантажує щойно опублікований архів.",
-        "zh-cn": "发行版无需手动编辑即可带上标题和归档：发布任务从标签注释中取标题，并上传刚刚发布的压缩包。"
+      "0.7.8": {
+        "de": "Welche Dependabot-Updates von allein mergen dürfen, steht in .github/auto-merge.yml und wird vom Workflow ausgewertet: Entwicklungsabhängigkeiten bis zu einem Minor-Sprung, Laufzeitabhängigkeiten nur um einen Patch. Major-Updates werden abgelehnt, egal was in der Datei steht.",
+        "en": "Which dependabot updates may merge on their own is written in .github/auto-merge.yml and read by the workflow: development dependencies up to a minor bump, production dependencies only by a patch. Major updates are refused whatever the file says.",
+        "es": "Qué actualizaciones de dependabot pueden fusionarse solas está en .github/auto-merge.yml y lo lee el flujo de trabajo: dependencias de desarrollo hasta un salto menor, dependencias de producción solo un parche. Las mayores se rechazan diga lo que diga el archivo.",
+        "fr": "Les mises à jour dependabot autorisées à fusionner seules sont décrites dans .github/auto-merge.yml et lues par le flux de travail : dépendances de développement jusqu'à un saut mineur, dépendances de production seulement d'un correctif. Les majeures sont refusées quoi qu'en dise le fichier.",
+        "it": "Quali aggiornamenti di dependabot possono unirsi da soli è scritto in .github/auto-merge.yml e letto dal workflow: dipendenze di sviluppo fino a un salto minore, dipendenze di produzione solo di una patch. Gli aggiornamenti maggiori vengono rifiutati comunque.",
+        "nl": "Welke dependabot-updates zelfstandig mogen mergen staat in .github/auto-merge.yml en wordt door de workflow gelezen: ontwikkelafhankelijkheden tot een minor-sprong, productieafhankelijkheden alleen een patch. Major-updates worden geweigerd, wat er ook in het bestand staat.",
+        "pl": "To, które aktualizacje dependabota mogą scalać się same, zapisano w .github/auto-merge.yml i odczytuje to przepływ pracy: zależności deweloperskie do skoku minor, produkcyjne tylko o patch. Aktualizacje major są odrzucane niezależnie od pliku.",
+        "pt": "As atualizações do dependabot que podem ser integradas sozinhas estão em .github/auto-merge.yml e são lidas pelo fluxo de trabalho: dependências de desenvolvimento até um salto menor, dependências de produção apenas por um patch. As maiores são recusadas, diga o ficheiro o que disser.",
+        "ru": "Какие обновления dependabot могут сливаться сами, записано в .github/auto-merge.yml и читается рабочим процессом: зависимости разработки — до минорного шага, рабочие — только патч. Мажорные обновления отклоняются независимо от файла.",
+        "uk": "Які оновлення dependabot можуть зливатися самі, записано в .github/auto-merge.yml і читає робочий процес: залежності розробки — до мінорного кроку, робочі — лише патч. Мажорні оновлення відхиляються незалежно від файлу.",
+        "zh-cn": "哪些 dependabot 更新可以自动合并，写在 .github/auto-merge.yml 中并由工作流读取：开发依赖最多到次版本，运行依赖只允许补丁。无论文件怎么写，主版本更新一律拒绝。"
       }
     },
     "desc": {

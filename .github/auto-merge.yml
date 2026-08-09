@@ -1,0 +1,11 @@
+# Which dependabot updates may merge on their own. Read by the auto-merge
+# workflow; a bump that matches no rule waits for a person.
+#
+# Major updates are refused by the workflow itself, whatever is written here -
+# they are the ones that change behaviour, and this adapter switches a machine.
+- match:
+    dependency_type: development
+    update_type: 'semver:minor'
+- match:
+    dependency_type: production
+    update_type: 'semver:patch'

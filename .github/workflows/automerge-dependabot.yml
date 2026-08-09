@@ -2,8 +2,8 @@ name: Auto-Merge Dependabot PRs
 
 on:
   # pull_request_target runs in the context of the base branch, so the token
-  # below is never exposed to the code being proposed. Nothing from the PR is
-  # checked out or executed here.
+  # below is never exposed to the code being proposed: the checkout in the job
+  # takes the base branch, and nothing from the pull request is ever executed.
   pull_request_target:
     types:
       - opened
@@ -26,12 +26,59 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Major updates stay manual: they are the ones that change behaviour, and
-      # this adapter switches a machine. Everything else is queued for merge and
-      # GitHub holds it until the required checks pass - which means branch
-      # protection on main has to require them, otherwise this merges blind.
-      - name: Queue patch and minor updates
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+      # The base branch, never the proposed one. pull_request_target hands out a
+      # write token, so nothing from the pull request may be checked out or run.
+      - uses: actions/checkout@v4
+
+      - name: Apply the policy in .github/auto-merge.yml
+        id: policy
+        env:
+          DEPENDENCY_TYPE: ${{ steps.metadata.outputs.dependency-type }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          set -euo pipefail
+          # Without a YAML parser the policy below would fall back to "do not
+          # merge" and this workflow would quietly do nothing at all.
+          python3 -c 'import yaml' 2>/dev/null \
+            || pip3 install --quiet --disable-pip-version-check pyyaml
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
+
+          # Anything unreadable means no automatic merge. A configuration file
+          # that cannot be parsed must never widen what is allowed.
+          try:
+              import yaml
+
+              rules = yaml.safe_load(open('.github/auto-merge.yml', encoding='utf-8')) or []
+          except Exception:
+              rules = []
+
+          dependency = os.environ['DEPENDENCY_TYPE'].removeprefix('direct:')
+          update = os.environ['UPDATE_TYPE'].rsplit('-', 1)[-1]
+          rank = {'patch': 0, 'minor': 1, 'major': 2}
+
+          allowed = False
+          for rule in rules:
+              match = (rule or {}).get('match') or {}
+              if match.get('dependency_type') != dependency:
+                  continue
+              ceiling = str(match.get('update_type', '')).rsplit(':', 1)[-1]
+              if ceiling in rank and update in rank and rank[update] <= rank[ceiling]:
+                  allowed = True
+                  break
+
+          print(f'merge={str(allowed).lower()}')
+          PY
+
+      # Two conditions, on purpose: the file above decides how far an update may
+      # go, and the workflow refuses a major bump no matter what the file says.
+      # GitHub then holds the merge until the required checks pass - which means
+      # branch protection on main has to require them, otherwise this merges
+      # blind.
+      - name: Queue the update for merge
+        if: |
+          steps.policy.outputs.merge == 'true' &&
+          steps.metadata.outputs.update-type != 'version-update:semver-major'
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
