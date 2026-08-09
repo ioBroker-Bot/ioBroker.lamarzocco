@@ -18,7 +18,7 @@ Gibt der Befehl eine Version aus, kann Variante A verwendet werden. Bei `E404` s
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install iobroker.lamarzocco@latest
+iobroker url https://github.com/mrandreschmitz/ioBroker.lamarzocco
 sudo -u iobroker iobroker upload lamarzocco
 ```
 
@@ -28,7 +28,7 @@ Diese Variante installiert den aktuellen Stand des Branches `main`:
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install 'github:mrandreschmitz/ioBroker.lamarzocco#main'
+iobroker url https://github.com/mrandreschmitz/ioBroker.lamarzocco
 sudo -u iobroker iobroker upload lamarzocco
 ```
 
@@ -40,7 +40,7 @@ sudo -u iobroker iobroker upload lamarzocco
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-current.tgz
+iobroker url /tmp/iobroker.lamarzocco-current.tgz
 sudo -u iobroker iobroker upload lamarzocco
 ```
 

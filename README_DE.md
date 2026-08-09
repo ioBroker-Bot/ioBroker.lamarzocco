@@ -38,35 +38,31 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 
 ## Installation
 
-Wähle die Installationsquelle, die aktuell verfügbar ist. Beim Release-Audit am **29.07.2026** lieferte die öffentliche npm-Registry für `iobroker.lamarzocco` noch `E404`. Das ist ein datierter Status und keine dauerhafte Installationsvorgabe; mit `npm view iobroker.lamarzocco version` lässt sich die aktuelle Verfügbarkeit prüfen.
+Installiere den Adapter über ioBroker selbst. Ein direkter Aufruf des Paketmanagers geht an der Instanzverwaltung vorbei, die dann nichts von dem Adapter weiß.
 
-### Nach der Veröffentlichung über npm
+### Aus dem ioBroker-Verzeichnis
 
-```bash
-cd /opt/iobroker
-sudo -u iobroker npm install iobroker.lamarzocco@latest
-sudo -u iobroker iobroker upload lamarzocco
+Sobald der Adapter dort gelistet ist: im Admin auf **Adapter**, nach `lamarzocco` suchen und auf das Plus klicken. Das ist der normale Weg und der, den du bevorzugen solltest.
+
+### Von GitHub oder aus einem Archiv
+
+Solange die Aufnahme läuft, geht es über den Admin: **Adapter**, dann das Katzensymbol *Aus eigener URL installieren*, und dort eintragen:
+
+```text
+https://github.com/mrandreschmitz/ioBroker.lamarzocco
 ```
 
-### Alternativ über GitHub
+Auf der Kommandozeile macht dasselbe das ioBroker-Werkzeug, das auch mit einem heruntergeladenen Archiv umgehen kann:
 
 ```bash
-cd /opt/iobroker
-sudo -u iobroker npm install 'github:mrandreschmitz/ioBroker.lamarzocco#main'
-sudo -u iobroker iobroker upload lamarzocco
+iobroker url https://github.com/mrandreschmitz/ioBroker.lamarzocco
 ```
-
-### Aus einem lokalen Archiv
-
-Kopiere das ausgewählte Release-Archiv unter dem eindeutigen Namen `/tmp/iobroker.lamarzocco-current.tgz` auf den ioBroker-Rechner. Dieser unversionierte Zielname vermeidet einen mehrdeutigen Shell-Platzhalter.
 
 ```bash
-cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-current.tgz
-sudo -u iobroker iobroker upload lamarzocco
+iobroker url /tmp/iobroker.lamarzocco-current.tgz
 ```
 
-Bei einer Erstinstallation anschließend mit `sudo -u iobroker iobroker add lamarzocco` die Instanz anlegen. Bei einem Upgrade **keine** weitere Instanz hinzufügen: den Installationsbefehl der gewählten Quelle und den Upload ausführen, die vorhandene Instanz neu starten und die Admin-Oberfläche neu laden. Die ausführliche Anleitung steht in [INSTALL_DE.md](INSTALL_DE.md).
+Bei der Erstinstallation legst du die Instanz danach mit `iobroker add lamarzocco` an oder klickst im Admin auf das Plus neben dem Adapter. Bei einem Update **keine** zweite Instanz anlegen: neue Version installieren, bestehende Instanz neu starten, Admin-Oberfläche neu laden. Die ausführliche Anleitung steht in [INSTALL_DE.md](INSTALL_DE.md).
 
 ## Konfiguration
 
@@ -265,7 +261,7 @@ Der Reiter **Anleitung** hat zusätzlich ein eigenes Auswahlfeld, mit dem sich d
 ## Entwicklung
 
 ```bash
-npm install        # Entwicklungsabhängigkeiten
+npm ci             # Entwicklungsabhängigkeiten
 npm run lint       # ESLint
 npm test           # Unit-Tests (node --test) und ioBroker-Paketprüfung (mocha)
 npm run test:integration  # Adapter mit aktuellem ioBroker-Controller starten

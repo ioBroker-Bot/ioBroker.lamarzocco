@@ -38,35 +38,31 @@ The disclaimer has to be accepted in the **Disclaimer** tab of the adapter confi
 
 ## Installation
 
-Choose the installation source that is currently available. As of **2026-08-05**, the public npm registry still returns `E404` for `iobroker.lamarzocco`. This is a dated status, not a permanent installation requirement; you can check the current availability with `npm view iobroker.lamarzocco version`.
+Install the adapter through ioBroker itself. A direct call to the package manager bypasses the instance management, which then knows nothing about the adapter.
 
-### From npm after publication
+### From the ioBroker repository
 
-```bash
-cd /opt/iobroker
-sudo -u iobroker npm install iobroker.lamarzocco@latest
-sudo -u iobroker iobroker upload lamarzocco
+Once the adapter is listed, open **Adapters** in the Admin interface, search for `lamarzocco` and click the plus. That is the ordinary way and the one to prefer.
+
+### From GitHub or a local archive
+
+Until the listing is complete, use the Admin interface: **Adapters**, then the cat icon *Install from custom URL*, and enter
+
+```text
+https://github.com/mrandreschmitz/ioBroker.lamarzocco
 ```
 
-### Alternatively from GitHub
+On the command line the equivalent is the ioBroker CLI, which also works with a downloaded release archive:
 
 ```bash
-cd /opt/iobroker
-sudo -u iobroker npm install 'github:mrandreschmitz/ioBroker.lamarzocco#main'
-sudo -u iobroker iobroker upload lamarzocco
+iobroker url https://github.com/mrandreschmitz/ioBroker.lamarzocco
 ```
-
-### From a local archive
-
-Copy the selected release archive to the ioBroker host as `/tmp/iobroker.lamarzocco-current.tgz`. Giving the selected file this unversioned, exact destination name avoids an ambiguous shell wildcard.
 
 ```bash
-cd /opt/iobroker
-sudo -u iobroker npm install /tmp/iobroker.lamarzocco-current.tgz
-sudo -u iobroker iobroker upload lamarzocco
+iobroker url /tmp/iobroker.lamarzocco-current.tgz
 ```
 
-For a first installation, create the instance afterwards with `sudo -u iobroker iobroker add lamarzocco`. For an upgrade, do **not** add another instance: run the installation command for the chosen source, upload the adapter, restart the existing instance and reload the Admin interface. A detailed walkthrough in German is in [INSTALL_DE.md](INSTALL_DE.md).
+For a first installation, create the instance afterwards with `iobroker add lamarzocco`, or click the plus next to the adapter in Admin. For an upgrade, do **not** add another instance: install the new version, then restart the existing instance and reload the Admin interface. A detailed walkthrough in German is in [INSTALL_DE.md](INSTALL_DE.md).
 
 ## Configuration
 
@@ -265,7 +261,7 @@ The **Guide** tab additionally has its own selector that switches the guide text
 ## Development
 
 ```bash
-npm install        # development dependencies
+npm ci             # development dependencies
 npm run lint       # ESLint
 npm test           # unit tests (node --test) and the ioBroker package check (mocha)
 npm run test:integration  # start the adapter with the latest ioBroker controller
@@ -298,6 +294,13 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 ### Unveröffentlicht
 
 - CI only: a guarded `deploy` job publishes a version tag from GitHub Actions. It waits for the checks and the adapter matrix, runs only for `refs/tags/v*`, and its write permissions are scoped to that one job. Publishing from CI is also what produces npm provenance, which a publish from a laptop cannot provide. Requires an npm automation token stored as the repository secret `NPM_TOKEN`.
+
+### 0.7.3 (2026-08-09)
+
+Documentation and metadata; no code changed.
+
+- The installation instructions use the ioBroker tooling — the Admin interface or `iobroker url` — instead of calling the package manager directly. A direct call bypasses the instance management, and the repository checker rejects it (E6012).
+- `@types/node` is pinned to the 22 line so it cannot pull a major newer than the Node.js version the adapter declares (W0066).
 
 ### 0.7.2 (2026-08-09)
 
