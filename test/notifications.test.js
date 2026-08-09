@@ -27,10 +27,7 @@ test('the message template fills every documented placeholder', () => {
         '{machine}: {seconds} s, {doseMode}, gesamt {totalCoffee}/{totalFlush}, {timeIso}',
         EXTRACTION,
     );
-    assert.equal(
-        text,
-        'Kitchen Micra: 38 s, Continuous, gesamt 440/437, 2026-07-27T08:07:00.000Z',
-    );
+    assert.equal(text, 'Kitchen Micra: 38 s, Continuous, gesamt 440/437, 2026-07-27T08:07:00.000Z');
 });
 
 test('unknown placeholders stay visible instead of vanishing', () => {
@@ -58,32 +55,42 @@ test('missing values render as empty text rather than undefined', () => {
 test('each supported service gets the payload its adapter expects', () => {
     const base = { instance: 'x.0', title: 'La Marzocco', text: 'fertig' };
 
-    assert.deepEqual(
-        buildNotification({ ...base, service: 'telegram', instance: 'telegram.0', recipient: 'andre' }),
-        { instance: 'telegram.0', command: null, message: { text: 'fertig', user: 'andre' } },
-    );
-    assert.deepEqual(
-        buildNotification({ ...base, service: 'pushover', instance: 'pushover.0' }),
-        { instance: 'pushover.0', command: null, message: { message: 'fertig', title: 'La Marzocco' } },
-    );
+    assert.deepEqual(buildNotification({ ...base, service: 'telegram', instance: 'telegram.0', recipient: 'andre' }), {
+        instance: 'telegram.0',
+        command: null,
+        message: { text: 'fertig', user: 'andre' },
+    });
+    assert.deepEqual(buildNotification({ ...base, service: 'pushover', instance: 'pushover.0' }), {
+        instance: 'pushover.0',
+        command: null,
+        message: { message: 'fertig', title: 'La Marzocco' },
+    });
     assert.deepEqual(
         buildNotification({ ...base, service: 'signal-cmb', instance: 'signal-cmb.0', recipient: '+49123' }),
         { instance: 'signal-cmb.0', command: 'send', message: { text: 'fertig', phone: '+49123' } },
     );
     assert.deepEqual(
         buildNotification({ ...base, service: 'email', instance: 'email.0', recipient: 'a@example.com' }),
-        { instance: 'email.0', command: 'send', message: { text: 'fertig', subject: 'La Marzocco', to: 'a@example.com' } },
+        {
+            instance: 'email.0',
+            command: 'send',
+            message: { text: 'fertig', subject: 'La Marzocco', to: 'a@example.com' },
+        },
     );
     // Corrected in 0.6.0: the discord adapter has no generic target field.
-    assert.deepEqual(
-        buildNotification({ ...base, service: 'discord', instance: 'discord.0', recipient: '12345' }),
-        { instance: 'discord.0', command: 'sendMessage', message: { content: 'fertig', userId: '12345' } },
-    );
+    assert.deepEqual(buildNotification({ ...base, service: 'discord', instance: 'discord.0', recipient: '12345' }), {
+        instance: 'discord.0',
+        command: 'sendMessage',
+        message: { content: 'fertig', userId: '12345' },
+    });
 });
 
 test('an empty recipient is dropped instead of sent as an empty field', () => {
     const { message } = buildNotification({
-        service: 'telegram', instance: 'telegram.0', recipient: '   ', text: 'fertig',
+        service: 'telegram',
+        instance: 'telegram.0',
+        recipient: '   ',
+        text: 'fertig',
     });
     assert.deepEqual(message, { text: 'fertig' });
     assert.equal(Object.hasOwn(message, 'user'), false);
@@ -92,10 +99,11 @@ test('an empty recipient is dropped instead of sent as an empty field', () => {
 test('a configuration naming a removed service still sends plain text', () => {
     // Older configurations may still carry gotify or matrix.
     for (const service of ['gotify', 'matrix', 'custom', 'gibtsNicht']) {
-        assert.deepEqual(
-            buildNotification({ service, instance: 'foo.0', text: 'fertig' }),
-            { instance: 'foo.0', command: 'send', message: { text: 'fertig' } },
-        );
+        assert.deepEqual(buildNotification({ service, instance: 'foo.0', text: 'fertig' }), {
+            instance: 'foo.0',
+            command: 'send',
+            message: { text: 'fertig' },
+        });
     }
 });
 
@@ -105,7 +113,12 @@ test('a missing target instance is rejected with a clear error', () => {
 
 test('the documented service list stays complete', () => {
     assert.deepEqual(supportedServices().sort(), [
-        'discord', 'email', 'pushover', 'signal-cmb', 'telegram', 'whatsapp-cmb',
+        'discord',
+        'email',
+        'pushover',
+        'signal-cmb',
+        'telegram',
+        'whatsapp-cmb',
     ]);
 });
 
@@ -151,10 +164,7 @@ test('discord uses the fields its adapter documents, never a generic target', ()
 });
 
 test('discord without a recipient explains what is missing', () => {
-    assert.throws(
-        () => buildNotification({ service: 'discord', instance: 'discord.0', text: 'fertig' }),
-        /Discord/,
-    );
+    assert.throws(() => buildNotification({ service: 'discord', instance: 'discord.0', text: 'fertig' }), /Discord/);
 });
 
 test('only signal-cmb is spaced out, and never before the first message', () => {

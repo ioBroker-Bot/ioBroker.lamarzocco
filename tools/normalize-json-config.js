@@ -26,8 +26,12 @@ function isRecord(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+/**
+ * @param {object} config The parsed jsonConfig.
+ * @returns {object} The same config with the responsive width attributes the checker expects on every item.
+ */
 function normalizeJsonConfig(config) {
-    const walk = (node) => {
+    const walk = node => {
         if (!isRecord(node)) {
             return;
         }

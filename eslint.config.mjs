@@ -1,43 +1,14 @@
-import js from '@eslint/js';
-
-const nodeGlobals = {
-    AbortController: 'readonly',
-    AbortSignal: 'readonly',
-    Buffer: 'readonly',
-    Response: 'readonly',
-    URL: 'readonly',
-    URLSearchParams: 'readonly',
-    __dirname: 'readonly',
-    __filename: 'readonly',
-    clearInterval: 'readonly',
-    clearTimeout: 'readonly',
-    console: 'readonly',
-    fetch: 'readonly',
-    globalThis: 'readonly',
-    module: 'writable',
-    process: 'readonly',
-    queueMicrotask: 'readonly',
-    require: 'readonly',
-    setImmediate: 'readonly',
-    setInterval: 'readonly',
-    setTimeout: 'readonly',
-};
+// The shared ioBroker config: the same rules and formatting every adapter in
+// the repository is reviewed against (S0071/S0073). It brings prettier along,
+// so formatting is no longer a matter of opinion here.
+//
+// Note that it pins ESLint 9: eslint-plugin-import, one of its peers, has no
+// build for ESLint 10 yet.
+import config from '@iobroker/eslint-config';
 
 export default [
-    { ignores: ['node_modules/**'] },
-    js.configs.recommended,
+    ...config,
     {
-        files: ['**/*.js'],
-        languageOptions: {
-            ecmaVersion: 2023,
-            sourceType: 'commonjs',
-            globals: nodeGlobals,
-        },
-        rules: {
-            eqeqeq: ['error', 'always', { null: 'ignore' }],
-            'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-            'no-var': 'error',
-            'prefer-const': 'error',
-        },
+        ignores: ['node_modules/**', 'coverage/**', 'admin/lamarzocco.png', 'iobroker-repo.json'],
     },
 ];

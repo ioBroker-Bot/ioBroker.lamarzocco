@@ -21,10 +21,10 @@ class MockAdapter extends EventEmitter {
         this.setStateHook = null;
         this.logMessages = { debug: [], error: [], info: [], warn: [] };
         this.log = {
-            debug: (message) => this.logMessages.debug.push(message),
-            error: (message) => this.logMessages.error.push(message),
-            info: (message) => this.logMessages.info.push(message),
-            warn: (message) => this.logMessages.warn.push(message),
+            debug: message => this.logMessages.debug.push(message),
+            error: message => this.logMessages.error.push(message),
+            info: message => this.logMessages.info.push(message),
+            warn: message => this.logMessages.warn.push(message),
         };
     }
 
@@ -114,7 +114,7 @@ class FakeHttpServer extends EventEmitter {
 async function withFakeHttpServers(run) {
     const originalCreateServer = http.createServer;
     const servers = [];
-    http.createServer = (requestListener) => {
+    http.createServer = requestListener => {
         const server = new FakeHttpServer(requestListener);
         servers.push(server);
         return server;
@@ -187,7 +187,7 @@ function readyHttpAdapter(config = {}) {
     return adapter;
 }
 
-test('local HTTP API hardening contracts', async (t) => {
+test('local HTTP API hardening contracts', async t => {
     await t.test('httpEnabled uses the complete fail-closed boolean matrix', async () => {
         const cases = [
             { expected: true, label: 'true', value: true },
@@ -204,7 +204,7 @@ test('local HTTP API hardening contracts', async (t) => {
             { expected: false, label: 'invalid string', value: 'definitely-not-a-boolean' },
         ];
 
-        await withFakeHttpServers(async (servers) => {
+        await withFakeHttpServers(async servers => {
             for (const entry of cases) {
                 const countBefore = servers.length;
                 const adapter = configuredAdapter({ httpEnabled: entry.value });
@@ -253,7 +253,7 @@ test('local HTTP API hardening contracts', async (t) => {
         ];
 
         try {
-            await withFakeHttpServers(async (servers) => {
+            await withFakeHttpServers(async servers => {
                 for (const entry of cases) {
                     const adapter = configuredAdapter({ httpBind: entry.bind, httpEnabled: true });
                     await adapter.startHttpApi();
@@ -282,7 +282,7 @@ test('local HTTP API hardening contracts', async (t) => {
         ];
         const invalid = [0, 1023, 65536, -1, 5000.5, '5000.5', 'not-a-port', Infinity, NaN, true, false];
 
-        await withFakeHttpServers(async (servers) => {
+        await withFakeHttpServers(async servers => {
             for (const entry of valid) {
                 const adapter = configuredAdapter({ httpEnabled: true, httpPort: entry.value });
                 await adapter.startHttpApi();
@@ -386,10 +386,7 @@ test('local HTTP API hardening contracts', async (t) => {
         adapter.states.set('status.heating', { ack: true, val: false });
         const response = responseMock();
 
-        await adapter.handleHttpRequest(
-            authorizedRequest('GET', '/api/status', { host: 'bad:host:123' }),
-            response,
-        );
+        await adapter.handleHttpRequest(authorizedRequest('GET', '/api/status', { host: 'bad:host:123' }), response);
 
         assert.equal(response.statusCode, 200);
         assert.equal(JSON.parse(response.body).ok, true);
@@ -399,7 +396,7 @@ test('local HTTP API hardening contracts', async (t) => {
     await t.test('the ninth concurrent control request is rejected with 429', async () => {
         const adapter = readyHttpAdapter();
         let releaseCommands;
-        const commandGate = new Promise((resolve) => {
+        const commandGate = new Promise(resolve => {
             releaseCommands = resolve;
         });
         let commands = 0;
@@ -409,10 +406,9 @@ test('local HTTP API hardening contracts', async (t) => {
         };
 
         const activeResponses = Array.from({ length: 8 }, () => responseMock());
-        const activeRequests = activeResponses.map((response) => adapter.handleHttpRequest(
-            authorizedRequest('POST', '/api/power/on'),
-            response,
-        ));
+        const activeRequests = activeResponses.map(response =>
+            adapter.handleHttpRequest(authorizedRequest('POST', '/api/power/on'), response),
+        );
         assert.equal(adapter.httpPendingCommands, 8);
         assert.equal(commands, 8);
 
@@ -425,14 +421,14 @@ test('local HTTP API hardening contracts', async (t) => {
         releaseCommands();
         await Promise.all(activeRequests);
         assert.equal(adapter.httpPendingCommands, 0);
-        assert.ok(activeResponses.every((response) => response.statusCode === 200));
+        assert.ok(activeResponses.every(response => response.statusCode === 200));
     });
 
     await t.test('a failed URL state publication closes and forgets the listening server', async () => {
-        await withFakeHttpServers(async (servers) => {
+        await withFakeHttpServers(async servers => {
             const adapter = configuredAdapter({ httpEnabled: true });
             let urlWrites = 0;
-            adapter.setStateHook = async (id) => {
+            adapter.setStateHook = async id => {
                 if (id === 'info.httpApiUrl') {
                     urlWrites += 1;
                     if (urlWrites === 2) {
@@ -453,7 +449,7 @@ test('local HTTP API hardening contracts', async (t) => {
     });
 
     await t.test('a transient HTTP startup failure schedules one dedicated retry and recovers', async () => {
-        await withFakeHttpServers(async (servers) => {
+        await withFakeHttpServers(async servers => {
             const adapter = configuredAdapter({ httpEnabled: true });
             adapter.objectsReady = true;
             let publicationAttempts = 0;
@@ -470,13 +466,13 @@ test('local HTTP API hardening contracts', async (t) => {
             assert.equal(servers.length, 1);
             assert.equal(servers[0].listening, false);
             assert.equal(adapter.httpServer, null);
-            const retryTimers = adapter.timeouts.filter((handle) => handle.delay === 15_000);
+            const retryTimers = adapter.timeouts.filter(handle => handle.delay === 15_000);
             assert.equal(retryTimers.length, 1);
             assert.equal(adapter.reconnectTimer, null, 'the cloud reconnect timer stays independent');
 
             retryTimers[0].handler();
             for (let attempt = 0; attempt < 10 && !adapter.httpServer?.listening; attempt += 1) {
-                await new Promise((resolve) => setImmediate(resolve));
+                await new Promise(resolve => setImmediate(resolve));
             }
 
             assert.equal(servers.length, 2);
@@ -489,11 +485,11 @@ test('local HTTP API hardening contracts', async (t) => {
     });
 
     await t.test('unload racing with URL publication cannot leave a stale endpoint', async () => {
-        await withFakeHttpServers(async (servers) => {
+        await withFakeHttpServers(async servers => {
             const adapter = configuredAdapter({ httpEnabled: true });
             adapter.objectsReady = true;
             let releasePublication;
-            const publicationGate = new Promise((resolve) => {
+            const publicationGate = new Promise(resolve => {
                 releasePublication = resolve;
             });
             let publicationStarted = false;
@@ -506,11 +502,11 @@ test('local HTTP API hardening contracts', async (t) => {
 
             const startup = adapter.startHttpApi();
             for (let attempt = 0; attempt < 10 && !publicationStarted; attempt += 1) {
-                await new Promise((resolve) => setImmediate(resolve));
+                await new Promise(resolve => setImmediate(resolve));
             }
             assert.equal(publicationStarted, true);
 
-            await new Promise((resolve) => adapter.onUnload(resolve));
+            await new Promise(resolve => adapter.onUnload(resolve));
             releasePublication();
             await assert.rejects(startup, /Adapter wird beendet/);
 
@@ -528,27 +524,26 @@ test('local HTTP API hardening contracts', async (t) => {
                 throw new Error('cloud command failed');
             },
         };
-        adapter.setStateHook = async (id) => {
+        adapter.setStateHook = async id => {
             if (id === 'info.lastError') {
                 throw new Error('objects database unavailable');
             }
         };
         const response = responseMock();
 
-        await assert.doesNotReject(() => adapter.handleHttpRequest(
-            authorizedRequest('POST', '/api/power/on'),
-            response,
-        ));
+        await assert.doesNotReject(() =>
+            adapter.handleHttpRequest(authorizedRequest('POST', '/api/power/on'), response),
+        );
 
         assert.equal(response.statusCode, 500);
         assert.equal(response.endCalls, 1);
         assert.equal(response.writableEnded, true);
         assert.deepEqual(JSON.parse(response.body), { ok: false, error: 'internal_error' });
-        assert.ok(adapter.logMessages.warn.some((message) => /info\.lastError/.test(message)));
+        assert.ok(adapter.logMessages.warn.some(message => /info\.lastError/.test(message)));
     });
 
     await t.test('disabled and invalid HTTP configurations clear a stale published URL', async () => {
-        await withFakeHttpServers(async (servers) => {
+        await withFakeHttpServers(async servers => {
             const disabled = configuredAdapter({ httpEnabled: false });
             disabled.states.set('info.httpApiUrl', { ack: true, val: 'http://192.168.1.2:32123/api' });
             await disabled.startHttpApi();
@@ -565,7 +560,7 @@ test('local HTTP API hardening contracts', async (t) => {
     await t.test('shutdown closes HTTP before a hanging state write and uses a native deadline', async () => {
         const adapter = configuredAdapter({ httpEnabled: true });
         adapter.objectsReady = true;
-        adapter.setStateHook = async (id) => {
+        adapter.setStateHook = async id => {
             if (id === 'info.connection') {
                 await new Promise(() => {});
             }
@@ -589,7 +584,7 @@ test('local HTTP API hardening contracts', async (t) => {
             };
             return deadline;
         };
-        globalThis.clearTimeout = (handle) => {
+        globalThis.clearTimeout = handle => {
             handle.cleared = true;
         };
 
@@ -605,10 +600,13 @@ test('local HTTP API hardening contracts', async (t) => {
             assert.equal(adapter.httpRetryTimer, null);
             assert.equal(callbacks, 0, 'the bounded fallback has not fired yet');
 
-            await new Promise((resolve) => setImmediate(resolve));
+            await new Promise(resolve => setImmediate(resolve));
             assert.equal(adapter.states.get('info.httpApiUrl').val, '');
             assert.equal(deadline.delay, 2_000);
-            assert.equal(adapter.timeouts.some((handle) => handle.delay === 2_000), false);
+            assert.equal(
+                adapter.timeouts.some(handle => handle.delay === 2_000),
+                false,
+            );
             deadline.callback();
             deadline.callback();
 

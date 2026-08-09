@@ -20,11 +20,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.7.4', () => {
+test('release metadata consistently describes version 0.7.5', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.7.4');
-    assert.equal(ioPackage.common.version, '0.7.4');
+    assert.equal(packageJson.version, '0.7.5');
+    assert.equal(ioPackage.common.version, '0.7.5');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.7.4', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.7.4']);
+    assert.ok(ioPackage.common.news['0.7.5']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -84,9 +84,7 @@ test('the adapter is categorised as the household device it drives', () => {
 
     // 7.6.20 is the current repository checker's recommended floor. Going lower
     // would let installations in whose Admin cannot render the jsonConfig.
-    const admin = ioPackage.common.globalDependencies
-        .map((dependency) => dependency.admin)
-        .find(Boolean);
+    const admin = ioPackage.common.globalDependencies.map(dependency => dependency.admin).find(Boolean);
     assert.equal(admin, '>=7.6.20');
 });
 
@@ -96,9 +94,7 @@ test('Admin config attributes that must be plain strings are not translation obj
     // passed to I18n.t(), which cannot resolve an object, and React refuses to
     // render the result — the configuration dialog crashes on open.
     const stringOnlyAttributes = ['validatorErrorText', 'validator', 'hidden', 'disabled', 'confirm'];
-    const jsonConfig = JSON.parse(
-        readText('admin', 'jsonConfig.json'),
-    );
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
 
     // Admin requires the root to declare where translations come from. All
     // texts here are inline {de, en} objects, so there are no i18n files.
@@ -123,6 +119,41 @@ test('Admin config attributes that must be plain strings are not translation obj
     walk(jsonConfig, '');
 
     assert.deepEqual(offenders, []);
+});
+
+test('dependabot pull requests are merged automatically only below a major bump', () => {
+    // A major update is the one that changes behaviour, and this adapter
+    // switches a machine - it stays a manual decision (S8913).
+    const workflow = readText('.github', 'workflows', 'automerge-dependabot.yml');
+    assert.match(workflow, /if: github\.actor == 'dependabot\[bot\]'/);
+    assert.match(workflow, /update-type != 'version-update:semver-major'/);
+    // Nothing from the proposed branch may be checked out or run here, because
+    // pull_request_target hands out a token with write access.
+    assert.doesNotMatch(workflow, /actions\/checkout/);
+    assert.doesNotMatch(workflow, /npm (ci|install|run)/);
+});
+
+test('linting uses the shared ioBroker configuration', () => {
+    // S0071/S0073: the rules every adapter in the repository is reviewed
+    // against. eslint stays on 9 because eslint-plugin-import, one of its
+    // peers, has no build for 10 yet.
+    assert.ok(packageJson.devDependencies['@iobroker/eslint-config']);
+    assert.match(packageJson.devDependencies.eslint, /\^9\./);
+    assert.equal(packageJson.devDependencies['@eslint/js'], undefined);
+    assert.match(readText('eslint.config.mjs'), /@iobroker\/eslint-config/);
+    assert.match(readText('prettier.config.mjs'), /@iobroker\/eslint-config\/prettier\.config\.mjs/);
+});
+
+test('the editor settings point at the schemas the checker expects', () => {
+    // The checker pins both URLs (E4041). schemastore's copy of the
+    // io-package schema lags behind the one js-controller ships.
+    const settings = JSON.parse(readText('.vscode', 'settings.json'));
+    const schemaFor = file => settings['json.schemas'].find(entry => entry.fileMatch.includes(file)).url;
+    assert.equal(
+        schemaFor('io-package.json'),
+        'https://raw.githubusercontent.com/ioBroker/ioBroker.js-controller/master/schemas/io-package.json',
+    );
+    assert.match(schemaFor('admin/jsonConfig.json'), /adapter-react-v5\/main\/schemas\/jsonConfig\.json$/);
 });
 
 test('every label in the Admin config is an inline translation object', () => {
@@ -164,9 +195,7 @@ test('the disclaimer is opt-in and blocks the adapter until it is accepted', () 
     // instance until its owner has accepted the disclaimer.
     assert.equal(ioPackage.native.disclaimerAccepted, false);
 
-    const jsonConfig = JSON.parse(
-        readText('admin', 'jsonConfig.json'),
-    );
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
     const checkbox = jsonConfig.items.disclaimer.items.disclaimerAccepted;
     assert.equal(checkbox.type, 'checkbox');
     assert.equal(checkbox.validator, 'data.disclaimerAccepted === true');
@@ -190,10 +219,7 @@ test('the icon is a self-hosted, self-made 512 px PNG', () => {
 
     const iconPath = path.join(adapterDir, 'admin', ioPackage.common.icon);
     const icon = fs.readFileSync(iconPath);
-    assert.deepEqual(
-        icon.subarray(0, 8),
-        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    );
+    assert.deepEqual(icon.subarray(0, 8), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
     assert.equal(icon.readUInt32BE(16), 512);
     assert.equal(icon.readUInt32BE(20), 512);
     assert.equal(fs.existsSync(path.join(adapterDir, 'admin', 'lamarzocco.svg')), false);
@@ -287,7 +313,7 @@ test('the CI workflow uses ioBroker checks and a guarded release job', () => {
     assert.match(workflow, /id-token: write/, 'provenance needs the OIDC token');
     assert.match(workflow, /^permissions:\n {2}contents: read$/m, 'the workflow default stays read-only');
 
-    const secretsUsed = [...workflow.matchAll(/secrets\.([A-Z_]+)/g)].map((match) => match[1]);
+    const secretsUsed = [...workflow.matchAll(/secrets\.([A-Z_]+)/g)].map(match => match[1]);
     // No npm token: publishing authenticates through OIDC trusted publishing,
     // and a token would suppress the provenance signature.
     assert.deepEqual([...new Set(secretsUsed)].sort(), ['GITHUB_TOKEN']);
@@ -314,9 +340,7 @@ test('the statistics configuration ships with safe defaults', () => {
     assert.equal(ioPackage.native.statisticsDays, 7);
     assert.equal(ioPackage.native.statisticsMaxEntries, 10);
 
-    const jsonConfig = JSON.parse(
-        readText('admin', 'jsonConfig.json'),
-    );
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
     const panel = jsonConfig.items.statistics;
     assert.equal(panel.type, 'panel');
     for (const language of ['de', 'en']) {
@@ -351,11 +375,12 @@ test('the statistics parser module is part of the published package', () => {
 });
 
 test('no test fixture carries credentials or secrets', () => {
-    const suspicious = /(github_pat_|ghp_|-----BEGIN [A-Z ]*PRIVATE KEY|accessToken"\s*:\s*"(?!must-not|access|new-access))/;
+    const suspicious =
+        /(github_pat_|ghp_|-----BEGIN [A-Z ]*PRIVATE KEY|accessToken"\s*:\s*"(?!must-not|access|new-access))/;
     const roots = ['test', 'test-package', 'lib', 'tools'];
     const offenders = [];
 
-    const walk = (directory) => {
+    const walk = directory => {
         for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
             const full = path.join(directory, entry.name);
             if (entry.isDirectory()) {
@@ -385,9 +410,7 @@ const GUIDE_LANGUAGES = ['de', 'en', 'it', 'es', 'fr'];
 test('every inline Admin translation covers all repository languages', () => {
     // Admin renders each label in the language of its own interface, so a
     // missing translation silently falls back to English for that user.
-    const jsonConfig = JSON.parse(
-        readText('admin', 'jsonConfig.json'),
-    );
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
 
     const gaps = [];
     const walk = (node, trail) => {
@@ -395,8 +418,12 @@ test('every inline Admin translation covers all repository languages', () => {
             return;
         }
         for (const [key, value] of Object.entries(node)) {
-            const isTranslatable = ['label', 'text', 'help'].includes(key)
-                && value !== null && typeof value === 'object' && !Array.isArray(value) && !value.type;
+            const isTranslatable =
+                ['label', 'text', 'help'].includes(key) &&
+                value !== null &&
+                typeof value === 'object' &&
+                !Array.isArray(value) &&
+                !value.type;
             if (isTranslatable) {
                 for (const language of REPOSITORY_LANGUAGES) {
                     if (!value[language] || String(value[language]).trim() === '') {
@@ -415,20 +442,22 @@ test('every inline Admin translation covers all repository languages', () => {
 test('the guide panel is in sync with its generator', () => {
     // Regenerate with tools/make-help-panel.js after editing the guide text.
     const { buildHelpPanel, LANGUAGES } = require('../tools/make-help-panel');
-    const jsonConfig = JSON.parse(
-        readText('admin', 'jsonConfig.json'),
-    );
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
 
     assert.deepEqual(jsonConfig.items.guide, buildHelpPanel());
-    assert.deepEqual(LANGUAGES.map((entry) => entry.code), GUIDE_LANGUAGES);
+    assert.deepEqual(
+        LANGUAGES.map(entry => entry.code),
+        GUIDE_LANGUAGES,
+    );
 
     // The switch must offer exactly the supported languages and every language
     // must carry the same number of guide blocks.
-    const options = jsonConfig.items.guide.items.helpLanguage.options.map((option) => option.value);
+    const options = jsonConfig.items.guide.items.helpLanguage.options.map(option => option.value);
     assert.deepEqual(options, GUIDE_LANGUAGES);
 
-    const counts = GUIDE_LANGUAGES.map((language) => Object.keys(jsonConfig.items.guide.items)
-        .filter((key) => key.startsWith(`_${language}_`)).length);
+    const counts = GUIDE_LANGUAGES.map(
+        language => Object.keys(jsonConfig.items.guide.items).filter(key => key.startsWith(`_${language}_`)).length,
+    );
     assert.equal(new Set(counts).size, 1, `guide blocks differ per language: ${counts.join(', ')}`);
     assert.ok(counts[0] > 20, 'the guide should be reasonably detailed');
 
@@ -442,16 +471,16 @@ test('the guide panel is in sync with its generator', () => {
         assert.equal(item.hidden, `data.helpLanguage !== '${language}'`);
     }
 
-    const pushSection = SECTIONS.find((section) => section.id === 'push');
-    const recipientHelp = pushSection.paragraphs.find((paragraph) => paragraph.en.includes('"Recipient"'));
+    const pushSection = SECTIONS.find(section => section.id === 'push');
+    const recipientHelp = pushSection.paragraphs.find(paragraph => paragraph.en.includes('"Recipient"'));
     for (const language of GUIDE_LANGUAGES) {
         assert.match(recipientHelp[language], /\//, `Discord channel notation is incomplete in ${language}`);
     }
     assert.match(recipientHelp.en, /user ID/);
     assert.match(recipientHelp.en, /serverId\/channelId/);
 
-    const macPrepSection = SECTIONS.find((section) => section.id === 'macprep');
-    const bindHelp = macPrepSection.paragraphs.find((paragraph) => paragraph.en.includes('"Bind address"'));
+    const macPrepSection = SECTIONS.find(section => section.id === 'macprep');
+    const bindHelp = macPrepSection.paragraphs.find(paragraph => paragraph.en.includes('"Bind address"'));
     assert.match(bindHelp.en, /LAN IP/);
     assert.match(bindHelp.en, /IPv6/);
     assert.doesNotMatch(bindHelp.en, /Only then/);
@@ -459,9 +488,7 @@ test('the guide panel is in sync with its generator', () => {
 
 test('the Admin config is normalized for responsive repository checks', () => {
     const { normalizeJsonConfig, RESPONSIVE_ATTRIBUTES, RESPONSIVE_TYPES } = require('../tools/normalize-json-config');
-    const jsonConfig = JSON.parse(
-        readText('admin', 'jsonConfig.json'),
-    );
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
     const normalized = normalizeJsonConfig(JSON.parse(JSON.stringify(jsonConfig)));
     assert.deepEqual(normalized, jsonConfig, 'run tools/normalize-json-config.js after editing Admin config');
 
@@ -497,26 +524,27 @@ test('the mode and notification defaults are safe out of the box', () => {
     assert.equal(ioPackage.native.notificationRecipient, '');
     assert.match(ioPackage.native.notificationTemplate, /\{seconds\}/);
 
-    const jsonConfig = JSON.parse(
-        readText('admin', 'jsonConfig.json'),
-    );
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
     const panel = jsonConfig.items.notifications;
     assert.equal(panel.type, 'panel');
-    for (const key of ['notificationService', 'notificationInstance', 'notificationRecipient', 'notificationTemplate']) {
+    for (const key of [
+        'notificationService',
+        'notificationInstance',
+        'notificationRecipient',
+        'notificationTemplate',
+    ]) {
         assert.match(panel.items[key].hidden, /!data\.notificationsEnabled/, `${key} must stay hidden while disabled`);
     }
 
     // Every service the parser knows has to be selectable in Admin.
     const { supportedServices } = require('../lib/notifications');
-    const offered = panel.items.notificationService.options.map((option) => option.value);
+    const offered = panel.items.notificationService.options.map(option => option.value);
     assert.deepEqual(offered.sort(), supportedServices().sort());
 });
 
 test('the notification tab pre-fills the instance and offers the matching adapter link', () => {
     const { supportedServices, adapterFor, defaultInstanceFor } = require('../lib/notifications');
-    const jsonConfig = JSON.parse(
-        readText('admin', 'jsonConfig.json'),
-    );
+    const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
     const items = jsonConfig.items.notifications.items;
 
     // Changing the service recalculates the target instance.
@@ -538,6 +566,6 @@ test('the notification tab pre-fills the instance and offers the matching adapte
             assert.match(link.text[language], new RegExp(adapterFor(service)), `${service}/${language}`);
         }
     }
-    const links = Object.keys(items).filter((key) => key.startsWith('_install_'));
+    const links = Object.keys(items).filter(key => key.startsWith('_install_'));
     assert.equal(links.length, supportedServices().length, 'no link for a service that no longer exists');
 });

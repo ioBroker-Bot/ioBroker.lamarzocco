@@ -40,13 +40,17 @@ function jwt(claims) {
 
 test('the token lifetime comes from the response instead of a fixed hour', async () => {
     const opaque = signedInClient({ accessToken: 'access', refreshToken: 'refresh' });
-    assert.ok(Math.abs(opaque.expiresAt - (Date.now() + 60 * 60 * 1000)) < 2_000,
-        'an opaque token keeps the one hour default');
+    assert.ok(
+        Math.abs(opaque.expiresAt - (Date.now() + 60 * 60 * 1000)) < 2_000,
+        'an opaque token keeps the one hour default',
+    );
     assert.equal(opaque.refreshMargin, 10 * 60 * 1000);
 
     const explicit = signedInClient({ accessToken: 'access', refreshToken: 'refresh', expiresIn: 7_200 });
-    assert.ok(Math.abs(explicit.expiresAt - (Date.now() + 7_200_000)) < 2_000,
-        'expiresIn wins when the cloud reports one');
+    assert.ok(
+        Math.abs(explicit.expiresAt - (Date.now() + 7_200_000)) < 2_000,
+        'expiresIn wins when the cloud reports one',
+    );
 
     const exp = Math.floor(Date.now() / 1000) + 1_800;
     const token = signedInClient({ accessToken: jwt({ exp }), refreshToken: 'refresh' });
@@ -66,10 +70,18 @@ test('client performs registration, signed login, discovery and power command', 
     const calls = [];
     const fetchImpl = async (url, options) => {
         calls.push({ url: String(url), options });
-        if (String(url).endsWith('/auth/init')) return jsonResponse({}, 200);
-        if (String(url).endsWith('/auth/signin')) return jsonResponse({ accessToken: 'access', refreshToken: 'refresh' });
-        if (String(url).endsWith('/things')) return jsonResponse([{ serialNumber: 'MR123456', type: 'CoffeeMachine' }]);
-        if (String(url).includes('/command/CoffeeMachineChangeMode')) return jsonResponse([{ id: '1', status: 'Pending' }]);
+        if (String(url).endsWith('/auth/init')) {
+            return jsonResponse({}, 200);
+        }
+        if (String(url).endsWith('/auth/signin')) {
+            return jsonResponse({ accessToken: 'access', refreshToken: 'refresh' });
+        }
+        if (String(url).endsWith('/things')) {
+            return jsonResponse([{ serialNumber: 'MR123456', type: 'CoffeeMachine' }]);
+        }
+        if (String(url).includes('/command/CoffeeMachineChangeMode')) {
+            return jsonResponse([{ id: '1', status: 'Pending' }]);
+        }
         throw new Error(`Unexpected URL ${url}`);
     };
 
@@ -89,10 +101,10 @@ test('client performs registration, signed login, discovery and power command', 
 
     assert.equal(things[0].serialNumber, 'MR123456');
     assert.deepEqual(commandResult, [{ id: '1', status: 'Pending' }]);
-    const registration = calls.find((call) => call.url.endsWith('/auth/init'));
+    const registration = calls.find(call => call.url.endsWith('/auth/init'));
     assert.equal(registration.options.headers['X-Client'], undefined);
     assert.equal(registration.options.headers['X-Client-Build'], undefined);
-    const login = calls.find((call) => call.url.endsWith('/auth/signin'));
+    const login = calls.find(call => call.url.endsWith('/auth/signin'));
     const headers = login.options.headers;
     assert.equal(headers['X-App-Installation-Id'], client.installationKey.installationId);
     assert.equal(headers.Authorization, undefined);
@@ -117,7 +129,7 @@ test('client performs registration, signed login, discovery and power command', 
         true,
     );
 
-    const command = calls.find((call) => call.url.includes('/command/CoffeeMachineChangeMode'));
+    const command = calls.find(call => call.url.includes('/command/CoffeeMachineChangeMode'));
     assert.deepEqual(JSON.parse(command.options.body), { mode: 'BrewingMode' });
     assert.equal(command.options.headers.Authorization, 'Bearer access');
     assert.equal(command.options.headers['X-Client'], undefined);
@@ -127,10 +139,10 @@ test('client performs registration, signed login, discovery and power command', 
 test('concurrent callers share a single token refresh', async () => {
     let refreshCalls = 0;
     let releaseRefresh;
-    const refreshBlocked = new Promise((resolve) => {
+    const refreshBlocked = new Promise(resolve => {
         releaseRefresh = resolve;
     });
-    const fetchImpl = async (url) => {
+    const fetchImpl = async url => {
         if (String(url).endsWith('/auth/refreshtoken')) {
             refreshCalls += 1;
             await refreshBlocked;
@@ -151,11 +163,7 @@ test('concurrent callers share a single token refresh', async () => {
     client.refreshToken = 'old-refresh';
     client.expiresAt = Date.now() + 1_000;
 
-    const tokenRequests = [
-        client.ensureAccessToken(),
-        client.ensureAccessToken(),
-        client.ensureAccessToken(),
-    ];
+    const tokenRequests = [client.ensureAccessToken(), client.ensureAccessToken(), client.ensureAccessToken()];
     assert.equal(refreshCalls, 1);
     releaseRefresh();
 
@@ -205,7 +213,7 @@ test('API request signs in and retries once after HTTP 401', async () => {
 test('API request does not retry more than once after HTTP 401', async () => {
     let signInCalls = 0;
     let thingsCalls = 0;
-    const fetchImpl = async (url) => {
+    const fetchImpl = async url => {
         if (String(url).endsWith('/auth/signin')) {
             signInCalls += 1;
             return jsonResponse({ accessToken: 'new-access', refreshToken: 'new-refresh' });
@@ -228,37 +236,38 @@ test('API request does not retry more than once after HTTP 401', async () => {
     client.refreshToken = 'old-refresh';
     client.expiresAt = Date.now() + 60 * 60 * 1000;
 
-    await assert.rejects(
-        client.listThings(),
-        (error) => error instanceof LaMarzoccoError && error.status === 401,
-    );
+    await assert.rejects(client.listThings(), error => error instanceof LaMarzoccoError && error.status === 401);
     assert.equal(signInCalls, 1);
     assert.equal(thingsCalls, 2);
 });
 
-test('loading an installation key hardens its file mode', {
-    skip: process.platform === 'win32',
-}, () => {
-    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-client-mode-'));
-    const keyFile = path.join(dataDir, 'installation-key.json');
-    const installationKey = {
-        ...generateInstallationKey(),
-        registered: true,
-    };
-    fs.writeFileSync(keyFile, JSON.stringify(installationKey), { mode: 0o644 });
-    fs.chmodSync(keyFile, 0o644);
+test(
+    'loading an installation key hardens its file mode',
+    {
+        skip: process.platform === 'win32',
+    },
+    () => {
+        const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-client-mode-'));
+        const keyFile = path.join(dataDir, 'installation-key.json');
+        const installationKey = {
+            ...generateInstallationKey(),
+            registered: true,
+        };
+        fs.writeFileSync(keyFile, JSON.stringify(installationKey), { mode: 0o644 });
+        fs.chmodSync(keyFile, 0o644);
 
-    new LaMarzoccoClient({
-        username: 'user@example.com',
-        password: 'secret',
-        dataDir,
-        fetchImpl: async () => {
-            throw new Error('No request expected');
-        },
-    });
+        new LaMarzoccoClient({
+            username: 'user@example.com',
+            password: 'secret',
+            dataDir,
+            fetchImpl: async () => {
+                throw new Error('No request expected');
+            },
+        });
 
-    assert.equal(fs.statSync(keyFile).mode & 0o777, 0o600);
-});
+        assert.equal(fs.statSync(keyFile).mode & 0o777, 0o600);
+    },
+);
 
 test('failed atomic installation key replacement preserves the previous file', async () => {
     const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lm-client-atomic-'));
@@ -267,7 +276,7 @@ test('failed atomic installation key replacement preserves the previous file', a
         username: 'user@example.com',
         password: 'secret',
         dataDir,
-        fetchImpl: async (url) => {
+        fetchImpl: async url => {
             if (String(url).endsWith('/auth/init')) {
                 return jsonResponse({}, 200);
             }
@@ -307,16 +316,13 @@ test('response body read failures are reported as LaMarzoccoError', async () => 
         }),
     });
 
-    await assert.rejects(
-        client.requestJson('https://example.invalid/test', {}),
-        (error) => {
-            assert.ok(error instanceof LaMarzoccoError);
-            assert.match(error.message, /reading response body.*response terminated/i);
-            assert.equal(error.status, 200);
-            assert.equal(error.cause, bodyError);
-            return true;
-        },
-    );
+    await assert.rejects(client.requestJson('https://example.invalid/test', {}), error => {
+        assert.ok(error instanceof LaMarzoccoError);
+        assert.match(error.message, /reading response body.*response terminated/i);
+        assert.equal(error.status, 200);
+        assert.equal(error.cause, bodyError);
+        return true;
+    });
 });
 
 test('command response must be a non-empty accepted-command list', async () => {
@@ -333,7 +339,7 @@ test('command response must be a non-empty accepted-command list', async () => {
         username: 'user@example.com',
         password: 'secret',
         dataDir,
-        fetchImpl: async (url) => {
+        fetchImpl: async url => {
             if (String(url).includes('/command/')) {
                 return jsonResponse(invalidResponses.shift());
             }
@@ -347,8 +353,7 @@ test('command response must be a non-empty accepted-command list', async () => {
     for (let index = 0; index < invalidResponseCount; index += 1) {
         await assert.rejects(
             client.setPower('MR123456', true),
-            (error) => error instanceof LaMarzoccoError
-                && /non-empty list/.test(error.message),
+            error => error instanceof LaMarzoccoError && /non-empty list/.test(error.message),
         );
     }
 });
@@ -370,10 +375,10 @@ test('aborting on shutdown rejects a request that is still in flight', async () 
     });
 
     const pending = client.requestJson('https://example.invalid/slow', {});
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
     client.abortPendingRequests();
 
-    await assert.rejects(pending, (error) => error instanceof LaMarzoccoError && /beendet/.test(error.message));
+    await assert.rejects(pending, error => error instanceof LaMarzoccoError && /beendet/.test(error.message));
     assert.equal(observedSignal.aborted, true);
 });
 
@@ -434,7 +439,7 @@ test('a token renewal must not orphan the shutdown signal of running requests', 
 
     const first = client.requestJson('https://example.invalid/one', {});
     const second = client.requestJson('https://example.invalid/two', {});
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
 
     // A token renewal happens while both requests are still in flight.
     client.expiresAt = 0;

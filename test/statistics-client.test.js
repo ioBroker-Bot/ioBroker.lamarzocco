@@ -41,7 +41,7 @@ test('the counter endpoint is called exactly as upstream defines it', async () =
     const output = await client.getCoffeeAndFlushCounter('MR123456');
 
     assert.deepEqual(output, { totalCoffee: 440, totalFlush: 437 });
-    const statsCall = calls.find((call) => call.url.includes('/stats/'));
+    const statsCall = calls.find(call => call.url.includes('/stats/'));
     assert.equal(
         statsCall.url,
         'https://lion.lamarzocco.io/api/customer-app/things/MR123456/stats/COFFEE_AND_FLUSH_COUNTER/1',
@@ -55,7 +55,7 @@ test('the last coffee endpoint carries the days parameter', async () => {
 
     await client.getLastCoffee('MR123456', 7);
 
-    const statsCall = calls.find((call) => call.url.includes('/stats/'));
+    const statsCall = calls.find(call => call.url.includes('/stats/'));
     assert.equal(
         statsCall.url,
         'https://lion.lamarzocco.io/api/customer-app/things/MR123456/stats/LAST_COFFEE/1?days=7',
@@ -67,7 +67,7 @@ test('the serial number is URL-encoded', async () => {
 
     await client.getCoffeeAndFlushCounter('MR 12/34');
 
-    const statsCall = calls.find((call) => call.url.includes('/stats/'));
+    const statsCall = calls.find(call => call.url.includes('/stats/'));
     assert.ok(statsCall.url.includes('/things/MR%2012%2F34/stats/'), statsCall.url);
 });
 
@@ -75,13 +75,13 @@ test('a missing output object produces a comprehensible error', async () => {
     const { client } = createClient(() => jsonResponse({ somethingElse: true }));
     await assert.rejects(
         client.getCoffeeAndFlushCounter('MR123456'),
-        (error) => error instanceof LaMarzoccoError && /output/.test(error.message),
+        error => error instanceof LaMarzoccoError && /output/.test(error.message),
     );
 
     const nonObject = createClient(() => jsonResponse([1, 2, 3]));
     await assert.rejects(
         nonObject.client.getCoffeeAndFlushCounter('MR123456'),
-        (error) => error instanceof LaMarzoccoError && /was not an object/.test(error.message),
+        error => error instanceof LaMarzoccoError && /was not an object/.test(error.message),
     );
 });
 
@@ -91,13 +91,16 @@ test('invalid arguments are rejected before any request is sent', async () => {
     await assert.rejects(client.getCoffeeAndFlushCounter('   '), /serial number/);
     await assert.rejects(client.getExtendedStatistics('MR123456', 'SOMETHING_ELSE'), /Unsupported statistics widget/);
     // The daily trend was removed, so its widget is no longer accepted either.
-    await assert.rejects(client.getExtendedStatistics('MR123456', 'COFFEE_AND_FLUSH_TREND'), /Unsupported statistics widget/);
-    assert.equal(calls.filter((call) => call.url.includes('/stats/')).length, 0);
+    await assert.rejects(
+        client.getExtendedStatistics('MR123456', 'COFFEE_AND_FLUSH_TREND'),
+        /Unsupported statistics widget/,
+    );
+    assert.equal(calls.filter(call => call.url.includes('/stats/')).length, 0);
 });
 
 test('statistics reuse the existing single 401 retry instead of a second auth path', async () => {
     let statsAttempts = 0;
-    const { calls, client } = createClient((url) => {
+    const { calls, client } = createClient(url => {
         if (url.includes('/stats/')) {
             statsAttempts += 1;
             if (statsAttempts === 1) {
@@ -110,17 +113,17 @@ test('statistics reuse the existing single 401 retry instead of a second auth pa
 
     const output = await client.getCoffeeAndFlushCounter('MR123456');
 
-    const signIns = calls.filter((call) => call.url.endsWith('/auth/signin')).length;
+    const signIns = calls.filter(call => call.url.endsWith('/auth/signin')).length;
     assert.deepEqual(output, { totalCoffee: 440, totalFlush: 437 });
     assert.equal(statsAttempts, 2, 'exactly one retry');
     assert.equal(signIns, 2, 'the retry re-uses the normal sign-in path');
     // No separate token endpoint was introduced for statistics.
-    assert.equal(calls.filter((call) => call.url.includes('/auth/')).length, signIns);
+    assert.equal(calls.filter(call => call.url.includes('/auth/')).length, signIns);
 });
 
 test('a persistent 401 does not retry more than once', async () => {
     let statsAttempts = 0;
-    const { client } = createClient((url) => {
+    const { client } = createClient(url => {
         if (url.includes('/stats/')) {
             statsAttempts += 1;
             return jsonResponse({ error: 'unauthorized' }, 401);
@@ -128,6 +131,6 @@ test('a persistent 401 does not retry more than once', async () => {
         throw new Error(`Unexpected URL ${url}`);
     });
 
-    await assert.rejects(client.getCoffeeAndFlushCounter('MR123456'), (error) => error.status === 401);
+    await assert.rejects(client.getCoffeeAndFlushCounter('MR123456'), error => error.status === 401);
     assert.equal(statsAttempts, 2);
 });

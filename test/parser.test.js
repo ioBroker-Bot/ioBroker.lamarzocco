@@ -71,12 +71,9 @@ test('applyDashboard maps the production widget shape without erasing discovered
 test('only an unusable machine status fails the poll', async () => {
     const adapter = createAdapter();
     const withoutStatus = dashboardFixture();
-    withoutStatus.widgets = withoutStatus.widgets.filter((widget) => widget.code !== 'CMMachineStatus');
+    withoutStatus.widgets = withoutStatus.widgets.filter(widget => widget.code !== 'CMMachineStatus');
 
-    await assert.rejects(
-        adapter.applyDashboard(withoutStatus),
-        /CMMachineStatus/,
-    );
+    await assert.rejects(adapter.applyDashboard(withoutStatus), /CMMachineStatus/);
     assert.equal(adapter.states.has('control.power'), false);
 
     const malformedStatus = dashboardFixture();
@@ -97,8 +94,8 @@ test('applyDashboard normalizes explicit boolean strings and updates non-empty m
         modelCode: 'MICRA',
         connected: 'false',
     });
-    dashboard.widgets.find((widget) => widget.code === 'CMSteamBoilerLevel').output.enabled = 'false';
-    dashboard.widgets.find((widget) => widget.code === 'CMNoWater').output.allarm = 'true';
+    dashboard.widgets.find(widget => widget.code === 'CMSteamBoilerLevel').output.enabled = 'false';
+    dashboard.widgets.find(widget => widget.code === 'CMNoWater').output.allarm = 'true';
 
     await adapter.applyDashboard(dashboard);
 
@@ -113,22 +110,17 @@ test('applyDashboard normalizes explicit boolean strings and updates non-empty m
 test('applyDashboard rejects ambiguous boolean values', async () => {
     const adapter = createAdapter();
     const dashboard = dashboardFixture();
-    dashboard.widgets.find((widget) => widget.code === 'CMSteamBoilerLevel').output.enabled = 'off';
+    dashboard.widgets.find(widget => widget.code === 'CMSteamBoilerLevel').output.enabled = 'off';
 
-    await assert.rejects(
-        adapter.applyDashboard(dashboard),
-        /steam\.enabled erwartet einen booleschen Wert/,
-    );
+    await assert.rejects(adapter.applyDashboard(dashboard), /steam\.enabled erwartet einen booleschen Wert/);
 });
 
 test('applyDashboard accepts the current Micra shape with CMNoWater in invalidWidgets', async () => {
     const adapter = createAdapter();
     const dashboard = dashboardFixture({
-        invalidWidgets: [
-            { code: 'CMNoWater', output: null },
-        ],
+        invalidWidgets: [{ code: 'CMNoWater', output: null }],
     });
-    dashboard.widgets = dashboard.widgets.filter((widget) => widget.code !== 'CMNoWater');
+    dashboard.widgets = dashboard.widgets.filter(widget => widget.code !== 'CMNoWater');
 
     await adapter.applyDashboard(dashboard);
 
@@ -149,7 +141,7 @@ test('standby without boiler telemetry updates what is reported and keeps the re
     adapter.states.set('status.steamLevel', { val: 'Level2', ack: true });
     adapter.states.set('control.steam', { val: true, ack: true });
     const messages = [];
-    adapter.log.info = (message) => messages.push(message);
+    adapter.log.info = message => messages.push(message);
 
     const standby = {
         connected: true,
@@ -189,7 +181,7 @@ test('an unreachable machine is reported with its own wording', async () => {
     const adapter = createAdapter();
     adapter.states.set('status.coffeeBoilerStatus', { val: 'Ready', ack: true });
     const messages = [];
-    adapter.log.info = (message) => messages.push(message);
+    adapter.log.info = message => messages.push(message);
 
     const offline = {
         connected: false,
@@ -234,18 +226,20 @@ test('unreported boiler target values keep their last reading', () => {
     adapter.states.set('status.coffeeTargetTemperature', { val: 93, ack: true });
     adapter.states.set('status.steamLevel', { val: 'Level2', ack: true });
 
-    return adapter.applyDashboard({
-        widgets: [
-            { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'PoweredOn' } },
-            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready' } },
-            { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready' } },
-        ],
-    }).then(() => {
-        assert.equal(adapter.states.get('status.coffeeTargetTemperature').val, 93);
-        assert.equal(adapter.states.get('status.steamLevel').val, 'Level2');
-        // What the answer does contain is applied as usual.
-        assert.equal(adapter.states.get('status.coffeeBoilerStatus').val, 'Ready');
-    });
+    return adapter
+        .applyDashboard({
+            widgets: [
+                { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'PoweredOn' } },
+                { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready' } },
+                { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready' } },
+            ],
+        })
+        .then(() => {
+            assert.equal(adapter.states.get('status.coffeeTargetTemperature').val, 93);
+            assert.equal(adapter.states.get('status.steamLevel').val, 'Level2');
+            // What the answer does contain is applied as usual.
+            assert.equal(adapter.states.get('status.coffeeBoilerStatus').val, 'Ready');
+        });
 });
 
 test('a present but unusable target temperature is an error, not a zero', async () => {

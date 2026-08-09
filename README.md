@@ -275,6 +275,15 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 - CI only: a guarded `deploy` job publishes a version tag from GitHub Actions. It waits for the checks and the adapter matrix, runs only for `refs/tags/v*`, and its write permissions are scoped to that one job. Publishing from CI is also what produces npm provenance, which a publish from a laptop cannot provide. Requires an npm automation token stored as the repository secret `NPM_TOKEN`.
 
+### 0.7.5 (2026-08-09)
+
+Tooling and documentation; no behaviour changed.
+
+- Linting and formatting move to `@iobroker/eslint-config`, the shared configuration every adapter in the repository is reviewed against (S0071, S0073). It pins ESLint 9, because `eslint-plugin-import` — one of its peers — has no build for ESLint 10 yet. Formatting changed across the whole codebase as a consequence; the test suite ran unchanged before and after.
+- Every function in `lib/` and `tools/` carries JSDoc now, which is what the shared configuration asks for.
+- Dependabot pull requests below a major bump are queued for automatic merge (S8913). Major updates stay a manual decision.
+- The editor settings point at the io-package schema shipped by js-controller instead of the copy on schemastore (E4041).
+
 ### 0.7.4 (2026-08-09)
 
 Documentation and packaging; no code changed.

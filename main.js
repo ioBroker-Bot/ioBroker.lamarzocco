@@ -12,8 +12,9 @@ const { buildMessage, buildNotification, messageGapMs } = require('./lib/notific
 
 const RECONNECT_BASE_DELAY_MS = 15_000;
 const RECONNECT_MAX_DELAY_MS = 5 * 60_000;
-const DISCLAIMER_NOT_ACCEPTED_MESSAGE = 'Der Haftungsausschluss wurde in der Adapterkonfiguration nicht bestätigt. '
-    + 'Der Adapter verbindet sich nicht mit der La-Marzocco-Cloud und führt keine Befehle aus.';
+const DISCLAIMER_NOT_ACCEPTED_MESSAGE =
+    'Der Haftungsausschluss wurde in der Adapterkonfiguration nicht bestätigt. ' +
+    'Der Adapter verbindet sich nicht mit der La-Marzocco-Cloud und führt keine Befehle aus.';
 const POLL_FAILURES_BEFORE_REDISCOVERY = 5;
 // The cloud counters are updated a moment after the machine leaves Brewing.
 const POST_BREW_STATISTICS_DELAY_MS = 12_000;
@@ -79,15 +80,13 @@ class HttpConfigurationError extends Error {}
 
 function normalizeHttpBind(value) {
     const configured = String(value ?? '').trim() || '0.0.0.0';
-    const unwrapped = configured.startsWith('[') && configured.endsWith(']')
-        ? configured.slice(1, -1)
-        : configured;
+    const unwrapped = configured.startsWith('[') && configured.endsWith(']') ? configured.slice(1, -1) : configured;
     if (
-        !unwrapped
-        || unwrapped.includes('[')
-        || unwrapped.includes(']')
-        || /[\s/?#@]/.test(unwrapped)
-        || (net.isIP(unwrapped) === 0 && unwrapped.includes(':'))
+        !unwrapped ||
+        unwrapped.includes('[') ||
+        unwrapped.includes(']') ||
+        /[\s/?#@]/.test(unwrapped) ||
+        (net.isIP(unwrapped) === 0 && unwrapped.includes(':'))
     ) {
         throw new HttpConfigurationError(`Ungültige HTTP-Bind-Adresse: ${configured}`);
     }
@@ -127,9 +126,11 @@ function isMachineReportedOffline(dashboard) {
         return false;
     }
     const value = dashboard.connected;
-    return value === false
-        || value === 0
-        || (typeof value === 'string' && ['false', '0'].includes(value.trim().toLowerCase()));
+    return (
+        value === false ||
+        value === 0 ||
+        (typeof value === 'string' && ['false', '0'].includes(value.trim().toLowerCase()))
+    );
 }
 
 function normalizeBoolean(value, label) {
@@ -245,8 +246,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const storedCursor = typeof notified?.val === 'number' && notified.val > 0 ? notified.val : null;
         // A cursor in the future would block every later extraction for good,
         // so it is dropped and re-anchored on the next statistics run.
-        const cursorIsPlausible = storedCursor !== null
-            && storedCursor <= Date.now() + EXTRACTION_FUTURE_TOLERANCE_MS;
+        const cursorIsPlausible = storedCursor !== null && storedCursor <= Date.now() + EXTRACTION_FUTURE_TOLERANCE_MS;
         this.lastNotifiedExtraction = cursorIsPlausible ? storedCursor : null;
         if (storedCursor !== null && !cursorIsPlausible) {
             this.log.warn('Der gespeicherte Benachrichtigungsstand lag in der Zukunft und wurde zurückgesetzt.');
@@ -259,9 +259,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // would fire the moment the option is switched back on, long after the
         // espresso session that armed it ended.
         if (this.steamRestorePending && !this.readBooleanConfig('espressoRestoreSteam')) {
-            this.log.info(
-                'Die Dampf-Rückstellung ist deaktiviert; der gespeicherte Merker wurde verworfen.',
-            );
+            this.log.info('Die Dampf-Rückstellung ist deaktiviert; der gespeicherte Merker wurde verworfen.');
             await this.setSteamRestorePending(false);
         }
         return true;
@@ -315,7 +313,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
         if (this.isDisclaimerAccepted()) {
             return true;
         }
-        this.log.error('The liability disclaimer has not been accepted in the adapter configuration; the adapter stays idle.');
+        this.log.error(
+            'The liability disclaimer has not been accepted in the adapter configuration; the adapter stays idle.',
+        );
         await this.setError(DISCLAIMER_NOT_ACCEPTED_MESSAGE);
         await this.setConnectionState(false);
         return false;
@@ -362,7 +362,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
             // Every path into the cloud goes through here, so this is the
             // choke point that keeps an unconfirmed disclaimer idle.
-            if (!await this.ensureDisclaimerAccepted()) {
+            if (!(await this.ensureDisclaimerAccepted())) {
                 return false;
             }
             if (!this.config.username || !this.config.password) {
@@ -393,7 +393,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     logger: this.log,
                     timers: {
                         setTimeout: (handler, ms) => this.setTimeout(handler, ms),
-                        clearTimeout: (handle) => this.clearTimeout(handle),
+                        clearTimeout: handle => this.clearTimeout(handle),
                     },
                 });
             }
@@ -440,7 +440,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             return;
         }
         const exponent = Math.min(this.reconnectAttempts, 5);
-        const delay = Math.min(RECONNECT_MAX_DELAY_MS, RECONNECT_BASE_DELAY_MS * (2 ** exponent));
+        const delay = Math.min(RECONNECT_MAX_DELAY_MS, RECONNECT_BASE_DELAY_MS * 2 ** exponent);
         this.reconnectAttempts += 1;
         this.log.warn(`Retrying La Marzocco initialization in ${Math.round(delay / 1000)} seconds.`);
         this.reconnectTimer = this.setTimeout(() => {
@@ -460,65 +460,460 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.objectsReady = false;
         const definitions = [
             ['info', 'channel', { name: { de: 'Information', en: 'Information' } }],
-            ['info.connection', 'state', { name: { de: 'Cloud-Verbindung', en: 'Cloud connection' }, type: 'boolean', role: 'indicator.connected', read: true, write: false, def: false }],
+            [
+                'info.connection',
+                'state',
+                {
+                    name: { de: 'Cloud-Verbindung', en: 'Cloud connection' },
+                    type: 'boolean',
+                    role: 'indicator.connected',
+                    read: true,
+                    write: false,
+                    def: false,
+                },
+            ],
 
             ['device', 'channel', { name: { de: 'Maschine', en: 'Machine' } }],
-            ['device.serialNumber', 'state', { name: { de: 'Seriennummer', en: 'Serial number' }, type: 'string', role: 'info.serial', read: true, write: false }],
-            ['device.name', 'state', { name: { de: 'Name', en: 'Name' }, type: 'string', role: 'info.name', read: true, write: false }],
-            ['device.model', 'state', { name: { de: 'Modell', en: 'Model' }, type: 'string', role: 'info.model', read: true, write: false }],
-            ['device.cloudConnected', 'state', { name: { de: 'Über Cloud erreichbar', en: 'Reachable via cloud' }, type: 'boolean', role: 'indicator.reachable', read: true, write: false }],
+            [
+                'device.serialNumber',
+                'state',
+                {
+                    name: { de: 'Seriennummer', en: 'Serial number' },
+                    type: 'string',
+                    role: 'info.serial',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'device.name',
+                'state',
+                { name: { de: 'Name', en: 'Name' }, type: 'string', role: 'info.name', read: true, write: false },
+            ],
+            [
+                'device.model',
+                'state',
+                { name: { de: 'Modell', en: 'Model' }, type: 'string', role: 'info.model', read: true, write: false },
+            ],
+            [
+                'device.cloudConnected',
+                'state',
+                {
+                    name: { de: 'Über Cloud erreichbar', en: 'Reachable via cloud' },
+                    type: 'boolean',
+                    role: 'indicator.reachable',
+                    read: true,
+                    write: false,
+                },
+            ],
 
             ['control', 'channel', { name: { de: 'Steuerung', en: 'Control' } }],
-            ['control.power', 'state', { name: { de: 'Maschine ein/Standby', en: 'Machine on/standby' }, type: 'boolean', role: 'switch.power', read: true, write: true, def: false }],
-            ['control.steam', 'state', { name: { de: 'Dampfboiler', en: 'Steam boiler' }, type: 'boolean', role: 'switch', read: true, write: true, def: false }],
-            ['control.steamRestorePending', 'state', { name: { de: 'Dampf wird beim Standby reaktiviert', en: 'Steam will be restored on standby' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
+            [
+                'control.power',
+                'state',
+                {
+                    name: { de: 'Maschine ein/Standby', en: 'Machine on/standby' },
+                    type: 'boolean',
+                    role: 'switch.power',
+                    read: true,
+                    write: true,
+                    def: false,
+                },
+            ],
+            [
+                'control.steam',
+                'state',
+                {
+                    name: { de: 'Dampfboiler', en: 'Steam boiler' },
+                    type: 'boolean',
+                    role: 'switch',
+                    read: true,
+                    write: true,
+                    def: false,
+                },
+            ],
+            [
+                'control.steamRestorePending',
+                'state',
+                {
+                    name: { de: 'Dampf wird beim Standby reaktiviert', en: 'Steam will be restored on standby' },
+                    type: 'boolean',
+                    role: 'indicator',
+                    read: true,
+                    write: false,
+                    def: false,
+                },
+            ],
 
             ['status', 'channel', { name: { de: 'Status', en: 'Status' } }],
-            ['status.machineMode', 'state', { name: { de: 'Betriebsmodus', en: 'Machine mode' }, type: 'string', role: 'text', read: true, write: false }],
-            ['status.machineStatus', 'state', { name: { de: 'Maschinenstatus', en: 'Machine status' }, type: 'string', role: 'text', read: true, write: false }],
-            ['status.coffeeBoilerStatus', 'state', { name: { de: 'Kaffeeboiler-Status', en: 'Coffee boiler status' }, type: 'string', role: 'text', read: true, write: false }],
-            ['status.coffeeTargetTemperature', 'state', { name: { de: 'Kaffeeboiler-Solltemperatur', en: 'Coffee boiler target temperature' }, type: 'number', role: 'value.temperature', unit: '°C', read: true, write: false }],
-            ['status.steamBoilerStatus', 'state', { name: { de: 'Dampfboiler-Status', en: 'Steam boiler status' }, type: 'string', role: 'text', read: true, write: false }],
-            ['status.steamLevel', 'state', { name: { de: 'Dampfstufe', en: 'Steam level' }, type: 'string', role: 'text', read: true, write: false }],
-            ['status.waterEmpty', 'state', { name: { de: 'Wassertank leer', en: 'Water tank empty' }, type: 'boolean', role: 'indicator.maintenance', read: true, write: false }],
-            ['status.heating', 'state', { name: { de: 'Heizt auf', en: 'Heating' }, type: 'boolean', role: 'indicator.working', read: true, write: false }],
-            ['status.ready', 'state', { name: { de: 'Bereit', en: 'Ready' }, type: 'boolean', role: 'indicator', read: true, write: false }],
-            ['status.lastUpdate', 'state', { name: { de: 'Letzte Aktualisierung', en: 'Last update' }, type: 'number', role: 'value.time', read: true, write: false }],
+            [
+                'status.machineMode',
+                'state',
+                {
+                    name: { de: 'Betriebsmodus', en: 'Machine mode' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'status.machineStatus',
+                'state',
+                {
+                    name: { de: 'Maschinenstatus', en: 'Machine status' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'status.coffeeBoilerStatus',
+                'state',
+                {
+                    name: { de: 'Kaffeeboiler-Status', en: 'Coffee boiler status' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'status.coffeeTargetTemperature',
+                'state',
+                {
+                    name: { de: 'Kaffeeboiler-Solltemperatur', en: 'Coffee boiler target temperature' },
+                    type: 'number',
+                    role: 'value.temperature',
+                    unit: '°C',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'status.steamBoilerStatus',
+                'state',
+                {
+                    name: { de: 'Dampfboiler-Status', en: 'Steam boiler status' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'status.steamLevel',
+                'state',
+                {
+                    name: { de: 'Dampfstufe', en: 'Steam level' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'status.waterEmpty',
+                'state',
+                {
+                    name: { de: 'Wassertank leer', en: 'Water tank empty' },
+                    type: 'boolean',
+                    role: 'indicator.maintenance',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'status.heating',
+                'state',
+                {
+                    name: { de: 'Heizt auf', en: 'Heating' },
+                    type: 'boolean',
+                    role: 'indicator.working',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'status.ready',
+                'state',
+                { name: { de: 'Bereit', en: 'Ready' }, type: 'boolean', role: 'indicator', read: true, write: false },
+            ],
+            [
+                'status.lastUpdate',
+                'state',
+                {
+                    name: { de: 'Letzte Aktualisierung', en: 'Last update' },
+                    type: 'number',
+                    role: 'value.time',
+                    read: true,
+                    write: false,
+                },
+            ],
 
             ['commands', 'channel', { name: { de: 'Befehle', en: 'Commands' } }],
-            ['commands.refresh', 'state', { name: { de: 'Status jetzt aktualisieren', en: 'Refresh now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
-            ['commands.refreshStatistics', 'state', { name: { de: 'Statistiken jetzt aktualisieren', en: 'Refresh statistics now' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
-            ['commands.modeEspresso', 'state', { name: { de: 'Modus Espresso (ohne Dampf)', en: 'Espresso mode (no steam)' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
-            ['commands.modeCappuccino', 'state', { name: { de: 'Modus Cappuccino (mit Dampf)', en: 'Cappuccino mode (with steam)' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
-            ['commands.lastResult', 'state', { name: { de: 'Ergebnis des letzten Schaltbefehls', en: 'Result of the last switching command' }, type: 'string', role: 'text', read: true, write: false, def: '' }],
-            ['commands.testNotification', 'state', { name: { de: 'Testnachricht senden', en: 'Send test notification' }, type: 'boolean', role: 'button', read: false, write: true, def: false }],
+            [
+                'commands.refresh',
+                'state',
+                {
+                    name: { de: 'Status jetzt aktualisieren', en: 'Refresh now' },
+                    type: 'boolean',
+                    role: 'button',
+                    read: false,
+                    write: true,
+                    def: false,
+                },
+            ],
+            [
+                'commands.refreshStatistics',
+                'state',
+                {
+                    name: { de: 'Statistiken jetzt aktualisieren', en: 'Refresh statistics now' },
+                    type: 'boolean',
+                    role: 'button',
+                    read: false,
+                    write: true,
+                    def: false,
+                },
+            ],
+            [
+                'commands.modeEspresso',
+                'state',
+                {
+                    name: { de: 'Modus Espresso (ohne Dampf)', en: 'Espresso mode (no steam)' },
+                    type: 'boolean',
+                    role: 'button',
+                    read: false,
+                    write: true,
+                    def: false,
+                },
+            ],
+            [
+                'commands.modeCappuccino',
+                'state',
+                {
+                    name: { de: 'Modus Cappuccino (mit Dampf)', en: 'Cappuccino mode (with steam)' },
+                    type: 'boolean',
+                    role: 'button',
+                    read: false,
+                    write: true,
+                    def: false,
+                },
+            ],
+            [
+                'commands.lastResult',
+                'state',
+                {
+                    name: { de: 'Ergebnis des letzten Schaltbefehls', en: 'Result of the last switching command' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                    def: '',
+                },
+            ],
+            [
+                'commands.testNotification',
+                'state',
+                {
+                    name: { de: 'Testnachricht senden', en: 'Send test notification' },
+                    type: 'boolean',
+                    role: 'button',
+                    read: false,
+                    write: true,
+                    def: false,
+                },
+            ],
 
-            ['info.lastError', 'state', { name: { de: 'Letzter Fehler', en: 'Last error' }, type: 'string', role: 'text', read: true, write: false }],
-            ['info.httpApiUrl', 'state', { name: { de: 'Lokale HTTP-API-Basis-URL', en: 'Local HTTP API base URL' }, type: 'string', role: 'text.url', read: true, write: false }],
+            [
+                'info.lastError',
+                'state',
+                {
+                    name: { de: 'Letzter Fehler', en: 'Last error' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'info.httpApiUrl',
+                'state',
+                {
+                    name: { de: 'Lokale HTTP-API-Basis-URL', en: 'Local HTTP API base URL' },
+                    type: 'string',
+                    role: 'text.url',
+                    read: true,
+                    write: false,
+                },
+            ],
 
             ['notifications', 'channel', { name: { de: 'Benachrichtigungen', en: 'Notifications' } }],
-            ['notifications.lastNotified', 'state', { name: { de: 'Zuletzt gemeldeter Bezug', en: 'Last announced extraction' }, type: 'number', role: 'value.time', read: true, write: false }],
-            ['notifications.lastMessage', 'state', { name: { de: 'Zuletzt gesendete Nachricht', en: 'Last message sent' }, type: 'string', role: 'text', read: true, write: false }],
-            ['notifications.lastError', 'state', { name: { de: 'Letzter Benachrichtigungsfehler', en: 'Last notification error' }, type: 'string', role: 'text', read: true, write: false }],
+            [
+                'notifications.lastNotified',
+                'state',
+                {
+                    name: { de: 'Zuletzt gemeldeter Bezug', en: 'Last announced extraction' },
+                    type: 'number',
+                    role: 'value.time',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'notifications.lastMessage',
+                'state',
+                {
+                    name: { de: 'Zuletzt gesendete Nachricht', en: 'Last message sent' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'notifications.lastError',
+                'state',
+                {
+                    name: { de: 'Letzter Benachrichtigungsfehler', en: 'Last notification error' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
 
             ['statistics', 'channel', { name: { de: 'Statistiken', en: 'Statistics' } }],
-            ['statistics.available', 'state', { name: { de: 'Statistiken verfügbar', en: 'Statistics available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
-            ['statistics.counterAvailable', 'state', { name: { de: 'Zähler verfügbar', en: 'Counters available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
-            ['statistics.recentAvailable', 'state', { name: { de: 'Letzte Bezüge verfügbar', en: 'Recent extractions available' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
-            ['statistics.lastAttempt', 'state', { name: { de: 'Letzter Abrufversuch', en: 'Last attempt' }, type: 'number', role: 'value.time', read: true, write: false }],
-            ['statistics.lastUpdate', 'state', { name: { de: 'Letzte erfolgreiche Aktualisierung', en: 'Last successful update' }, type: 'number', role: 'value.time', read: true, write: false }],
-            ['statistics.lastError', 'state', { name: { de: 'Letzter Statistikfehler', en: 'Last statistics error' }, type: 'string', role: 'text', read: true, write: false }],
-            ['statistics.totalCoffee', 'state', { name: { de: 'Kaffeebezüge gesamt', en: 'Total coffees' }, type: 'number', role: 'value', read: true, write: false }],
-            ['statistics.totalFlush', 'state', { name: { de: 'Spülvorgänge gesamt', en: 'Total flushes' }, type: 'number', role: 'value', read: true, write: false }],
+            [
+                'statistics.available',
+                'state',
+                {
+                    name: { de: 'Statistiken verfügbar', en: 'Statistics available' },
+                    type: 'boolean',
+                    role: 'indicator',
+                    read: true,
+                    write: false,
+                    def: false,
+                },
+            ],
+            [
+                'statistics.counterAvailable',
+                'state',
+                {
+                    name: { de: 'Zähler verfügbar', en: 'Counters available' },
+                    type: 'boolean',
+                    role: 'indicator',
+                    read: true,
+                    write: false,
+                    def: false,
+                },
+            ],
+            [
+                'statistics.recentAvailable',
+                'state',
+                {
+                    name: { de: 'Letzte Bezüge verfügbar', en: 'Recent extractions available' },
+                    type: 'boolean',
+                    role: 'indicator',
+                    read: true,
+                    write: false,
+                    def: false,
+                },
+            ],
+            [
+                'statistics.lastAttempt',
+                'state',
+                {
+                    name: { de: 'Letzter Abrufversuch', en: 'Last attempt' },
+                    type: 'number',
+                    role: 'value.time',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'statistics.lastUpdate',
+                'state',
+                {
+                    name: { de: 'Letzte erfolgreiche Aktualisierung', en: 'Last successful update' },
+                    type: 'number',
+                    role: 'value.time',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'statistics.lastError',
+                'state',
+                {
+                    name: { de: 'Letzter Statistikfehler', en: 'Last statistics error' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'statistics.totalCoffee',
+                'state',
+                {
+                    name: { de: 'Kaffeebezüge gesamt', en: 'Total coffees' },
+                    type: 'number',
+                    role: 'value',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'statistics.totalFlush',
+                'state',
+                {
+                    name: { de: 'Spülvorgänge gesamt', en: 'Total flushes' },
+                    type: 'number',
+                    role: 'value',
+                    read: true,
+                    write: false,
+                },
+            ],
 
             ['statistics.lastEspresso', 'channel', { name: { de: 'Letzter Espresso', en: 'Last espresso' } }],
             ...LaMarzoccoAdapter.espressoStateDefinitions('statistics.lastEspresso'),
 
             ['statistics.recent', 'channel', { name: { de: 'Letzte Bezüge', en: 'Recent extractions' } }],
-            ['statistics.recent.count', 'state', { name: { de: 'Anzahl gelieferter Bezüge', en: 'Number of returned extractions' }, type: 'number', role: 'value', read: true, write: false }],
-            ['statistics.recent.slotCount', 'state', { name: { de: 'Konfigurierte Anzahl Slots', en: 'Configured slot count' }, type: 'number', role: 'value', read: true, write: false }],
-            ['statistics.recent.json', 'state', { name: { de: 'Letzte Bezüge (JSON)', en: 'Recent extractions (JSON)' }, type: 'string', role: 'json', read: true, write: false }],
-
+            [
+                'statistics.recent.count',
+                'state',
+                {
+                    name: { de: 'Anzahl gelieferter Bezüge', en: 'Number of returned extractions' },
+                    type: 'number',
+                    role: 'value',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'statistics.recent.slotCount',
+                'state',
+                {
+                    name: { de: 'Konfigurierte Anzahl Slots', en: 'Configured slot count' },
+                    type: 'number',
+                    role: 'value',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                'statistics.recent.json',
+                'state',
+                {
+                    name: { de: 'Letzte Bezüge (JSON)', en: 'Recent extractions (JSON)' },
+                    type: 'string',
+                    role: 'json',
+                    read: true,
+                    write: false,
+                },
+            ],
         ];
 
         // The indexed slots depend on the configured maximum, so they are only
@@ -526,9 +921,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
         this.statisticsSlotCount = this.isStatisticsEnabled() ? this.statisticsMaxEntries() : 0;
         for (let slot = 1; slot <= this.statisticsSlotCount; slot += 1) {
             const id = `statistics.recent.${LaMarzoccoAdapter.espressoSlotId(slot)}`;
-            definitions.push([id, 'channel', {
-                name: { de: `Bezug ${slot}`, en: `Extraction ${slot}` },
-            }]);
+            definitions.push([
+                id,
+                'channel',
+                {
+                    name: { de: `Bezug ${slot}`, en: `Extraction ${slot}` },
+                },
+            ]);
             definitions.push(...LaMarzoccoAdapter.espressoStateDefinitions(id));
         }
 
@@ -563,13 +962,79 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
     static espressoStateDefinitions(prefix) {
         return [
-            [`${prefix}.valid`, 'state', { name: { de: 'Gültig', en: 'Valid' }, type: 'boolean', role: 'indicator', read: true, write: false, def: false }],
-            [`${prefix}.time`, 'state', { name: { de: 'Zeitpunkt', en: 'Time' }, type: 'number', role: 'value.time', read: true, write: false }],
-            [`${prefix}.timeIso`, 'state', { name: { de: 'Zeitpunkt (ISO 8601)', en: 'Time (ISO 8601)' }, type: 'string', role: 'text', read: true, write: false }],
-            [`${prefix}.extractionSeconds`, 'state', { name: { de: 'Extraktionsdauer', en: 'Extraction time' }, type: 'number', role: 'value', unit: 's', read: true, write: false }],
-            [`${prefix}.doseMode`, 'state', { name: { de: 'Dosiermodus', en: 'Dose mode' }, type: 'string', role: 'text', read: true, write: false }],
-            [`${prefix}.doseIndex`, 'state', { name: { de: 'Dosierindex', en: 'Dose index' }, type: 'string', role: 'text', read: true, write: false }],
-            [`${prefix}.doseValueNumerator`, 'state', { name: { de: 'Dosierwert', en: 'Dose value' }, type: 'string', role: 'text', read: true, write: false }],
+            [
+                `${prefix}.valid`,
+                'state',
+                {
+                    name: { de: 'Gültig', en: 'Valid' },
+                    type: 'boolean',
+                    role: 'indicator',
+                    read: true,
+                    write: false,
+                    def: false,
+                },
+            ],
+            [
+                `${prefix}.time`,
+                'state',
+                { name: { de: 'Zeitpunkt', en: 'Time' }, type: 'number', role: 'value.time', read: true, write: false },
+            ],
+            [
+                `${prefix}.timeIso`,
+                'state',
+                {
+                    name: { de: 'Zeitpunkt (ISO 8601)', en: 'Time (ISO 8601)' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                `${prefix}.extractionSeconds`,
+                'state',
+                {
+                    name: { de: 'Extraktionsdauer', en: 'Extraction time' },
+                    type: 'number',
+                    role: 'value',
+                    unit: 's',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                `${prefix}.doseMode`,
+                'state',
+                {
+                    name: { de: 'Dosiermodus', en: 'Dose mode' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                `${prefix}.doseIndex`,
+                'state',
+                {
+                    name: { de: 'Dosierindex', en: 'Dose index' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
+            [
+                `${prefix}.doseValueNumerator`,
+                'state',
+                {
+                    name: { de: 'Dosierwert', en: 'Dose value' },
+                    type: 'string',
+                    role: 'text',
+                    read: true,
+                    write: false,
+                },
+            ],
         ];
     }
 
@@ -580,26 +1045,32 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         const configured = String(this.config.serialNumber || '').trim();
-        const coffeeMachines = things.filter((thing) => (
-            isRecord(thing)
-            && (!thing.type || thing.type === 'CoffeeMachine')
-            && String(thing.serialNumber ?? '').trim()
-        ));
+        const coffeeMachines = things.filter(
+            thing =>
+                isRecord(thing) &&
+                (!thing.type || thing.type === 'CoffeeMachine') &&
+                String(thing.serialNumber ?? '').trim(),
+        );
         if (!configured && coffeeMachines.length > 1) {
             // Picking the first entry would be arbitrary: the cloud does not
             // promise an order, so the choice has to be the user's.
             const overview = coffeeMachines
-                .map((thing) => `${String(thing.name || thing.modelCode || 'Maschine')} (…${String(thing.serialNumber).slice(-4)})`)
+                .map(
+                    thing =>
+                        `${String(thing.name || thing.modelCode || 'Maschine')} (…${String(thing.serialNumber).slice(-4)})`,
+                )
                 .join(', ');
-            this.log.warn(`The account holds ${coffeeMachines.length} coffee machines: ${overview}. Configure the desired serial number.`);
+            this.log.warn(
+                `The account holds ${coffeeMachines.length} coffee machines: ${overview}. Configure the desired serial number.`,
+            );
             throw new Error(
-                `Im Konto sind ${coffeeMachines.length} Kaffeemaschinen vorhanden: ${overview}. `
-                + 'Bitte die gewünschte Seriennummer in der Adapterkonfiguration eintragen.',
+                `Im Konto sind ${coffeeMachines.length} Kaffeemaschinen vorhanden: ${overview}. ` +
+                    'Bitte die gewünschte Seriennummer in der Adapterkonfiguration eintragen.',
             );
         }
 
         const selected = configured
-            ? coffeeMachines.find((thing) => String(thing.serialNumber).toLowerCase() === configured.toLowerCase())
+            ? coffeeMachines.find(thing => String(thing.serialNumber).toLowerCase() === configured.toLowerCase())
             : coffeeMachines[0];
 
         if (!selected) {
@@ -610,9 +1081,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         const serialNumber = String(selected.serialNumber).trim();
-        const updates = [
-            this.setStateAsync('device.serialNumber', serialNumber, true),
-        ];
+        const updates = [this.setStateAsync('device.serialNumber', serialNumber, true)];
         const name = String(selected.name || '').trim();
         const model = String(selected.modelName || selected.modelCode || '').trim();
         if (name) {
@@ -622,11 +1091,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
             updates.push(this.setStateAsync('device.model', model, true));
         }
         if (Object.hasOwn(selected, 'connected')) {
-            updates.push(this.setStateAsync(
-                'device.cloudConnected',
-                normalizeBoolean(selected.connected, 'device.connected'),
-                true,
-            ));
+            updates.push(
+                this.setStateAsync(
+                    'device.cloudConnected',
+                    normalizeBoolean(selected.connected, 'device.connected'),
+                    true,
+                ),
+            );
         }
 
         this.serialNumber = serialNumber;
@@ -657,9 +1128,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
         if (this.pollInProgress) {
             if (queueIfBusy) {
-                this.queuedPollClearError = this.pollQueued
-                    ? this.queuedPollClearError && clearError
-                    : clearError;
+                this.queuedPollClearError = this.pollQueued ? this.queuedPollClearError && clearError : clearError;
                 this.pollQueued = true;
             }
             return false;
@@ -694,7 +1163,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
             // expired registration, so fall back to a full re-initialization.
             if (this.consecutivePollFailures >= POLL_FAILURES_BEFORE_REDISCOVERY && !this.stopping) {
                 this.consecutivePollFailures = 0;
-                this.log.warn(`Status polling failed ${POLL_FAILURES_BEFORE_REDISCOVERY} times in a row; running discovery again.`);
+                this.log.warn(
+                    `Status polling failed ${POLL_FAILURES_BEFORE_REDISCOVERY} times in a row; running discovery again.`,
+                );
                 this.scheduleReconnect();
             }
             return false;
@@ -747,8 +1218,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
 
         const absentWidgets = [];
-        if (!coffee) absentWidgets.push('CMCoffeeBoiler');
-        if (!steamLevel && !steamTemperature) absentWidgets.push('CMSteamBoilerLevel/CMSteamBoilerTemperature');
+        if (!coffee) {
+            absentWidgets.push('CMCoffeeBoiler');
+        }
+        if (!steamLevel && !steamTemperature) {
+            absentWidgets.push('CMSteamBoilerLevel/CMSteamBoilerTemperature');
+        }
         if (absentWidgets.length > 0) {
             this.reportPartialDashboard(absentWidgets, widgets, dashboard);
         } else {
@@ -762,27 +1237,25 @@ class LaMarzoccoAdapter extends utils.Adapter {
             throw new Error('Dashboard-Antwort enthält ungültige Kaffeeboiler-Daten.');
         }
 
-        const steam = steamLevel || steamTemperature
-            ? { ...(steamTemperature || {}), ...(steamLevel || {}) }
-            : null;
+        const steam = steamLevel || steamTemperature ? { ...(steamTemperature || {}), ...(steamLevel || {}) } : null;
         const power = machine.mode === 'BrewingMode';
         // null means "not reported in this answer" and leaves the state alone.
-        const steamEnabled = steam && Object.hasOwn(steam, 'enabled')
-            ? normalizeBoolean(steam.enabled, 'steam.enabled')
-            : null;
-        const waterEmpty = noWater && Object.hasOwn(noWater, 'allarm')
-            ? normalizeBoolean(noWater.allarm, 'noWater.allarm')
-            : false;
+        const steamEnabled =
+            steam && Object.hasOwn(steam, 'enabled') ? normalizeBoolean(steam.enabled, 'steam.enabled') : null;
+        const waterEmpty =
+            noWater && Object.hasOwn(noWater, 'allarm') ? normalizeBoolean(noWater.allarm, 'noWater.allarm') : false;
         // Standby settles both questions on its own: a machine that is off is
         // neither heating nor ready, whatever the boilers would have reported.
         const heating = !power
             ? false
-            : (coffee ? coffee.status === 'HeatingUp' || (steamEnabled === true && steam.status === 'HeatingUp') : null);
+            : coffee
+              ? coffee.status === 'HeatingUp' || (steamEnabled === true && steam.status === 'HeatingUp')
+              : null;
         const ready = !power
             ? false
-            : (coffee && steamEnabled !== null
-                ? coffee.status === 'Ready' && (!steamEnabled || steam.status === 'Ready') && !waterEmpty
-                : null);
+            : coffee && steamEnabled !== null
+              ? coffee.status === 'Ready' && (!steamEnabled || steam.status === 'Ready') && !waterEmpty
+              : null;
 
         // The upstream MachineState enum still reports "Brewing", so a finished
         // extraction is detectable without adding a websocket.
@@ -871,11 +1344,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
             updates.push(this.setStateAsync('device.model', model, true));
         }
         if (Object.hasOwn(dashboard, 'connected')) {
-            updates.push(this.setStateAsync(
-                'device.cloudConnected',
-                normalizeBoolean(dashboard.connected, 'dashboard.connected'),
-                true,
-            ));
+            updates.push(
+                this.setStateAsync(
+                    'device.cloudConnected',
+                    normalizeBoolean(dashboard.connected, 'dashboard.connected'),
+                    true,
+                ),
+            );
         }
 
         await Promise.all(updates);
@@ -888,8 +1363,8 @@ class LaMarzoccoAdapter extends utils.Adapter {
             if (!this.machineOfflineReported) {
                 this.machineOfflineReported = true;
                 this.log.info(
-                    'Die Maschine ist derzeit nicht über die Cloud erreichbar; '
-                    + 'die betroffenen Datenpunkte behalten ihre letzten Werte.',
+                    'Die Maschine ist derzeit nicht über die Cloud erreichbar; ' +
+                        'die betroffenen Datenpunkte behalten ihre letzten Werte.',
                 );
             }
             return;
@@ -902,9 +1377,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // serial number, nothing from the account. They are what tells us next
         // time whether the cloud changed its answer or the machine simply rests.
         this.log.info(
-            `Die Cloud liefert derzeit keine Boiler-Daten (${absentWidgets.join(', ')}); `
-            + 'die betroffenen Datenpunkte behalten ihre letzten Werte. '
-            + `Gelieferte Widgets: ${[...widgets.keys()].sort().join(', ') || 'keine'}.`,
+            `Die Cloud liefert derzeit keine Boiler-Daten (${absentWidgets.join(', ')}); ` +
+                'die betroffenen Datenpunkte behalten ihre letzten Werte. ' +
+                `Gelieferte Widgets: ${[...widgets.keys()].sort().join(', ') || 'keine'}.`,
         );
     }
 
@@ -912,8 +1387,8 @@ class LaMarzoccoAdapter extends utils.Adapter {
         if (!this.machineOfflineReported) {
             this.machineOfflineReported = true;
             this.log.info(
-                'Die Maschine ist derzeit nicht über die Cloud erreichbar; die zuletzt bekannten Werte bleiben stehen. '
-                + `Fehlende Daten: ${missingWidgets.join(', ')}.`,
+                'Die Maschine ist derzeit nicht über die Cloud erreichbar; die zuletzt bekannten Werte bleiben stehen. ' +
+                    `Fehlende Daten: ${missingWidgets.join(', ')}.`,
             );
         }
         await Promise.all([
@@ -960,10 +1435,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
     setSteamRestorePending(pending, { waitForPowerOn = false, expectedGeneration = null } = {}) {
         const desired = pending === true;
         const operation = async () => {
-            if (
-                expectedGeneration !== null
-                && this.steamRestoreGeneration !== expectedGeneration
-            ) {
+            if (expectedGeneration !== null && this.steamRestoreGeneration !== expectedGeneration) {
                 return false;
             }
             // Persist first: an espresso mode does not switch steam off until
@@ -986,10 +1458,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
     restoreSteamAfterStandby() {
         if (
-            this.stopping
-            || !this.steamRestorePending
-            || this.modeTransactionsPending > 0
-            || this.steamRestoreAwaitingConfirmation
+            this.stopping ||
+            !this.steamRestorePending ||
+            this.modeTransactionsPending > 0 ||
+            this.steamRestoreAwaitingConfirmation
         ) {
             return Promise.resolve(false);
         }
@@ -1006,10 +1478,10 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 // it. A changed generation means exactly that.
                 const sent = await this.enqueueCommand(async () => {
                     if (
-                        this.stopping
-                        || !this.steamRestorePending
-                        || this.modeTransactionsPending > 0
-                        || this.steamRestoreGeneration !== restoreGeneration
+                        this.stopping ||
+                        !this.steamRestorePending ||
+                        this.modeTransactionsPending > 0 ||
+                        this.steamRestoreGeneration !== restoreGeneration
                     ) {
                         return false;
                     }
@@ -1058,11 +1530,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const run = async () => {
             this.statisticsTimer = null;
             await this.refreshStatistics({ reason: 'schedule' });
-            if (
-                !this.stopping
-                && generation === this.statisticsScheduleGeneration
-                && this.isStatisticsEnabled()
-            ) {
+            if (!this.stopping && generation === this.statisticsScheduleGeneration && this.isStatisticsEnabled()) {
                 this.statisticsTimer = this.setTimeout(() => {
                     void run();
                 }, intervalMs);
@@ -1112,12 +1580,8 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const base = error?.message ? String(error.message) : String(error);
         const details = safeErrorBodyDetails(error?.responseBody);
         const combined = `${base}${details}`;
-        const withoutSerial = this.serialNumber
-            ? combined.split(this.serialNumber).join('<serial>')
-            : combined;
-        return withoutSerial.length > ERROR_TEXT_LIMIT
-            ? `${withoutSerial.slice(0, ERROR_TEXT_LIMIT)}…`
-            : withoutSerial;
+        const withoutSerial = this.serialNumber ? combined.split(this.serialNumber).join('<serial>') : combined;
+        return withoutSerial.length > ERROR_TEXT_LIMIT ? `${withoutSerial.slice(0, ERROR_TEXT_LIMIT)}…` : withoutSerial;
     }
 
     statisticsErrorText(error) {
@@ -1192,8 +1656,8 @@ class LaMarzoccoAdapter extends utils.Adapter {
             }
         };
 
-        const counter = readResult(0, 'Zähler', (output) => parseCoffeeAndFlushCounter(output));
-        const recent = readResult(1, 'Letzte Bezüge', (output) => parseLastCoffees(output, null));
+        const counter = readResult(0, 'Zähler', output => parseCoffeeAndFlushCounter(output));
+        const recent = readResult(1, 'Letzte Bezüge', output => parseLastCoffees(output, null));
 
         await this.applyStatistics({ counter, recent });
         if (this.stopping) {
@@ -1268,7 +1732,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         if (!Number.isFinite(delayMs) || delayMs <= 0) {
             return Promise.resolve(true);
         }
-        return new Promise((resolve) => {
+        return new Promise(resolve => {
             this.notificationGapTimer = this.setTimeout(() => {
                 this.notificationGapTimer = null;
                 resolve(!this.stopping);
@@ -1284,11 +1748,11 @@ class LaMarzoccoAdapter extends utils.Adapter {
             return false;
         }
         const horizon = Date.now() + EXTRACTION_FUTURE_TOLERANCE_MS;
-        const plausible = entries.filter((entry) => entry.time <= horizon);
+        const plausible = entries.filter(entry => entry.time <= horizon);
         if (plausible.length < entries.length) {
             this.log.warn(
-                `${entries.length - plausible.length} Bezug/Bezüge mit einem Zeitstempel weit in der Zukunft `
-                + 'wurden für Benachrichtigungen ignoriert.',
+                `${entries.length - plausible.length} Bezug/Bezüge mit einem Zeitstempel weit in der Zukunft ` +
+                    'wurden für Benachrichtigungen ignoriert.',
             );
         }
         const newest = plausible[0] || null;
@@ -1307,7 +1771,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // Oldest first: progress is persisted after every single message, so a
         // failure in the middle cannot skip the extractions behind it.
         const pending = plausible
-            .filter((entry) => entry.time > this.lastNotifiedExtraction)
+            .filter(entry => entry.time > this.lastNotifiedExtraction)
             .sort((left, right) => left.time - right.time);
         if (pending.length === 0) {
             return false;
@@ -1325,7 +1789,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
             }
             // Only services that need it are slowed down, and only between
             // messages - a single extraction never waits.
-            if (!await this.waitBeforeNotification(messageGapMs(service, index))) {
+            if (!(await this.waitBeforeNotification(messageGapMs(service, index)))) {
                 return false;
             }
             const text = buildMessage(this.config.notificationTemplate, {
@@ -1338,7 +1802,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 totalFlush: counter?.totalFlush,
                 machine,
             });
-            if (!await this.sendNotification(text)) {
+            if (!(await this.sendNotification(text))) {
                 // Stop here; the remaining entries stay unannounced and are
                 // retried on the next statistics run.
                 return false;
@@ -1435,19 +1899,19 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const now = Date.now();
         const values = hasRealShot
             ? {
-                extractionSeconds: seconds.val,
-                time: typeof time?.val === 'number' ? time.val : now,
-                timeIso: typeof timeIso?.val === 'string' ? timeIso.val : new Date(now).toISOString(),
-                doseMode: typeof doseMode?.val === 'string' ? doseMode.val : '',
-                doseIndex: typeof doseIndex?.val === 'string' ? doseIndex.val : '',
-            }
+                  extractionSeconds: seconds.val,
+                  time: typeof time?.val === 'number' ? time.val : now,
+                  timeIso: typeof timeIso?.val === 'string' ? timeIso.val : new Date(now).toISOString(),
+                  doseMode: typeof doseMode?.val === 'string' ? doseMode.val : '',
+                  doseIndex: typeof doseIndex?.val === 'string' ? doseIndex.val : '',
+              }
             : {
-                extractionSeconds: 25.4,
-                time: now,
-                timeIso: new Date(now).toISOString(),
-                doseMode: 'Continuous',
-                doseIndex: 'Continuous',
-            };
+                  extractionSeconds: 25.4,
+                  time: now,
+                  timeIso: new Date(now).toISOString(),
+                  doseMode: 'Continuous',
+                  doseIndex: 'Continuous',
+              };
 
         const text = buildMessage(this.config.notificationTemplate, {
             ...values,
@@ -1486,14 +1950,14 @@ class LaMarzoccoAdapter extends utils.Adapter {
     espressoStateUpdates(prefix, entry) {
         const values = entry
             ? {
-                valid: true,
-                time: entry.time,
-                timeIso: entry.timeIso,
-                extractionSeconds: entry.extractionSeconds,
-                doseMode: entry.doseMode,
-                doseIndex: entry.doseIndex,
-                doseValueNumerator: entry.doseValueNumerator === null ? '' : entry.doseValueNumerator,
-            }
+                  valid: true,
+                  time: entry.time,
+                  timeIso: entry.timeIso,
+                  extractionSeconds: entry.extractionSeconds,
+                  doseMode: entry.doseMode,
+                  doseIndex: entry.doseIndex,
+                  doseValueNumerator: entry.doseValueNumerator === null ? '' : entry.doseValueNumerator,
+              }
             : EMPTY_ESPRESSO_FIELDS;
         return Object.entries(values).map(([key, value]) => this.setStateAsync(`${prefix}.${key}`, value, true));
     }
@@ -1558,7 +2022,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     return;
                 }
                 if (!this.isStatisticsEnabled()) {
-                    this.log.warn('Ignoring commands.refreshStatistics: statistics are disabled in the adapter configuration.');
+                    this.log.warn(
+                        'Ignoring commands.refreshStatistics: statistics are disabled in the adapter configuration.',
+                    );
                     return;
                 }
                 if (!this.client || !this.serialNumber) {
@@ -1576,8 +2042,14 @@ class LaMarzoccoAdapter extends utils.Adapter {
                     return;
                 }
                 if (!this.readBooleanConfig('notificationsEnabled')) {
-                    this.log.warn('Ignoring commands.testNotification: notifications are disabled in the adapter configuration.');
-                    await this.setStateAsync('notifications.lastError', 'Benachrichtigungen sind in der Adapterkonfiguration nicht aktiviert.', true);
+                    this.log.warn(
+                        'Ignoring commands.testNotification: notifications are disabled in the adapter configuration.',
+                    );
+                    await this.setStateAsync(
+                        'notifications.lastError',
+                        'Benachrichtigungen sind in der Adapterkonfiguration nicht aktiviert.',
+                        true,
+                    );
                     return;
                 }
                 await this.sendTestNotification();
@@ -1592,7 +2064,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 }
                 if (!this.client || !this.serialNumber) {
                     this.log.warn(`Ignoring ${localId}: there is no cloud connection yet.`);
-                    await this.setError(`Befehl ${localId} verworfen: Es besteht noch keine Verbindung zur La-Marzocco-Cloud.`);
+                    await this.setError(
+                        `Befehl ${localId} verworfen: Es besteht noch keine Verbindung zur La-Marzocco-Cloud.`,
+                    );
                     return;
                 }
                 await this.activateMode(localId === 'commands.modeEspresso' ? 'espresso' : 'cappuccino');
@@ -1601,7 +2075,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
             if (!this.client || !this.serialNumber) {
                 this.log.warn(`Ignoring ${localId}: there is no cloud connection yet.`);
-                await this.setError(`Befehl ${localId} verworfen: Es besteht noch keine Verbindung zur La-Marzocco-Cloud.`);
+                await this.setError(
+                    `Befehl ${localId} verworfen: Es besteht noch keine Verbindung zur La-Marzocco-Cloud.`,
+                );
                 return;
             }
             if (localId === 'control.power') {
@@ -1645,7 +2121,11 @@ class LaMarzoccoAdapter extends utils.Adapter {
             // Without this a command sent to a machine that is off at its main
             // switch would read as success until the next interval.
             this.pendingCommand = { control, desired, sentAt: Date.now() };
-            await this.setStateAsync('commands.lastResult', `${control}=${desired}: angenommen, Bestätigung steht aus`, true);
+            await this.setStateAsync(
+                'commands.lastResult',
+                `${control}=${desired}: angenommen, Bestätigung steht aus`,
+                true,
+            );
             if (!this.stopping) {
                 this.scheduleCommandRefresh();
             }
@@ -1687,8 +2167,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
             return;
         }
         this.pendingCommand = null;
-        const message = `Befehl ${pending.control}=${pending.desired} wurde von der Cloud angenommen, `
-            + 'aber von der Maschine nicht ausgeführt. Ist sie am Hauptschalter eingeschaltet und im Netz?';
+        const message =
+            `Befehl ${pending.control}=${pending.desired} wurde von der Cloud angenommen, ` +
+            'aber von der Maschine nicht ausgeführt. Ist sie am Hauptschalter eingeschaltet und im Netz?';
         this.log.warn(message);
         await Promise.all([
             this.setStateAsync('commands.lastResult', `${pending.control}=${pending.desired}: nicht ausgeführt`, true),
@@ -1724,20 +2205,23 @@ class LaMarzoccoAdapter extends utils.Adapter {
         }
         const token = String(this.config.apiToken || '');
         if (token.length < 24) {
-            throw new HttpConfigurationError('HTTP-Steuerung ist aktiviert, aber das API-Token ist kürzer als 24 Zeichen.');
+            throw new HttpConfigurationError(
+                'HTTP-Steuerung ist aktiviert, aber das API-Token ist kürzer als 24 Zeichen.',
+            );
         }
 
         const bind = normalizeHttpBind(this.config.httpBind);
         const configuredPort = this.config.httpPort;
-        const port = configuredPort === undefined || configuredPort === null || configuredPort === ''
-            ? 32123
-            : Number(configuredPort);
+        const port =
+            configuredPort === undefined || configuredPort === null || configuredPort === ''
+                ? 32123
+                : Number(configuredPort);
         if (!Number.isInteger(port) || port < 1024 || port > 65535) {
             throw new HttpConfigurationError('Der HTTP-Port muss eine ganze Zahl zwischen 1024 und 65535 sein.');
         }
 
         const server = http.createServer((request, response) => {
-            void this.handleHttpRequest(request, response).catch((error) => {
+            void this.handleHttpRequest(request, response).catch(error => {
                 this.log.error(`Unhandled HTTP API request error: ${this.sanitizeErrorText(error)}`);
                 if (!response.headersSent && !response.writableEnded) {
                     response.statusCode = 500;
@@ -1752,7 +2236,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         server.headersTimeout = Math.min(10_000, HTTP_REQUEST_TIMEOUT_MS);
         server.keepAliveTimeout = 5_000;
         this.httpServer = server;
-        server.on('error', (error) => {
+        server.on('error', error => {
             this.log.error(`HTTP API error: ${error.message}`);
         });
 
@@ -1778,7 +2262,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
             try {
                 await this.setStateAsync('info.httpApiUrl', '', true);
             } catch (stateError) {
-                this.log.warn(`Could not clear info.httpApiUrl after HTTP startup failed: ${this.sanitizeErrorText(stateError)}`);
+                this.log.warn(
+                    `Could not clear info.httpApiUrl after HTTP startup failed: ${this.sanitizeErrorText(stateError)}`,
+                );
             }
             throw error;
         }
@@ -1798,14 +2284,17 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
         const operation = Promise.resolve()
             .then(() => this.startHttpApi())
-            .then((started) => {
+            .then(started => {
                 if (started) {
                     this.clearHttpRetryTimer();
                 }
                 return started;
             })
-            .catch(async (error) => {
-                await this.handleError(error, 'HTTP-API konnte nicht gestartet werden', { setDisconnected: false, source: 'http' });
+            .catch(async error => {
+                await this.handleError(error, 'HTTP-API konnte nicht gestartet werden', {
+                    setDisconnected: false,
+                    source: 'http',
+                });
                 if (!this.stopping && !(error instanceof HttpConfigurationError)) {
                     this.scheduleHttpRetry();
                 }
@@ -1842,12 +2331,42 @@ class LaMarzoccoAdapter extends utils.Adapter {
         // One route table: the method is part of the contract, so a switching
         // endpoint can never be triggered by a GET or a prefetching HEAD.
         return {
-            '/api/power/on': { method: 'POST', control: true, run: () => this.executeControlCommand('power', true), body: { power: true } },
-            '/api/power/off': { method: 'POST', control: true, run: () => this.executeControlCommand('power', false), body: { power: false } },
-            '/api/steam/on': { method: 'POST', control: true, run: () => this.executeControlCommand('steam', true), body: { steam: true } },
-            '/api/steam/off': { method: 'POST', control: true, run: () => this.executeControlCommand('steam', false), body: { steam: false } },
-            '/api/mode/espresso': { method: 'POST', control: true, run: () => this.activateMode('espresso'), body: { mode: 'espresso', power: true, steam: false } },
-            '/api/mode/cappuccino': { method: 'POST', control: true, run: () => this.activateMode('cappuccino'), body: { mode: 'cappuccino', power: true, steam: true } },
+            '/api/power/on': {
+                method: 'POST',
+                control: true,
+                run: () => this.executeControlCommand('power', true),
+                body: { power: true },
+            },
+            '/api/power/off': {
+                method: 'POST',
+                control: true,
+                run: () => this.executeControlCommand('power', false),
+                body: { power: false },
+            },
+            '/api/steam/on': {
+                method: 'POST',
+                control: true,
+                run: () => this.executeControlCommand('steam', true),
+                body: { steam: true },
+            },
+            '/api/steam/off': {
+                method: 'POST',
+                control: true,
+                run: () => this.executeControlCommand('steam', false),
+                body: { steam: false },
+            },
+            '/api/mode/espresso': {
+                method: 'POST',
+                control: true,
+                run: () => this.activateMode('espresso'),
+                body: { mode: 'espresso', power: true, steam: false },
+            },
+            '/api/mode/cappuccino': {
+                method: 'POST',
+                control: true,
+                run: () => this.activateMode('cappuccino'),
+                body: { mode: 'cappuccino', power: true, steam: true },
+            },
             '/api/status': { method: 'GET', run: () => this.readStatusPayload() },
         };
     }
@@ -1878,9 +2397,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         const expected = String(this.config.apiToken || '');
         const suppliedHash = crypto.createHash('sha256').update(supplied).digest();
         const expectedHash = crypto.createHash('sha256').update(expected).digest();
-        return supplied.length > 0
-            && expected.length > 0
-            && crypto.timingSafeEqual(suppliedHash, expectedHash);
+        return supplied.length > 0 && expected.length > 0 && crypto.timingSafeEqual(suppliedHash, expectedHash);
     }
 
     async handleHttpRequest(request, response) {
@@ -1903,11 +2420,9 @@ class LaMarzoccoAdapter extends utils.Adapter {
             }
             const contentLength = request.headers?.['content-length'];
             const hasTransferEncoding = request.headers?.['transfer-encoding'] !== undefined;
-            const hasRequestBody = hasTransferEncoding
-                || (
-                    contentLength !== undefined
-                    && (!/^\d+$/.test(String(contentLength)) || Number(contentLength) > 0)
-                );
+            const hasRequestBody =
+                hasTransferEncoding ||
+                (contentLength !== undefined && (!/^\d+$/.test(String(contentLength)) || Number(contentLength) > 0));
             if (hasRequestBody) {
                 // Start draining immediately even when authentication or route
                 // validation rejects the request first. Closing the connection
@@ -1998,13 +2513,17 @@ class LaMarzoccoAdapter extends utils.Adapter {
             try {
                 await this.setConnectionState(false);
             } catch (stateError) {
-                this.log.warn(`Could not update info.connection while handling an error: ${this.sanitizeErrorText(stateError)}`);
+                this.log.warn(
+                    `Could not update info.connection while handling an error: ${this.sanitizeErrorText(stateError)}`,
+                );
             }
         }
         try {
             await this.setError(message, source);
         } catch (stateError) {
-            this.log.warn(`Could not update info.lastError while handling an error: ${this.sanitizeErrorText(stateError)}`);
+            this.log.warn(
+                `Could not update info.lastError while handling an error: ${this.sanitizeErrorText(stateError)}`,
+            );
         }
     }
 
@@ -2015,7 +2534,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
         if (this.httpServer === server) {
             this.httpServer = null;
         }
-        return new Promise((resolve) => {
+        return new Promise(resolve => {
             let settled = false;
             const finish = () => {
                 if (!settled) {
@@ -2078,13 +2597,15 @@ class LaMarzoccoAdapter extends utils.Adapter {
 
             const server = this.httpServer;
             const closeServer = this.closeHttpServerInstance(server);
-            const closeState = Promise.resolve(this.setConnectionState(false)).catch((error) => {
+            const closeState = Promise.resolve(this.setConnectionState(false)).catch(error => {
                 this.log.warn(`Could not mark the connection closed during shutdown: ${this.sanitizeErrorText(error)}`);
             });
             const clearHttpUrl = this.objectsReady
-                ? Promise.resolve(this.setStateAsync('info.httpApiUrl', '', true)).catch((error) => {
-                    this.log.warn(`Could not clear info.httpApiUrl during shutdown: ${this.sanitizeErrorText(error)}`);
-                })
+                ? Promise.resolve(this.setStateAsync('info.httpApiUrl', '', true)).catch(error => {
+                      this.log.warn(
+                          `Could not clear info.httpApiUrl during shutdown: ${this.sanitizeErrorText(error)}`,
+                      );
+                  })
                 : Promise.resolve();
             // Adapter#setTimeout deliberately refuses new timers once ioBroker
             // begins shutdown. The deadline itself therefore uses Node's timer,
@@ -2101,7 +2622,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
 }
 
 if (require.main !== module) {
-    module.exports = (options) => new LaMarzoccoAdapter(options);
+    module.exports = options => new LaMarzoccoAdapter(options);
 } else {
     new LaMarzoccoAdapter();
 }

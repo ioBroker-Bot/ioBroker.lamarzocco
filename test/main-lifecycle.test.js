@@ -25,10 +25,10 @@ class MockAdapter extends EventEmitter {
         this.timeouts = [];
         this.logMessages = { debug: [], error: [], info: [], warn: [] };
         this.log = {
-            debug: (message) => this.logMessages.debug.push(message),
-            error: (message) => this.logMessages.error.push(message),
-            info: (message) => this.logMessages.info.push(message),
-            warn: (message) => this.logMessages.warn.push(message),
+            debug: message => this.logMessages.debug.push(message),
+            error: message => this.logMessages.error.push(message),
+            info: message => this.logMessages.info.push(message),
+            warn: message => this.logMessages.warn.push(message),
         };
     }
 
@@ -198,7 +198,15 @@ test('every state is written only after its object exists', async () => {
         async registerClientIfNeeded() {},
         async ensureAccessToken() {},
         async listThings() {
-            return [{ connected: true, modelCode: 'MICRA', name: 'Kitchen Micra', serialNumber: 'MR123456', type: 'CoffeeMachine' }];
+            return [
+                {
+                    connected: true,
+                    modelCode: 'MICRA',
+                    name: 'Kitchen Micra',
+                    serialNumber: 'MR123456',
+                    type: 'CoffeeMachine',
+                },
+            ];
         },
         async getDashboard() {
             return validDashboard();
@@ -256,7 +264,7 @@ test('repeated poll failures fall back to a full re-initialization', async () =>
     assert.equal(dashboardCalls - callsBefore, 5);
     assert.ok(adapter.reconnectTimer, 'the fifth consecutive failure repeats discovery');
     assert.equal(adapter.consecutivePollFailures, 0, 'the counter restarts after a retry was scheduled');
-    assert.ok(adapter.logMessages.warn.some((message) => /failed 5 times in a row/.test(message)));
+    assert.ok(adapter.logMessages.warn.some(message => /failed 5 times in a row/.test(message)));
 });
 
 test('a control write without a connection is reported instead of silently dropped', async () => {
@@ -267,7 +275,7 @@ test('a control write without a connection is reported instead of silently dropp
 
     assert.equal(adapter.client, null);
     assert.match(adapter.states.get('info.lastError').val, /keine Verbindung/);
-    assert.ok(adapter.logMessages.warn.some((message) => /control\.power/.test(message)));
+    assert.ok(adapter.logMessages.warn.some(message => /control\.power/.test(message)));
 });
 
 test('an HTTP API failure does not mark the cloud connection as broken', async () => {
@@ -334,7 +342,7 @@ test('the published HTTP API URL is reachable instead of a wildcard address', as
         server.listening = true;
         callback();
     };
-    server.close = (callback) => {
+    server.close = callback => {
         server.listening = false;
         callback?.();
     };
@@ -350,7 +358,7 @@ test('the published HTTP API URL is reachable instead of a wildcard address', as
         assert.match(url, /^http:\/\/.+\/api$/);
         assert.doesNotThrow(() => new URL(url));
     } finally {
-        await new Promise((resolve) => adapter.onUnload(resolve));
+        await new Promise(resolve => adapter.onUnload(resolve));
         http.createServer = originalCreateServer;
     }
 });
@@ -395,7 +403,7 @@ async function waitFor(predicate, description) {
         if (predicate()) {
             return;
         }
-        await new Promise((resolve) => setImmediate(resolve));
+        await new Promise(resolve => setImmediate(resolve));
     }
     assert.fail(`Timed out waiting for ${description}.`);
 }
@@ -411,13 +419,15 @@ test('onReady retries a transient initialization failure and reconnects', async 
         },
         async ensureAccessToken() {},
         async listThings() {
-            return [{
-                connected: true,
-                modelCode: 'MICRA',
-                name: 'Kitchen Micra',
-                serialNumber: 'MR123456',
-                type: 'CoffeeMachine',
-            }];
+            return [
+                {
+                    connected: true,
+                    modelCode: 'MICRA',
+                    name: 'Kitchen Micra',
+                    serialNumber: 'MR123456',
+                    type: 'CoffeeMachine',
+                },
+            ];
         },
         async getDashboard() {
             return validDashboard();
@@ -467,7 +477,7 @@ test('a first object creation failure is logged without writing an unknown error
     assert.equal(adapter.objectsReady, false);
     assert.equal(clientsCreated, 0, 'cloud initialization must not start');
     assert.equal(adapter.states.has('info.lastError'), false, 'the object is not known to exist');
-    assert.ok(adapter.logMessages.error.some((message) => /objects database unavailable/.test(message)));
+    assert.ok(adapter.logMessages.error.some(message => /objects database unavailable/.test(message)));
     assert.ok(adapter.reconnectTimer, 'object creation itself is retried');
 });
 
@@ -501,7 +511,10 @@ test('a full initialization retry rebuilds objects before entering the cloud', a
     await adapter.onReady();
 
     assert.equal(adapter.objectsReady, false);
-    assert.equal(phases.some((entry) => entry.phase === 'cloud'), false);
+    assert.equal(
+        phases.some(entry => entry.phase === 'cloud'),
+        false,
+    );
     const retry = adapter.reconnectTimer;
     assert.ok(retry);
     retry.callback();
@@ -510,7 +523,7 @@ test('a full initialization retry rebuilds objects before entering the cloud', a
         'the complete initialization retry',
     );
 
-    const cloudPhase = phases.find((entry) => entry.phase === 'cloud');
+    const cloudPhase = phases.find(entry => entry.phase === 'cloud');
     assert.equal(cloudPhase.objectsReady, true);
     assert.equal(adapter.objectsReady, true);
     assert.ok(adapter.objects.has('status.machineStatus'));
@@ -519,7 +532,7 @@ test('a full initialization retry rebuilds objects before entering the cloud', a
 
 test('parallel initialization callers share the complete startup attempt', async () => {
     let releaseFirstObject;
-    const firstObjectGate = new Promise((resolve) => {
+    const firstObjectGate = new Promise(resolve => {
         releaseFirstObject = resolve;
     });
     let registrations = 0;
@@ -571,8 +584,11 @@ test('parallel initialization failures arm only one retry timer', async () => {
     await Promise.all([first, second]);
 
     assert.equal(registrationAttempts, 1);
-    assert.equal(adapter.timeouts.filter((timer) => !timer.cleared).length, 1);
-    assert.equal(adapter.reconnectTimer, adapter.timeouts.find((timer) => !timer.cleared));
+    assert.equal(adapter.timeouts.filter(timer => !timer.cleared).length, 1);
+    assert.equal(
+        adapter.reconnectTimer,
+        adapter.timeouts.find(timer => !timer.cleared),
+    );
 });
 
 test('object creation retries even before credentials have been configured', async () => {
@@ -604,9 +620,9 @@ test('unload cancels an object retry and prevents a later cloud start', async ()
     const retry = adapter.reconnectTimer;
     assert.ok(retry);
 
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     retry.callback();
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
 
     assert.equal(retry.cleared, true);
     assert.equal(adapter.reconnectTimer, null);
@@ -625,10 +641,7 @@ test('discoverMachine rejects account entries without a usable serial number', a
         },
     };
 
-    await assert.rejects(
-        adapter.discoverMachine(),
-        /gültiger Seriennummer/,
-    );
+    await assert.rejects(adapter.discoverMachine(), /gültiger Seriennummer/);
     assert.equal(adapter.serialNumber, null);
 });
 
@@ -692,7 +705,7 @@ test('a failed command keeps its diagnostic error after the recovery poll', asyn
 
 test('overlapping polls queue exactly one follow-up poll', async () => {
     let releaseFirstPoll;
-    const firstPoll = new Promise((resolve) => {
+    const firstPoll = new Promise(resolve => {
         releaseFirstPoll = resolve;
     });
     let dashboardCalls = 0;
@@ -716,10 +729,7 @@ test('overlapping polls queue exactly one follow-up poll', async () => {
 
     releaseFirstPoll(validDashboard());
     assert.equal(await activePoll, true);
-    await waitFor(
-        () => dashboardCalls === 2 && !adapter.pollInProgress,
-        'queued dashboard request',
-    );
+    await waitFor(() => dashboardCalls === 2 && !adapter.pollInProgress, 'queued dashboard request');
 
     assert.equal(dashboardCalls, 2);
     assert.equal(adapter.pollQueued, false);
@@ -727,7 +737,7 @@ test('overlapping polls queue exactly one follow-up poll', async () => {
 
 test('control commands are serialized so the last write wins locally', async () => {
     let releaseFirstCommand;
-    const firstCommand = new Promise((resolve) => {
+    const firstCommand = new Promise(resolve => {
         releaseFirstCommand = resolve;
     });
     const commands = [];
@@ -745,13 +755,19 @@ test('control commands are serialized so the last write wins locally', async () 
     const turnOn = adapter.onStateChange('lamarzocco.0.control.power', { ack: false, val: true });
     await waitFor(() => commands.length === 1, 'first power command');
     const turnOff = adapter.onStateChange('lamarzocco.0.control.power', { ack: false, val: false });
-    await new Promise((resolve) => setImmediate(resolve));
-    assert.deepEqual(commands.map((command) => command.desired), [true]);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(
+        commands.map(command => command.desired),
+        [true],
+    );
 
     releaseFirstCommand();
     await Promise.all([turnOn, turnOff]);
 
-    assert.deepEqual(commands.map((command) => command.desired), [true, false]);
+    assert.deepEqual(
+        commands.map(command => command.desired),
+        [true, false],
+    );
     assert.equal(adapter.pendingCommand.desired, false, 'the later command is the one awaiting confirmation');
 });
 
@@ -766,7 +782,7 @@ test('onUnload clears all timers and marks the connection as closed', async () =
     const pollTimer = adapter.pollTimer;
     const commandRefreshTimer = adapter.commandRefreshTimer;
     const reconnectTimer = adapter.reconnectTimer;
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
 
     assert.equal(adapter.states.get('info.connection').val, false);
     assert.equal(adapter.pollTimer, null);
@@ -817,12 +833,12 @@ test('an ioBroker state failure cannot escape the polling recovery path', async 
     assert.equal(await adapter.pollDashboard(), false);
 
     assert.ok(adapter.reconnectTimer, 'the rediscovery threshold is still evaluated');
-    assert.ok(adapter.logMessages.warn.some((message) => /states database unavailable/.test(message)));
+    assert.ok(adapter.logMessages.warn.some(message => /states database unavailable/.test(message)));
 });
 
 test('unload stops startup after an in-flight object write returns', async () => {
     let releaseObject;
-    const objectGate = new Promise((resolve) => {
+    const objectGate = new Promise(resolve => {
         releaseObject = resolve;
     });
     let cloudStarts = 0;
@@ -843,7 +859,7 @@ test('unload stops startup after an in-flight object write returns', async () =>
 
     const ready = adapter.onReady();
     await waitFor(() => objectWrites === 1, 'the first object write');
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     releaseObject();
     await ready;
 
@@ -855,7 +871,7 @@ test('unload stops startup after an in-flight object write returns', async () =>
 
 test('unload during the initial dashboard poll cannot start later services', async () => {
     let releaseDashboard;
-    const dashboardGate = new Promise((resolve) => {
+    const dashboardGate = new Promise(resolve => {
         releaseDashboard = resolve;
     });
     let dashboardStarted = false;
@@ -875,7 +891,7 @@ test('unload during the initial dashboard poll cannot start later services', asy
 
     const ready = adapter.onReady();
     await waitFor(() => dashboardStarted, 'the initial dashboard poll');
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     releaseDashboard();
     await ready;
 
@@ -886,7 +902,7 @@ test('unload during the initial dashboard poll cannot start later services', asy
 
 test('a cloud command completing after unload writes no state and arms no refresh timer', async () => {
     let releaseCommand;
-    const commandGate = new Promise((resolve) => {
+    const commandGate = new Promise(resolve => {
         releaseCommand = resolve;
     });
     let commandStarted = false;
@@ -903,13 +919,19 @@ test('a cloud command completing after unload writes no state and arms no refres
 
     const command = adapter.executeControlCommand('power', true);
     await waitFor(() => commandStarted, 'the in-flight power command');
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     releaseCommand();
 
     await assert.rejects(command, /Adapter wird beendet/);
-    assert.equal(adapter.stateWrites.some((entry) => entry.id === 'control.power'), false);
+    assert.equal(
+        adapter.stateWrites.some(entry => entry.id === 'control.power'),
+        false,
+    );
     assert.equal(adapter.commandRefreshTimer, null);
-    assert.equal(adapter.timeouts.some((timer) => timer.delay === 2_500 && !timer.cleared), false);
+    assert.equal(
+        adapter.timeouts.some(timer => timer.delay === 2_500 && !timer.cleared),
+        false,
+    );
 });
 
 test('unload closes HTTP and has a native deadline when the state database hangs', async () => {
@@ -940,7 +962,7 @@ test('unload closes HTTP and has a native deadline when the state database hangs
         };
         return deadline;
     };
-    globalThis.clearTimeout = (handle) => {
+    globalThis.clearTimeout = handle => {
         handle.cleared = true;
     };
 
@@ -948,11 +970,14 @@ test('unload closes HTTP and has a native deadline when the state database hangs
         adapter.onUnload(() => {
             callbacks += 1;
         });
-        await new Promise((resolve) => setImmediate(resolve));
+        await new Promise(resolve => setImmediate(resolve));
 
         assert.equal(server.closed, true, 'HTTP closes independently of the state write');
         assert.equal(deadline.delay, 2_000);
-        assert.equal(adapter.timeouts.some((timer) => timer.delay === 2_000), false);
+        assert.equal(
+            adapter.timeouts.some(timer => timer.delay === 2_000),
+            false,
+        );
         assert.equal(callbacks, 0);
         deadline.callback();
         deadline.callback();
@@ -985,14 +1010,17 @@ test('/api/status only reports states whose value is the boolean true', async ()
         },
     };
 
-    await adapter.handleHttpRequest({
-        method: 'GET',
-        headers: {
-            authorization: `Bearer ${token}`,
-            host: 'localhost',
+    await adapter.handleHttpRequest(
+        {
+            method: 'GET',
+            headers: {
+                authorization: `Bearer ${token}`,
+                host: 'localhost',
+            },
+            url: '/api/status',
         },
-        url: '/api/status',
-    }, response);
+        response,
+    );
 
     assert.equal(response.statusCode, 200);
     assert.deepEqual(JSON.parse(response.body), {
@@ -1030,10 +1058,7 @@ test('startHttpApi discards a server that fails to listen', async () => {
     http.createServer = () => server;
 
     try {
-        await assert.rejects(
-            adapter.startHttpApi(),
-            /address already in use/,
-        );
+        await assert.rejects(adapter.startHttpApi(), /address already in use/);
     } finally {
         http.createServer = originalCreateServer;
     }
@@ -1068,8 +1093,19 @@ function statisticsClient(overrides = {}) {
             calls.recent += 1;
             return {
                 lastCoffees: [
-                    { time: STATS_TIME - 60_000, extractionSeconds: 31, doseMode: 'Continuous', doseIndex: 'Continuous' },
-                    { time: STATS_TIME, extractionSeconds: 38, doseMode: 'Continuous', doseIndex: 'Continuous', doseValueNumerator: null },
+                    {
+                        time: STATS_TIME - 60_000,
+                        extractionSeconds: 31,
+                        doseMode: 'Continuous',
+                        doseIndex: 'Continuous',
+                    },
+                    {
+                        time: STATS_TIME,
+                        extractionSeconds: 38,
+                        doseMode: 'Continuous',
+                        doseIndex: 'Continuous',
+                        doseValueNumerator: null,
+                    },
                 ],
             };
         },
@@ -1100,7 +1136,7 @@ test('disabled statistics never reach the statistics endpoints', async () => {
     assert.equal(adapter.statisticsTimer, null, 'no statistics timer is armed');
     assert.equal(adapter.states.get('info.connection').val, true, 'the machine still works normally');
     assert.equal(adapter.states.get('commands.refreshStatistics').val, false);
-    assert.ok(adapter.logMessages.warn.some((message) => /statistics are disabled/.test(message)));
+    assert.ok(adapter.logMessages.warn.some(message => /statistics are disabled/.test(message)));
 });
 
 test('enabled statistics fetch once on startup and publish the parsed values', async () => {
@@ -1128,7 +1164,12 @@ test('enabled statistics fetch once on startup and publish the parsed values', a
     const recent = JSON.parse(adapter.states.get('statistics.recent.json').val);
     assert.equal(recent.length, 2);
     assert.deepEqual(Object.keys(recent[0]).sort(), [
-        'doseIndex', 'doseMode', 'doseValueNumerator', 'extractionSeconds', 'time', 'timeIso',
+        'doseIndex',
+        'doseMode',
+        'doseValueNumerator',
+        'extractionSeconds',
+        'time',
+        'timeIso',
     ]);
     assert.equal(recent[0].time, STATS_TIME, 'newest first');
 });
@@ -1231,7 +1272,7 @@ test('concurrent refreshes never run two cloud rounds in parallel', async () => 
     let concurrent = 0;
     let maximumConcurrent = 0;
     let release = null;
-    const gate = new Promise((resolve) => {
+    const gate = new Promise(resolve => {
         release = resolve;
     });
     const client = statisticsClient({
@@ -1268,7 +1309,7 @@ test('the manual refresh button resets itself and triggers exactly one run', asy
     await adapter.onStateChange(`${adapter.namespace}.commands.refreshStatistics`, { val: true, ack: false });
 
     assert.equal(client.calls.counter, before + 1);
-    const write = adapter.stateWrites.filter((entry) => entry.id === 'commands.refreshStatistics').pop();
+    const write = adapter.stateWrites.filter(entry => entry.id === 'commands.refreshStatistics').pop();
     assert.deepEqual(write, { id: 'commands.refreshStatistics', val: false, ack: true });
 
     // A written false must not trigger another cloud round.
@@ -1282,13 +1323,15 @@ test('a finished extraction schedules a post-brew refresh that onUnload clears',
     await adapter.onReady();
     const before = client.calls.counter;
 
-    await adapter.applyDashboard(validDashboard({
-        widgets: [
-            { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'Brewing' } },
-            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready', targetTemperature: 93 } },
-            { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready', targetLevel: 'Level2' } },
-        ],
-    }));
+    await adapter.applyDashboard(
+        validDashboard({
+            widgets: [
+                { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'Brewing' } },
+                { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready', targetTemperature: 93 } },
+                { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready', targetLevel: 'Level2' } },
+            ],
+        }),
+    );
     assert.equal(adapter.postBrewTimer, null, 'still brewing, nothing scheduled yet');
 
     await adapter.applyDashboard(validDashboard());
@@ -1297,18 +1340,20 @@ test('a finished extraction schedules a post-brew refresh that onUnload clears',
     await adapter.postBrewTimer.callback();
     await waitFor(() => client.calls.counter > before, 'the post-brew refresh to run');
 
-    await adapter.applyDashboard(validDashboard({
-        widgets: [
-            { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'Brewing' } },
-            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready', targetTemperature: 93 } },
-            { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready', targetLevel: 'Level2' } },
-        ],
-    }));
+    await adapter.applyDashboard(
+        validDashboard({
+            widgets: [
+                { code: 'CMMachineStatus', output: { mode: 'BrewingMode', status: 'Brewing' } },
+                { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'Ready', targetTemperature: 93 } },
+                { code: 'CMSteamBoilerLevel', output: { enabled: true, status: 'Ready', targetLevel: 'Level2' } },
+            ],
+        }),
+    );
     await adapter.applyDashboard(validDashboard());
     const pending = adapter.postBrewTimer;
     assert.ok(pending);
 
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     assert.equal(adapter.statisticsTimer, null);
     assert.equal(adapter.postBrewTimer, null);
     assert.equal(pending.cleared, true, 'the post-brew timer is cleared on unload');
@@ -1328,7 +1373,7 @@ test('the statistics timer is recursive and stops after unload', async () => {
     await waitFor(() => adapter.statisticsTimer !== null, 'the next run to be armed again');
 
     const armed = adapter.statisticsTimer;
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     assert.equal(armed.cleared, true);
     assert.equal(adapter.statisticsTimer, null);
 
@@ -1339,7 +1384,7 @@ test('the statistics timer is recursive and stops after unload', async () => {
 
 test('an in-flight statistics round performs no follow-up writes after unload', async () => {
     let releaseRequests;
-    const requestGate = new Promise((resolve) => {
+    const requestGate = new Promise(resolve => {
         releaseRequests = resolve;
     });
     let counterStarted = false;
@@ -1364,7 +1409,7 @@ test('an in-flight statistics round performs no follow-up writes after unload', 
 
     const refresh = adapter.refreshStatistics({ reason: 'manual' });
     await waitFor(() => counterStarted && recentStarted, 'both statistics requests');
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     const writesAfterUnload = adapter.stateWrites.length;
     releaseRequests();
 
@@ -1378,7 +1423,7 @@ test('unload during statistics availability writes prevents recent data and noti
     await adapter.ensureObjects();
     adapter.lastNotifiedExtraction = STATS_TIME - 120_000;
     let releaseAvailability;
-    const availabilityGate = new Promise((resolve) => {
+    const availabilityGate = new Promise(resolve => {
         releaseAvailability = resolve;
     });
     let availabilityStarted = false;
@@ -1395,26 +1440,31 @@ test('unload during statistics availability writes prevents recent data and noti
         notifications += 1;
         return true;
     };
-    const recent = [{
-        time: STATS_TIME,
-        timeIso: new Date(STATS_TIME).toISOString(),
-        extractionSeconds: 38,
-        doseMode: 'Continuous',
-        doseIndex: 'Continuous',
-        doseValueNumerator: null,
-    }];
+    const recent = [
+        {
+            time: STATS_TIME,
+            timeIso: new Date(STATS_TIME).toISOString(),
+            extractionSeconds: 38,
+            doseMode: 'Continuous',
+            doseIndex: 'Continuous',
+            doseValueNumerator: null,
+        },
+    ];
 
     const apply = adapter.applyStatistics({
         counter: { totalCoffee: 440, totalFlush: 437 },
         recent,
     });
     await waitFor(() => availabilityStarted, 'the availability state write');
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     releaseAvailability();
 
     assert.equal(await apply, false);
     assert.equal(notifications, 0);
-    assert.equal(adapter.stateWrites.some((entry) => entry.id === 'statistics.recent.count'), false);
+    assert.equal(
+        adapter.stateWrites.some(entry => entry.id === 'statistics.recent.count'),
+        false,
+    );
 });
 
 test('unload during the statistics error-state write prevents a later update timestamp', async () => {
@@ -1425,7 +1475,7 @@ test('unload during the statistics error-state write prevents a later update tim
     await adapter.ensureObjects();
     adapter.stateWrites.length = 0;
     let releaseLastError;
-    const lastErrorGate = new Promise((resolve) => {
+    const lastErrorGate = new Promise(resolve => {
         releaseLastError = resolve;
     });
     let lastErrorStarted = false;
@@ -1440,16 +1490,19 @@ test('unload during the statistics error-state write prevents a later update tim
 
     const refresh = adapter.refreshStatistics({ reason: 'manual' });
     await waitFor(() => lastErrorStarted, 'the statistics lastError write');
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     releaseLastError();
 
     assert.equal(await refresh, false);
-    assert.equal(adapter.stateWrites.some((entry) => entry.id === 'statistics.lastUpdate'), false);
+    assert.equal(
+        adapter.stateWrites.some(entry => entry.id === 'statistics.lastUpdate'),
+        false,
+    );
 });
 
 test('rescheduling during a running statistics tick cannot arm a duplicate timer', async () => {
     let releaseCounter;
-    const counterGate = new Promise((resolve) => {
+    const counterGate = new Promise(resolve => {
         releaseCounter = resolve;
     });
     let counterStarted = false;
@@ -1475,7 +1528,7 @@ test('rescheduling during a running statistics tick cannot arm a duplicate timer
 
     releaseCounter();
     await waitFor(() => !adapter.statisticsInProgress, 'the old statistics tick to finish');
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise(resolve => setImmediate(resolve));
 
     assert.equal(adapter.statisticsTimer, replacement);
     assert.equal(adapter.timeouts.length, timersBeforeCompletion, 'the stale run must not append another timer');
@@ -1488,7 +1541,7 @@ test('statistics writes use ack true and never precede their objects', async () 
 
     await adapter.onReady();
 
-    const statisticsWrites = adapter.stateWrites.filter((entry) => entry.id.startsWith('statistics.'));
+    const statisticsWrites = adapter.stateWrites.filter(entry => entry.id.startsWith('statistics.'));
     assert.ok(statisticsWrites.length > 20, 'the run covers the statistics states');
     for (const write of statisticsWrites) {
         assert.equal(write.ack, true, `${write.id} must be acknowledged`);
@@ -1536,9 +1589,9 @@ test('repeated identical statistics failures are logged only once', async () => 
     const adapter = statisticsAdapter();
     await adapter.onReady();
 
-    const afterFirst = adapter.logMessages.warn.filter((message) => /counter unavailable/.test(message)).length;
+    const afterFirst = adapter.logMessages.warn.filter(message => /counter unavailable/.test(message)).length;
     await adapter.refreshStatistics({ reason: 'manual' });
-    const afterSecond = adapter.logMessages.warn.filter((message) => /counter unavailable/.test(message)).length;
+    const afterSecond = adapter.logMessages.warn.filter(message => /counter unavailable/.test(message)).length;
 
     assert.equal(afterFirst, 1);
     assert.equal(afterSecond, 1, 'the identical failure is not repeated in the log');
@@ -1612,13 +1665,17 @@ test('espresso mode switches on without steam and arms the restore', async () =>
 
     await adapter.onStateChange(`${adapter.namespace}.commands.modeEspresso`, { val: true, ack: false });
 
-    assert.deepEqual(client.commands, [
-        { command: 'power', enabled: true },
-        { command: 'steam', enabled: false },
-    ], 'power first, then steam off');
+    assert.deepEqual(
+        client.commands,
+        [
+            { command: 'power', enabled: true },
+            { command: 'steam', enabled: false },
+        ],
+        'power first, then steam off',
+    );
     assert.equal(adapter.steamRestorePending, true);
     assert.equal(adapter.states.get('control.steamRestorePending').val, true);
-    const button = adapter.stateWrites.filter((entry) => entry.id === 'commands.modeEspresso').pop();
+    const button = adapter.stateWrites.filter(entry => entry.id === 'commands.modeEspresso').pop();
     assert.deepEqual(button, { id: 'commands.modeEspresso', val: false, ack: true });
 });
 
@@ -1709,7 +1766,7 @@ test('cappuccino mode switches on with steam and disarms the restore', async () 
 
 test('concurrent mode changes keep the complete transaction order', async () => {
     let releaseCappuccinoSteam;
-    const cappuccinoSteamGate = new Promise((resolve) => {
+    const cappuccinoSteamGate = new Promise(resolve => {
         releaseCappuccinoSteam = resolve;
     });
     let cappuccinoSteamStarted = false;
@@ -1937,7 +1994,7 @@ test('a failed standby restore is retried by the next identical standby status',
 
 test('nearly simultaneous standby observations share one steam restore', async () => {
     let releaseRestore;
-    const restoreGate = new Promise((resolve) => {
+    const restoreGate = new Promise(resolve => {
         releaseRestore = resolve;
     });
     let restoreCalls = 0;
@@ -1986,17 +2043,21 @@ test('a stale standby restore cannot clear a marker armed by a concurrent espres
     const [restored] = await Promise.all([staleRestore, espressoMode]);
 
     assert.equal(restored, false, 'the superseded restore reports that it did nothing');
-    assert.deepEqual(client.commands, [
-        { command: 'power', enabled: true },
-        { command: 'steam', enabled: false },
-    ], 'no steam-on may undo the fresh espresso session');
+    assert.deepEqual(
+        client.commands,
+        [
+            { command: 'power', enabled: true },
+            { command: 'steam', enabled: false },
+        ],
+        'no steam-on may undo the fresh espresso session',
+    );
     assert.equal(adapter.steamRestorePending, true, 'the new espresso session still needs its restore');
     assert.equal(adapter.states.get('control.steamRestorePending').val, true);
 });
 
 test('standby observed during espresso activation cannot overtake its steam-off command', async () => {
     let releaseSteamOff;
-    const steamOffGate = new Promise((resolve) => {
+    const steamOffGate = new Promise(resolve => {
         releaseSteamOff = resolve;
     });
     let steamOffStarted = false;
@@ -2152,7 +2213,7 @@ test('the test button sends a message without touching the real notification sta
     // The button must not shift the real position, otherwise the next genuine
     // extraction would be swallowed.
     assert.equal(adapter.states.get('notifications.lastNotified').val, notifiedBefore);
-    const write = adapter.stateWrites.filter((entry) => entry.id === 'commands.testNotification').pop();
+    const write = adapter.stateWrites.filter(entry => entry.id === 'commands.testNotification').pop();
     assert.deepEqual(write, { id: 'commands.testNotification', val: false, ack: true });
 });
 
@@ -2184,7 +2245,7 @@ test('the test button explains itself when notifications are switched off', asyn
 
     assert.deepEqual(adapter.sentMessages, []);
     assert.match(adapter.states.get('notifications.lastError').val, /nicht aktiviert/);
-    assert.ok(adapter.logMessages.warn.some((message) => /notifications are disabled/.test(message)));
+    assert.ok(adapter.logMessages.warn.some(message => /notifications are disabled/.test(message)));
 });
 
 test('a failing test message is reported without breaking anything', async () => {
@@ -2264,11 +2325,14 @@ test('no connection state is written before the objects exist', async () => {
     assert.equal(adapter.objectsReady, false);
 
     await adapter.handleError(new Error('boom'), 'Initialisierung fehlgeschlagen');
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
 
     assert.equal(adapter.states.has('info.connection'), false, 'nothing was written');
     assert.equal(adapter.states.has('info.lastError'), false, 'the error object is not known to exist yet');
-    assert.ok(adapter.logMessages.error.some((message) => /boom/.test(message)), 'the error is still logged');
+    assert.ok(
+        adapter.logMessages.error.some(message => /boom/.test(message)),
+        'the error is still logged',
+    );
 });
 
 test('once the objects exist the connection state is written again', async () => {
@@ -2301,7 +2365,7 @@ test('onUnload aborts pending cloud requests', async () => {
     const adapter = configuredAdapter();
     await adapter.onReady();
 
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
 
     assert.equal(aborted, 1, 'a pending request must not keep the process alive');
 });
@@ -2320,7 +2384,7 @@ test('an older client without the abort method does not break the shutdown', asy
     const adapter = configuredAdapter();
     await adapter.onReady();
 
-    await new Promise((resolve) => adapter.onUnload(resolve));
+    await new Promise(resolve => adapter.onUnload(resolve));
     assert.equal(adapter.stopping, true);
 });
 
@@ -2328,16 +2392,28 @@ test('the obsolete trend objects are removed from an existing installation', asy
     clientFactory = () => ({});
     const adapter = configuredAdapter();
     // Simulate an installation that still carries the 0.4.x trend objects.
-    for (const id of ['statistics.trend', 'statistics.trend.days', 'statistics.trend.timezone', 'statistics.trend.json', 'statistics.trendAvailable']) {
+    for (const id of [
+        'statistics.trend',
+        'statistics.trend.days',
+        'statistics.trend.timezone',
+        'statistics.trend.json',
+        'statistics.trendAvailable',
+    ]) {
         adapter.objects.set(id, { type: 'state', common: {}, native: {} });
     }
 
     await adapter.onReady();
 
-    for (const id of ['statistics.trend', 'statistics.trend.days', 'statistics.trend.timezone', 'statistics.trend.json', 'statistics.trendAvailable']) {
+    for (const id of [
+        'statistics.trend',
+        'statistics.trend.days',
+        'statistics.trend.timezone',
+        'statistics.trend.json',
+        'statistics.trendAvailable',
+    ]) {
         assert.equal(adapter.objects.has(id), false, `${id} should be gone`);
     }
-    assert.ok(adapter.logMessages.info.some((message) => /Removed obsolete object/.test(message)));
+    assert.ok(adapter.logMessages.info.some(message => /Removed obsolete object/.test(message)));
 });
 
 test('a fresh installation has nothing obsolete to remove', async () => {
@@ -2440,10 +2516,7 @@ test('a token in the query string is no longer accepted', async () => {
     const { adapter, client } = await httpAdapter();
     const response = httpResponse();
 
-    await adapter.handleHttpRequest(
-        { method: 'POST', url: `/api/power/on?token=${API_TOKEN}`, headers: {} },
-        response,
-    );
+    await adapter.handleHttpRequest({ method: 'POST', url: `/api/power/on?token=${API_TOKEN}`, headers: {} }, response);
 
     assert.equal(response.statusCode, 401);
     assert.deepEqual(client.commands, [], 'a URL token must never switch the machine');
@@ -2473,7 +2546,7 @@ test('a wrong token gives 401 and an unknown path gives 404', async () => {
 
     const wrong = httpResponse();
     await adapter.handleHttpRequest(
-        { method: 'POST', url: '/api/power/on', headers: { authorization: 'Bearer ' + 'x'.repeat(32) } },
+        { method: 'POST', url: '/api/power/on', headers: { authorization: `Bearer ${'x'.repeat(32)}` } },
         wrong,
     );
     assert.equal(wrong.statusCode, 401);
@@ -2522,7 +2595,15 @@ test('a cloud response body never reaches the log or info.lastError', async () =
 
     const written = adapter.states.get('info.lastError').val;
     const logged = adapter.logMessages.error.join('\n');
-    for (const secret of ['secret-access', 'secret-refresh', 'secret-ble', 'secret-password', 'secret-api', 'secret-session', 'secret-private']) {
+    for (const secret of [
+        'secret-access',
+        'secret-refresh',
+        'secret-ble',
+        'secret-password',
+        'secret-api',
+        'secret-session',
+        'secret-private',
+    ]) {
         assert.doesNotMatch(written, new RegExp(secret), `${secret} must not reach info.lastError`);
         assert.doesNotMatch(logged, new RegExp(secret), `${secret} must not be logged`);
     }
@@ -2557,13 +2638,15 @@ test('a failed steam restore keeps the pending flag for a later retry', async ()
     assert.equal(adapter.steamRestorePending, true);
 
     // Standby arrives, but the restore command fails.
-    await adapter.applyDashboard(validDashboard({
-        widgets: [
-            { code: 'CMMachineStatus', output: { mode: 'StandBy', status: 'StandBy' } },
-            { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'StandBy', targetTemperature: 93 } },
-            { code: 'CMSteamBoilerLevel', output: { enabled: false, status: 'StandBy', targetLevel: 'Level2' } },
-        ],
-    }));
+    await adapter.applyDashboard(
+        validDashboard({
+            widgets: [
+                { code: 'CMMachineStatus', output: { mode: 'StandBy', status: 'StandBy' } },
+                { code: 'CMCoffeeBoiler', output: { enabled: true, status: 'StandBy', targetTemperature: 93 } },
+                { code: 'CMSteamBoilerLevel', output: { enabled: false, status: 'StandBy', targetLevel: 'Level2' } },
+            ],
+        }),
+    );
 
     assert.equal(adapter.steamRestorePending, true, 'a failed restore must not lose the flag');
     assert.equal(adapter.states.get('control.steamRestorePending').val, true);
@@ -2623,10 +2706,16 @@ test('a failure in the middle keeps the unsent extractions for a later run', asy
     await adapter.refreshStatistics({ reason: 'manual' });
 
     // The oldest went out, the second failed: progress must stop there.
-    assert.equal(adapter.states.get('notifications.lastNotified').val, STATS_TIME + 300_000,
-        'the failed extraction must not be marked as announced');
-    assert.equal(adapter.states.get('statistics.available').val, true,
-        'a messenger failure must not fail the statistics run');
+    assert.equal(
+        adapter.states.get('notifications.lastNotified').val,
+        STATS_TIME + 300_000,
+        'the failed extraction must not be marked as announced',
+    );
+    assert.equal(
+        adapter.states.get('statistics.available').val,
+        true,
+        'a messenger failure must not fail the statistics run',
+    );
 });
 
 test('two coffee machines without a configured serial stop with a clear message', async () => {
@@ -2716,7 +2805,9 @@ test('no cloud answer is persisted as a diagnostic state any more', async () => 
     await adapter.onReady();
 
     assert.equal(adapter.objects.has('status.rawDashboard'), false, 'the obsolete object is removed');
-    const persisted = [...adapter.states.entries()].map(([id, entry]) => `${id}=${JSON.stringify(entry.val)}`).join('\n');
+    const persisted = [...adapter.states.entries()]
+        .map(([id, entry]) => `${id}=${JSON.stringify(entry.val)}`)
+        .join('\n');
     const logged = Object.values(adapter.logMessages).flat().join('\n');
     for (const secret of ['secret-api', 'secret-session', 'secret-key']) {
         assert.doesNotMatch(persisted, new RegExp(secret), `${secret} must not reach any state`);
@@ -2730,7 +2821,7 @@ test('a direct command issued during a mode transaction wins the final state', a
     // after it, not between its steps, or the older mode overwrites the newer
     // user intent.
     let releasePower;
-    const powerGate = new Promise((resolve) => {
+    const powerGate = new Promise(resolve => {
         releasePower = resolve;
     });
     let powerStarted = false;
@@ -2754,17 +2845,21 @@ test('a direct command issued during a mode transaction wins the final state', a
     releasePower();
     await Promise.all([cappuccino, directSteamOff]);
 
-    assert.deepEqual(client.commands, [
-        { command: 'power', enabled: true },
-        { command: 'steam', enabled: true },
-        { command: 'steam', enabled: false },
-    ], 'the direct command has to run after the complete transaction');
+    assert.deepEqual(
+        client.commands,
+        [
+            { command: 'power', enabled: true },
+            { command: 'steam', enabled: true },
+            { command: 'steam', enabled: false },
+        ],
+        'the direct command has to run after the complete transaction',
+    );
     assert.equal(adapter.pendingCommand.desired, false, 'the newer user wish is the pending one');
 });
 
 test('a direct command during an espresso transaction does not resurrect the mode steam state', async () => {
     let releasePower;
-    const powerGate = new Promise((resolve) => {
+    const powerGate = new Promise(resolve => {
         releasePower = resolve;
     });
     let powerStarted = false;
@@ -2859,7 +2954,7 @@ test('a signal-cmb batch is paced without delaying a single message', async () =
         requestedDelays.push(delay);
         return setImmediate(handler);
     };
-    adapter.clearTimeout = (handle) => clearTimeout(handle);
+    adapter.clearTimeout = handle => clearTimeout(handle);
     adapter.sendToAsync = async () => ({ result: 'ok' });
     adapter.lastNotifiedExtraction = 1_000;
 
@@ -2874,7 +2969,7 @@ test('a signal-cmb batch is paced without delaying a single message', async () =
     ];
     await adapter.notifyAboutNewExtractions(batch, {});
     assert.equal(requestedDelays.length, 2, 'gaps sit between messages, not before the first');
-    assert.ok(requestedDelays.every((delay) => delay >= 1000));
+    assert.ok(requestedDelays.every(delay => delay >= 1000));
     assert.equal(adapter.states.get('notifications.lastNotified').val, 5_000);
 });
 
@@ -2916,10 +3011,13 @@ test('an implausible future extraction cannot freeze the notification cursor', a
 
     const future = Date.now() + 365 * 24 * 60 * 60 * 1000;
     const real = Date.now() - 1_000;
-    await adapter.notifyAboutNewExtractions([
-        { time: future, extractionSeconds: 30, timeIso: '', doseMode: '', doseIndex: '' },
-        { time: real, extractionSeconds: 31, timeIso: '', doseMode: '', doseIndex: '' },
-    ], {});
+    await adapter.notifyAboutNewExtractions(
+        [
+            { time: future, extractionSeconds: 30, timeIso: '', doseMode: '', doseIndex: '' },
+            { time: real, extractionSeconds: 31, timeIso: '', doseMode: '', doseIndex: '' },
+        ],
+        {},
+    );
 
     assert.equal(sent.length, 1, 'only the plausible extraction is announced');
     assert.equal(adapter.lastNotifiedExtraction, real, 'the cursor must not jump into the future');

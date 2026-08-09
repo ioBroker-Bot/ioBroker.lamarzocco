@@ -1,0 +1,38 @@
+name: Auto-Merge Dependabot PRs
+
+on:
+  # pull_request_target runs in the context of the base branch, so the token
+  # below is never exposed to the code being proposed. Nothing from the PR is
+  # checked out or executed here.
+  pull_request_target:
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+permissions:
+  contents: read
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Major updates stay manual: they are the ones that change behaviour, and
+      # this adapter switches a machine. Everything else is queued for merge and
+      # GitHub holds it until the required checks pass - which means branch
+      # protection on main has to require them, otherwise this merges blind.
+      - name: Queue patch and minor updates
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge --auto --squash "$PR_URL"

@@ -13,6 +13,14 @@ const path = require('node:path');
 const RAW_BASE = 'https://raw.githubusercontent.com/mrandreschmitz/ioBroker.lamarzocco/main';
 const PUBLISHED = '2026-07-29T00:00:00.000Z';
 
+/**
+ * Builds the single-adapter catalogue Admin reads when the adapter is
+ * installed from a custom source, mirroring what the ioBroker repository
+ * would serve.
+ *
+ * @param {object} ioPackage The parsed io-package.json.
+ * @returns {Record<string, object>} The catalogue entry, keyed by adapter name.
+ */
 function buildCatalog(ioPackage) {
     const common = ioPackage.common;
     const iconUrl = `${RAW_BASE}/admin/${common.icon}`;

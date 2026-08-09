@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.7.4",
+    "version": "0.7.5",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.4": {
-        "de": "Die Installationsanleitungen verweisen nur noch auf das ioBroker-Verzeichnis. Von einer Installation über GitHub oder den Paketmanager wird abgeraten, und der Checker weist Dokumentation zurück, die das nahelegt. Das Changelog-Archiv wird nicht mehr im npm-Paket mitgeliefert, und die VS-Code-Einstellungen werden nicht mehr von der .gitignore ausgeschlossen.",
-        "en": "The installation instructions point at the ioBroker repository only. Installing from GitHub or the package manager is discouraged, and the checker rejects documentation that suggests it. The changelog archive no longer travels in the npm package, and the VS Code settings are no longer excluded by .gitignore.",
-        "es": "Las instrucciones de instalación remiten solo al repositorio de ioBroker. Instalar desde GitHub o el gestor de paquetes está desaconsejado y el verificador rechaza la documentación que lo sugiere. El archivo del registro de cambios ya no viaja en el paquete npm y los ajustes de VS Code ya no quedan excluidos por .gitignore.",
-        "fr": "Les instructions d'installation renvoient uniquement au référentiel ioBroker. L'installation depuis GitHub ou le gestionnaire de paquets est déconseillée et le vérificateur refuse la documentation qui la suggère. L'archive du journal des modifications ne voyage plus dans le paquet npm et les réglages VS Code ne sont plus exclus par .gitignore.",
-        "it": "Le istruzioni di installazione rimandano solo al repository ioBroker. Installare da GitHub o dal gestore di pacchetti è sconsigliato e il verificatore rifiuta la documentazione che lo suggerisce. L'archivio del changelog non viaggia più nel pacchetto npm e le impostazioni di VS Code non sono più escluse da .gitignore.",
-        "nl": "De installatie-instructies verwijzen alleen nog naar de ioBroker-catalogus. Installeren via GitHub of de pakketbeheerder wordt afgeraden en de checker wijst documentatie af die dat suggereert. Het changelog-archief zit niet langer in het npm-pakket en de VS Code-instellingen worden niet meer door .gitignore uitgesloten.",
-        "pl": "Instrukcje instalacji odsyłają wyłącznie do katalogu ioBroker. Instalacja z GitHuba lub przez menedżera pakietów jest odradzana, a checker odrzuca dokumentację, która ją sugeruje. Archiwum dziennika zmian nie trafia już do pakietu npm, a ustawienia VS Code nie są już wykluczane przez .gitignore.",
-        "pt": "As instruções de instalação remetem apenas para o repositório ioBroker. Instalar a partir do GitHub ou do gestor de pacotes é desaconselhado e o verificador rejeita documentação que o sugira. O arquivo do changelog deixa de seguir no pacote npm e as definições do VS Code já não são excluídas pelo .gitignore.",
-        "ru": "Инструкции по установке ссылаются только на каталог ioBroker: установка через GitHub или пакетный менеджер не рекомендуется, и проверка отклоняет документацию, которая её предлагает. Архив журнала изменений больше не входит в пакет npm, а настройки VS Code больше не исключаются файлом .gitignore.",
-        "uk": "Інструкції зі встановлення посилаються лише на каталог ioBroker. Встановлення з GitHub або через пакетний менеджер не рекомендується, і перевірка відхиляє документацію, яка це пропонує. Архів журналу змін більше не входить до пакета npm, а налаштування VS Code більше не виключаються файлом .gitignore.",
-        "zh-cn": "安装说明现在只指向 ioBroker 目录。不建议从 GitHub 或包管理器安装，检查器也会拒绝这样建议的文档。变更日志存档不再随 npm 包一起发布，VS Code 设置也不再被 .gitignore 排除。"
+      "0.7.5": {
+        "de": "Der Adapter wird mit der gemeinsamen ioBroker-ESLint-Konfiguration geprüft und formatiert — denselben Regeln, an denen jeder Adapter im Verzeichnis gemessen wird. Alle Module in lib/ und tools/ haben jetzt JSDoc. Die Formatierung hat sich durchgehend geändert, das Verhalten nicht.",
+        "en": "The adapter is linted and formatted with the shared ioBroker ESLint config, the same rules every adapter in the repository is reviewed against. Every module in lib/ and tools/ now carries JSDoc. Formatting changed throughout; behaviour did not.",
+        "es": "El adaptador se revisa y formatea con la configuración de ESLint compartida de ioBroker, las mismas reglas con las que se examina cada adaptador del repositorio. Todos los módulos de lib/ y tools/ llevan ahora JSDoc. El formato ha cambiado por completo; el comportamiento no.",
+        "fr": "L'adaptateur est vérifié et formaté avec la configuration ESLint partagée d'ioBroker, les règles auxquelles chaque adaptateur du référentiel est confronté. Tous les modules de lib/ et tools/ portent désormais du JSDoc. La mise en forme a changé partout, le comportement non.",
+        "it": "L'adapter viene verificato e formattato con la configurazione ESLint condivisa di ioBroker, le stesse regole con cui viene esaminato ogni adapter del repository. Tutti i moduli in lib/ e tools/ ora hanno JSDoc. La formattazione è cambiata ovunque, il comportamento no.",
+        "nl": "De adapter wordt gecontroleerd en opgemaakt met de gedeelde ioBroker-ESLint-configuratie, dezelfde regels waaraan elke adapter in de catalogus wordt getoetst. Alle modules in lib/ en tools/ hebben nu JSDoc. De opmaak is overal veranderd, het gedrag niet.",
+        "pl": "Adapter jest sprawdzany i formatowany wspólną konfiguracją ESLint dla ioBrokera — tymi samymi regułami, według których oceniany jest każdy adapter w katalogu. Wszystkie moduły w lib/ i tools/ mają teraz JSDoc. Formatowanie zmieniło się wszędzie, zachowanie nie.",
+        "pt": "O adaptador é verificado e formatado com a configuração ESLint partilhada do ioBroker, as mesmas regras por que todos os adaptadores do repositório são avaliados. Todos os módulos em lib/ e tools/ passam a ter JSDoc. A formatação mudou por completo; o comportamento não.",
+        "ru": "Адаптер проверяется и форматируется общей конфигурацией ESLint для ioBroker — теми же правилами, по которым оценивается каждый адаптер в каталоге. Все модули в lib/ и tools/ теперь снабжены JSDoc. Форматирование изменилось повсюду, поведение — нет.",
+        "uk": "Адаптер перевіряється та форматується спільною конфігурацією ESLint для ioBroker — тими самими правилами, за якими оцінюють кожен адаптер у каталозі. Усі модулі в lib/ і tools/ тепер мають JSDoc. Форматування змінилося всюди, поведінка — ні.",
+        "zh-cn": "适配器改用 ioBroker 的共享 ESLint 配置进行检查和格式化，与目录中每个适配器所依据的规则相同。lib/ 和 tools/ 下的所有模块现在都带有 JSDoc。格式全面改变，行为没有变化。"
       }
     },
     "desc": {
