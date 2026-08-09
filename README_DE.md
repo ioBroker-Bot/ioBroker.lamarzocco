@@ -32,7 +32,7 @@ Der Haftungsausschluss muss im Reiter **Haftungsausschluss** der Adapterkonfigur
 
 - Node.js 22 oder neuer
 - js-controller 6.0.11 oder neuer
-- Admin-Adapter 7.6.20 oder neuer
+- Admin-Adapter 7.8.23 oder neuer
 - Ein Konto der offiziellen La-Marzocco-App
 - Die Maschine muss am mechanischen Hauptschalter eingeschaltet bleiben
 
@@ -243,11 +243,12 @@ Der Reiter **Anleitung** hat zusätzlich ein eigenes Auswahlfeld, mit dem sich d
 ```bash
 npm ci             # Entwicklungsabhängigkeiten
 npm run lint       # ESLint
+npm run lint:fix   # ESLint mit prettier, wendet die möglichen Korrekturen an
 npm test           # Unit-Tests (node --test) und ioBroker-Paketprüfung (mocha)
 npm run test:integration  # Adapter mit aktuellem ioBroker-Controller starten
 ```
 
-GitHub Actions führt Lint und Paketprüfung unter Ubuntu mit Node.js 22 aus. Unit- und Integrationstests laufen unter Ubuntu mit Node.js 22 und 24 sowie unter Windows und macOS mit Node.js 24.
+GitHub Actions führt Lint und Paketprüfung unter Ubuntu mit Node.js 24 aus. Unit- und Integrationstests laufen unter Ubuntu mit Node.js 22 und 24 sowie unter Windows und macOS mit Node.js 24.
 
 Erzeugte Artefakte sind durch Abgleichtests abgesichert. Nach Änderungen an ihren Quellen sind diese Befehle auszuführen:
 

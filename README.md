@@ -32,7 +32,7 @@ The disclaimer has to be accepted in the **Disclaimer** tab of the adapter confi
 
 - Node.js 22 or newer
 - js-controller 6.0.11 or newer
-- Admin adapter 7.6.20 or newer
+- Admin adapter 7.8.23 or newer
 - An account of the official La Marzocco app
 - The machine has to stay switched on at its mechanical main switch
 
@@ -243,11 +243,12 @@ The **Guide** tab additionally has its own selector that switches the guide text
 ```bash
 npm ci             # development dependencies
 npm run lint       # ESLint
+npm run lint:fix   # ESLint with prettier, applying what it can fix
 npm test           # unit tests (node --test) and the ioBroker package check (mocha)
 npm run test:integration  # start the adapter with the latest ioBroker controller
 ```
 
-GitHub Actions runs lint and the package check on Ubuntu with Node.js 22. Unit and integration tests run on Ubuntu with Node.js 22 and 24, and on Windows and macOS with Node.js 24.
+GitHub Actions runs lint and the package check on Ubuntu with Node.js 24. Unit and integration tests run on Ubuntu with Node.js 22 and 24, and on Windows and macOS with Node.js 24.
 
 Generated artifacts are guarded by synchronisation tests. After changing their sources, run:
 
@@ -270,6 +271,14 @@ Verified against a real Linea Micra with Node.js 22 and js-controller 7:
 Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pushover, e-mail and Discord. Their message formats are covered by tests, but have not been verified against a running service.
 
 ## Changelog
+
+### 0.7.10 (2026-08-09)
+
+Documentation only.
+
+- All three documents name the Admin version the adapter actually declares. The floor moved to 7.8.23 in 0.7.9 while the READMEs and the German walkthrough kept naming 7.6.20.
+- The German walkthrough no longer ends a sentence in a colon that leads nowhere: the note about the package not being on npm lost its command when the GitHub instructions were removed in 0.7.4, and the note itself is obsolete now that the package is published.
+- The check job's Node version and the new `lint:fix` script are documented, and a test ties the stated requirements to the declared ones so they cannot drift apart again.
 
 ### 0.7.9 (2026-08-09)
 

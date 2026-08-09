@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.7.9",
+    "version": "0.7.10",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.9": {
-        "de": "Die geforderte Admin-Version folgt dem Repository-Bot auf 7.8.23, und der Prüf-Job läuft auf Node 24 — die Testmatrix deckt weiterhin 22 und 24 ab.",
-        "en": "The declared Admin floor follows the repository bot to 7.8.23, and the check job runs on Node 24 while the test matrix keeps covering 22 and 24.",
-        "es": "La versión mínima de Admin sigue al bot del repositorio hasta la 7.8.23 y la tarea de comprobación se ejecuta en Node 24, mientras la matriz de pruebas sigue cubriendo 22 y 24.",
-        "fr": "La version minimale d'Admin suit le bot du référentiel jusqu'à 7.8.23 et la tâche de vérification tourne sur Node 24, la matrice de tests couvrant toujours 22 et 24.",
-        "it": "La versione minima di Admin segue il bot del repository fino alla 7.8.23 e il job di verifica gira su Node 24, mentre la matrice di test copre ancora 22 e 24.",
-        "nl": "De vereiste Admin-versie volgt de repository-bot naar 7.8.23 en de controletaak draait op Node 24; de testmatrix dekt nog steeds 22 en 24.",
-        "pl": "Minimalna wersja Admina podąża za botem repozytorium do 7.8.23, a zadanie sprawdzające działa na Node 24; macierz testów nadal obejmuje 22 i 24.",
-        "pt": "A versão mínima do Admin acompanha o bot do repositório até 7.8.23 e a tarefa de verificação corre em Node 24, enquanto a matriz de testes continua a cobrir 22 e 24.",
-        "ru": "Минимальная версия Admin повышена вслед за ботом репозитория до 7.8.23, а задание проверки выполняется на Node 24; тестовая матрица по-прежнему охватывает 22 и 24.",
-        "uk": "Мінімальна версія Admin слідує за ботом репозиторію до 7.8.23, а завдання перевірки виконується на Node 24; тестова матриця й далі охоплює 22 і 24.",
-        "zh-cn": "所需的 Admin 最低版本随仓库机器人提升到 7.8.23，检查任务改在 Node 24 上运行，测试矩阵仍覆盖 22 和 24。"
+      "0.7.10": {
+        "de": "Nur Dokumentation. Alle drei Dokumente nennen die Admin-Version, die der Adapter tatsächlich fordert, die deutsche Anleitung endet nicht mehr mit einem Doppelpunkt ins Leere, und ein Test bindet die genannten Anforderungen an die deklarierten.",
+        "en": "Documentation only. All three documents name the Admin version the adapter actually declares, the German walkthrough no longer ends a sentence in a colon that leads nowhere, and a test keeps the stated requirements tied to the declared ones.",
+        "es": "Solo documentación. Los tres documentos indican la versión de Admin que el adaptador exige realmente, la guía alemana ya no termina en dos puntos sin continuación, y una prueba ata los requisitos indicados a los declarados.",
+        "fr": "Documentation seulement. Les trois documents indiquent la version d'Admin réellement exigée, le guide allemand ne se termine plus par deux-points sans suite, et un test lie les prérequis annoncés à ceux déclarés.",
+        "it": "Solo documentazione. Tutti e tre i documenti indicano la versione di Admin che l'adapter richiede davvero, la guida tedesca non finisce più con due punti nel vuoto e un test lega i requisiti indicati a quelli dichiarati.",
+        "nl": "Alleen documentatie. Alle drie de documenten noemen de Admin-versie die de adapter werkelijk vereist, de Duitse handleiding eindigt niet meer met een dubbele punt die nergens heen leidt, en een test koppelt de genoemde eisen aan de opgegeven.",
+        "pl": "Tylko dokumentacja. Wszystkie trzy dokumenty podają wersję Admina, której adapter naprawdę wymaga, niemiecki przewodnik nie kończy się już dwukropkiem donikąd, a test wiąże podane wymagania z zadeklarowanymi.",
+        "pt": "Apenas documentação. Os três documentos indicam a versão do Admin que o adaptador realmente exige, o guia alemão já não termina numa frase com dois pontos sem continuação, e um teste liga os requisitos indicados aos declarados.",
+        "ru": "Только документация. Все три документа называют ту версию Admin, которую адаптер действительно требует, немецкое руководство больше не обрывается на двоеточии, а тест связывает указанные требования с объявленными.",
+        "uk": "Лише документація. Усі три документи називають версію Admin, яку адаптер справді вимагає, німецька настанова більше не обривається на двокрапці, а тест прив’язує зазначені вимоги до оголошених.",
+        "zh-cn": "仅文档。三份文档都写明适配器实际要求的 Admin 版本，德文指南不再以无下文的冒号结尾，并新增测试把文档中的要求与声明的要求绑定。"
       }
     },
     "desc": {

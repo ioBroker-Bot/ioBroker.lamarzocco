@@ -4,9 +4,7 @@
 
 - Node.js 22 oder neuer
 - js-controller 6.0.11 oder neuer
-- Admin-Adapter 7.6.20 oder neuer
-
-Beim Release-Audit am **29.07.2026** lieferte die öffentliche npm-Registry für `iobroker.lamarzocco` noch `E404`. Dieser datierte Hinweis bleibt auch nach einer späteren Veröffentlichung sachlich korrekt. Prüfe vor der Installation die aktuelle Verfügbarkeit:
+- Admin-Adapter 7.8.23 oder neuer
 
 ## Variante A: Aus dem ioBroker-Verzeichnis
 

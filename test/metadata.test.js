@@ -20,11 +20,11 @@ const ioPackage = require('../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.7.9', () => {
+test('release metadata consistently describes version 0.7.10', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.7.9');
-    assert.equal(ioPackage.common.version, '0.7.9');
+    assert.equal(packageJson.version, '0.7.10');
+    assert.equal(ioPackage.common.version, '0.7.10');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.7.9', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.7.9']);
+    assert.ok(ioPackage.common.news['0.7.10']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -157,6 +157,24 @@ test('linting uses the shared ioBroker configuration', () => {
     assert.equal(packageJson.devDependencies['@eslint/js'], undefined);
     assert.match(readText('eslint.config.mjs'), /@iobroker\/eslint-config/);
     assert.match(readText('prettier.config.mjs'), /@iobroker\/eslint-config\/prettier\.config\.mjs/);
+});
+
+test('the documents state the requirements the adapter actually declares', () => {
+    // These drifted apart once already: the admin floor moved in 0.7.9 while
+    // three documents kept naming the old one.
+    const admin = ioPackage.common.globalDependencies.map(dependency => dependency.admin).find(Boolean);
+    const version = admin.replace('>=', '');
+    for (const document of ['README.md', 'README_DE.md', 'INSTALL_DE.md']) {
+        const text = readText(document);
+        assert.match(text, new RegExp(`Admin[ -][Aa]dapter ${version.replace(/\./g, '\\.')}`), document);
+        // A stale floor is only visible when nothing else claims another one.
+        const claims = [...text.matchAll(/Admin[ -][Aa]dapter (\d+\.\d+\.\d+)/g)].map(m => m[1]);
+        assert.deepEqual([...new Set(claims)], [version], `${document} names more than one admin version`);
+    }
+
+    const nodeFloor = packageJson.engines.node.replace('>=', '');
+    assert.match(readText('README.md'), new RegExp(`Node\\.js ${nodeFloor} or newer`));
+    assert.match(readText('README_DE.md'), new RegExp(`Node\\.js ${nodeFloor} oder neuer`));
 });
 
 test('the editor settings point at the schemas the checker expects', () => {
