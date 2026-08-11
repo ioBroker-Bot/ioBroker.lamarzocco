@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const test = require('node:test');
-const { generateInstallationKey, generateRequestProof } = require('../lib/lamarzocco-client');
+const { generateInstallationKey, generateRequestProof } = require('../../lib/lamarzocco-client');
 
 test('request proof is deterministic and 32-byte base64', () => {
     const secret = Buffer.from([...Array(32).keys()]);

@@ -272,6 +272,15 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 ## Changelog
 
+### 0.8.0 (2026-08-11)
+
+Everything here comes out of the listing review.
+
+- Every object name is translated into all eleven repository languages. They used to carry German and English only, which the repository's object check rejects: Admin then shows a language the user did not ask for. The names live in `lib/object-names.js`, and a name that is not in that table now throws instead of reaching the object tree untranslated.
+- The tests moved below `test/`: unit tests to `test/unit/`, the package and integration tests to `test/package.js` and `test/integration.js`. The `test-package/` and `test-integration/` directories are gone.
+- The CI matrix no longer excludes any combination, so all six run.
+- The hand-built `minimum-controller` job is removed. It checked out and installed by hand, which is a local copy of the ioBroker testing environment. The coverage it gave up is the declared js-controller floor; the standard matrix tests against the current controller.
+
 ### 0.7.10 (2026-08-09)
 
 Documentation only.

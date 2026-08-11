@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.7.10",
+    "version": "0.8.0",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.7.10": {
-        "de": "Nur Dokumentation. Alle drei Dokumente nennen die Admin-Version, die der Adapter tatsächlich fordert, die deutsche Anleitung endet nicht mehr mit einem Doppelpunkt ins Leere, und ein Test bindet die genannten Anforderungen an die deklarierten.",
-        "en": "Documentation only. All three documents name the Admin version the adapter actually declares, the German walkthrough no longer ends a sentence in a colon that leads nowhere, and a test keeps the stated requirements tied to the declared ones.",
-        "es": "Solo documentación. Los tres documentos indican la versión de Admin que el adaptador exige realmente, la guía alemana ya no termina en dos puntos sin continuación, y una prueba ata los requisitos indicados a los declarados.",
-        "fr": "Documentation seulement. Les trois documents indiquent la version d'Admin réellement exigée, le guide allemand ne se termine plus par deux-points sans suite, et un test lie les prérequis annoncés à ceux déclarés.",
-        "it": "Solo documentazione. Tutti e tre i documenti indicano la versione di Admin che l'adapter richiede davvero, la guida tedesca non finisce più con due punti nel vuoto e un test lega i requisiti indicati a quelli dichiarati.",
-        "nl": "Alleen documentatie. Alle drie de documenten noemen de Admin-versie die de adapter werkelijk vereist, de Duitse handleiding eindigt niet meer met een dubbele punt die nergens heen leidt, en een test koppelt de genoemde eisen aan de opgegeven.",
-        "pl": "Tylko dokumentacja. Wszystkie trzy dokumenty podają wersję Admina, której adapter naprawdę wymaga, niemiecki przewodnik nie kończy się już dwukropkiem donikąd, a test wiąże podane wymagania z zadeklarowanymi.",
-        "pt": "Apenas documentação. Os três documentos indicam a versão do Admin que o adaptador realmente exige, o guia alemão já não termina numa frase com dois pontos sem continuação, e um teste liga os requisitos indicados aos declarados.",
-        "ru": "Только документация. Все три документа называют ту версию Admin, которую адаптер действительно требует, немецкое руководство больше не обрывается на двоеточии, а тест связывает указанные требования с объявленными.",
-        "uk": "Лише документація. Усі три документи називають версію Admin, яку адаптер справді вимагає, німецька настанова більше не обривається на двокрапці, а тест прив’язує зазначені вимоги до оголошених.",
-        "zh-cn": "仅文档。三份文档都写明适配器实际要求的 Admin 版本，德文指南不再以无下文的冒号结尾，并新增测试把文档中的要求与声明的要求绑定。"
+      "0.8.0": {
+        "de": "Jeder Objektname liegt in allen elf Verzeichnissprachen vor statt nur auf Deutsch und Englisch — so verlangt es die Objektprüfung des Verzeichnisses. Die Tests liegen jetzt unterhalb von test/, und die CI-Matrix lässt keine Plattform mehr aus; beides auf Wunsch der Listungsprüfung.",
+        "en": "Every object name is translated into all eleven repository languages instead of German and English only, which is what the repository object check requires. The tests moved below test/ and the CI matrix no longer excludes any platform, both as asked in the listing review.",
+        "es": "Cada nombre de objeto está traducido a los once idiomas del repositorio y no solo al alemán y al inglés, como exige la comprobación de objetos. Las pruebas pasaron a test/ y la matriz de CI ya no excluye ninguna plataforma.",
+        "fr": "Chaque nom d'objet est traduit dans les onze langues du référentiel et non plus seulement en allemand et en anglais, comme l'exige le contrôle des objets. Les tests sont passés sous test/ et la matrice CI n'exclut plus aucune plateforme.",
+        "it": "Ogni nome di oggetto è tradotto in tutte le undici lingue del repository e non più solo in tedesco e inglese, come richiede il controllo degli oggetti. I test sono passati sotto test/ e la matrice CI non esclude più alcuna piattaforma.",
+        "nl": "Elke objectnaam is vertaald in alle elf cataloguskalen in plaats van alleen Duits en Engels, zoals de objectcontrole vereist. De tests staan nu onder test/ en de CI-matrix sluit geen platform meer uit.",
+        "pl": "Każda nazwa obiektu jest przetłumaczona na wszystkie jedenaście języków katalogu, a nie tylko na niemiecki i angielski, czego wymaga kontrola obiektów. Testy trafiły do test/, a macierz CI nie wyklucza już żadnej platformy.",
+        "pt": "Cada nome de objeto está traduzido nas onze línguas do repositório e não apenas em alemão e inglês, como exige a verificação de objetos. Os testes passaram para dentro de test/ e a matriz de CI já não exclui plataformas.",
+        "ru": "Каждое имя объекта переведено на все одиннадцать языков каталога, а не только на немецкий и английский, как того требует проверка объектов. Тесты перенесены в test/, а матрица CI больше не исключает платформы.",
+        "uk": "Кожну назву об’єкта перекладено всіма одинадцятьма мовами каталогу, а не лише німецькою та англійською, як вимагає перевірка об’єктів. Тести перенесено до test/, а матриця CI більше не виключає платформи.",
+        "zh-cn": "每个对象名称现已翻译成全部十一种目录语言，而不再只有德语和英语，这是目录对象检查的要求。测试已移至 test/ 之下，CI 矩阵不再排除任何平台。"
       }
     },
     "desc": {

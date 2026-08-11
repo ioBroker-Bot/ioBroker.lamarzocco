@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { formatIsoTimestamp, parseCoffeeAndFlushCounter, parseLastCoffees } = require('../lib/statistics');
+const { formatIsoTimestamp, parseCoffeeAndFlushCounter, parseLastCoffees } = require('../../lib/statistics');
 
 // All fixtures are synthetic: no real serial numbers or account data.
 const COFFEE_TIME = 1785143220000;

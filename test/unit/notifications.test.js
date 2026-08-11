@@ -9,7 +9,7 @@ const {
     formatSeconds,
     messageGapMs,
     supportedServices,
-} = require('../lib/notifications');
+} = require('../../lib/notifications');
 
 const EXTRACTION = {
     extractionSeconds: 38,
@@ -123,7 +123,7 @@ test('the documented service list stays complete', () => {
 });
 
 test('every service names its adapter and its first instance', () => {
-    const { adapterFor, defaultInstanceFor } = require('../lib/notifications');
+    const { adapterFor, defaultInstanceFor } = require('../../lib/notifications');
     for (const service of supportedServices()) {
         assert.ok(adapterFor(service), `${service} needs an adapter name`);
         assert.equal(defaultInstanceFor(service), `${adapterFor(service)}.0`);

@@ -4,10 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { buildCatalog } = require('../tools/make-repo-json');
+const { buildCatalog } = require('../../tools/make-repo-json');
 
-const adapterDir = path.join(__dirname, '..');
-const ioPackage = require('../io-package.json');
+const adapterDir = path.join(__dirname, '..', '..');
+const ioPackage = require('../../io-package.json');
 
 function readCatalog() {
     return JSON.parse(fs.readFileSync(path.join(adapterDir, 'iobroker-repo.json'), 'utf8'));

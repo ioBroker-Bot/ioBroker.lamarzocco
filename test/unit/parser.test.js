@@ -33,7 +33,7 @@ try {
         }
         return originalLoad.call(this, request, parent, isMain);
     };
-    createAdapter = require('../main');
+    createAdapter = require('../../main');
 } finally {
     Module._load = originalLoad;
 }

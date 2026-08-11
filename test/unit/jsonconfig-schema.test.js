@@ -18,7 +18,7 @@ test('admin/jsonConfig.json validates against the Admin jsonConfig schema', () =
     const schema = JSON.parse(
         fs.readFileSync(path.join(__dirname, 'fixtures', 'admin-jsonConfig.schema.json'), 'utf8'),
     );
-    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'admin', 'jsonConfig.json'), 'utf8'));
+    const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'admin', 'jsonConfig.json'), 'utf8'));
 
     const ajv = new Ajv({ allErrors: true, strict: false });
     const validate = ajv.compile(schema);

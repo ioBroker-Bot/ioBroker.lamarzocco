@@ -11,7 +11,7 @@ const {
     LaMarzoccoError,
     generateInstallationKey,
     generateRequestProof,
-} = require('../lib/lamarzocco-client');
+} = require('../../lib/lamarzocco-client');
 
 function jsonResponse(value, status = 200) {
     return new Response(value === null ? '' : JSON.stringify(value), {

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const adapterDir = path.join(__dirname, '..');
+const adapterDir = path.join(__dirname, '..', '..');
 
 // Git for Windows checks out CRLF unless told otherwise. Assertions anchored on
 // line starts would then fail on one platform only, which is a miserable way to
@@ -14,17 +14,17 @@ const adapterDir = path.join(__dirname, '..');
 function readText(...segments) {
     return fs.readFileSync(path.join(adapterDir, ...segments), 'utf8').replace(/\r\n/g, '\n');
 }
-const packageJson = require('../package.json');
-const ioPackage = require('../io-package.json');
+const packageJson = require('../../package.json');
+const ioPackage = require('../../io-package.json');
 
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.7.10', () => {
+test('release metadata consistently describes version 0.8.0', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.7.10');
-    assert.equal(ioPackage.common.version, '0.7.10');
+    assert.equal(packageJson.version, '0.8.0');
+    assert.equal(ioPackage.common.version, '0.8.0');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.7.10', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.7.10']);
+    assert.ok(ioPackage.common.news['0.8.0']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -175,6 +175,30 @@ test('the documents state the requirements the adapter actually declares', () =>
     const nodeFloor = packageJson.engines.node.replace('>=', '');
     assert.match(readText('README.md'), new RegExp(`Node\\.js ${nodeFloor} or newer`));
     assert.match(readText('README_DE.md'), new RegExp(`Node\\.js ${nodeFloor} oder neuer`));
+});
+
+test('every object name is translated into all repository languages', () => {
+    // An i18n object covering only some languages is worse than a plain
+    // English string: Admin shows a language nobody asked for, and the
+    // repository's object check rejects it (W1001).
+    const { OBJECT_NAMES, EXTRACTION_NAME, objectName, extractionName } = require('../../lib/object-names');
+    for (const [english, translations] of Object.entries(OBJECT_NAMES)) {
+        assert.deepEqual(Object.keys(translations).sort(), [...REPOSITORY_LANGUAGES].sort(), english);
+        assert.equal(translations.en, english, `${english} must be its own English name`);
+        for (const language of REPOSITORY_LANGUAGES) {
+            assert.ok(translations[language]?.trim(), `${english} is missing ${language}`);
+        }
+    }
+    assert.deepEqual(Object.keys(EXTRACTION_NAME).sort(), [...REPOSITORY_LANGUAGES].sort());
+    assert.equal(extractionName(2).de, 'Bezug 2');
+
+    // A name that is not in the table has to fail loudly rather than reach
+    // the object tree untranslated.
+    assert.throws(() => objectName('Not a name'), /No translated object name/);
+
+    // And no object may go back to carrying its own two-language literal.
+    const main = readText('main.js');
+    assert.doesNotMatch(main, /name: \{ de:/);
 });
 
 test('the editor settings point at the schemas the checker expects', () => {
@@ -340,12 +364,21 @@ test('the CI workflow uses ioBroker checks and a guarded release job', () => {
 
     assert.match(workflow, /ioBroker\/testing-action-check@v1/);
     assert.match(workflow, /ioBroker\/testing-action-adapter@v1/);
-    assert.match(workflow, /node-version:\s*'22\.x'/);
-    assert.match(workflow, /node-version:\s*[\s\S]*'24\.x'/);
+    // Both lines the adapter supports have to be in the matrix: the declared
+    // floor and the newest. The checks themselves run on the newest.
+    assert.match(workflow, /node-version:\n {10}- '22\.x'\n {10}- '24\.x'/);
+    assert.match(workflow, /testing-action-check@v1\n[\s\S]*?node-version: '24\.x'/);
     for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) {
         assert.match(workflow, new RegExp(os));
     }
     assert.match(workflow, /npm pack --dry-run/);
+    // The repository asks for the standard matrix, without exclusions: a
+    // combination left out is a platform nobody proves the adapter runs on.
+    assert.doesNotMatch(workflow, /^\s*exclude:/m);
+    // The ioBroker actions run the tests. A job that checks out and installs
+    // by hand is a local copy of that environment, which the repository asks
+    // adapters not to keep.
+    assert.doesNotMatch(workflow, /^ {2}minimum-controller:/m);
 
     // Publishing from CI is what produces npm provenance, but it has to stay
     // fenced in: a tag, green checks before it, scoped permissions, and no
@@ -429,7 +462,7 @@ test('the statistics parser module is part of the published package', () => {
 test('no test fixture carries credentials or secrets', () => {
     const suspicious =
         /(github_pat_|ghp_|-----BEGIN [A-Z ]*PRIVATE KEY|accessToken"\s*:\s*"(?!must-not|access|new-access))/;
-    const roots = ['test', 'test-package', 'lib', 'tools'];
+    const roots = ['test', 'lib', 'tools'];
     const offenders = [];
 
     const walk = directory => {
@@ -493,7 +526,7 @@ test('every inline Admin translation covers all repository languages', () => {
 
 test('the guide panel is in sync with its generator', () => {
     // Regenerate with tools/make-help-panel.js after editing the guide text.
-    const { buildHelpPanel, LANGUAGES } = require('../tools/make-help-panel');
+    const { buildHelpPanel, LANGUAGES } = require('../../tools/make-help-panel');
     const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
 
     assert.deepEqual(jsonConfig.items.guide, buildHelpPanel());
@@ -515,7 +548,7 @@ test('the guide panel is in sync with its generator', () => {
 
     // Exactly one language block is visible at a time. Deriving the section id
     // keeps this working when sections are renamed.
-    const { SECTIONS } = require('../tools/make-help-panel');
+    const { SECTIONS } = require('../../tools/make-help-panel');
     const firstSection = SECTIONS[0].id;
     for (const language of GUIDE_LANGUAGES) {
         const item = jsonConfig.items.guide.items[`_${language}_${firstSection}_heading`];
@@ -539,7 +572,11 @@ test('the guide panel is in sync with its generator', () => {
 });
 
 test('the Admin config is normalized for responsive repository checks', () => {
-    const { normalizeJsonConfig, RESPONSIVE_ATTRIBUTES, RESPONSIVE_TYPES } = require('../tools/normalize-json-config');
+    const {
+        normalizeJsonConfig,
+        RESPONSIVE_ATTRIBUTES,
+        RESPONSIVE_TYPES,
+    } = require('../../tools/normalize-json-config');
     const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
     const normalized = normalizeJsonConfig(JSON.parse(JSON.stringify(jsonConfig)));
     assert.deepEqual(normalized, jsonConfig, 'run tools/normalize-json-config.js after editing Admin config');
@@ -589,13 +626,13 @@ test('the mode and notification defaults are safe out of the box', () => {
     }
 
     // Every service the parser knows has to be selectable in Admin.
-    const { supportedServices } = require('../lib/notifications');
+    const { supportedServices } = require('../../lib/notifications');
     const offered = panel.items.notificationService.options.map(option => option.value);
     assert.deepEqual(offered.sort(), supportedServices().sort());
 });
 
 test('the notification tab pre-fills the instance and offers the matching adapter link', () => {
-    const { supportedServices, adapterFor, defaultInstanceFor } = require('../lib/notifications');
+    const { supportedServices, adapterFor, defaultInstanceFor } = require('../../lib/notifications');
     const jsonConfig = JSON.parse(readText('admin', 'jsonConfig.json'));
     const items = jsonConfig.items.notifications.items;
 

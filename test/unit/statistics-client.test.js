@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
-const { LaMarzoccoClient, LaMarzoccoError } = require('../lib/lamarzocco-client');
+const { LaMarzoccoClient, LaMarzoccoError } = require('../../lib/lamarzocco-client');
 
 // Every cloud call is mocked; no network access and no real credentials.
 function jsonResponse(value, status = 200) {

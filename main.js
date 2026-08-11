@@ -9,6 +9,7 @@ const utils = require('@iobroker/adapter-core');
 const { LaMarzoccoClient } = require('./lib/lamarzocco-client');
 const { parseCoffeeAndFlushCounter, parseLastCoffees } = require('./lib/statistics');
 const { buildMessage, buildNotification, messageGapMs } = require('./lib/notifications');
+const { objectName, extractionName } = require('./lib/object-names');
 
 const RECONNECT_BASE_DELAY_MS = 15_000;
 const RECONNECT_MAX_DELAY_MS = 5 * 60_000;
@@ -459,12 +460,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
     async ensureObjects() {
         this.objectsReady = false;
         const definitions = [
-            ['info', 'channel', { name: { de: 'Information', en: 'Information' } }],
+            ['info', 'channel', { name: objectName('Information') }],
             [
                 'info.connection',
                 'state',
                 {
-                    name: { de: 'Cloud-Verbindung', en: 'Cloud connection' },
+                    name: objectName('Cloud connection'),
                     type: 'boolean',
                     role: 'indicator.connected',
                     read: true,
@@ -473,12 +474,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 },
             ],
 
-            ['device', 'channel', { name: { de: 'Maschine', en: 'Machine' } }],
+            ['device', 'channel', { name: objectName('Machine') }],
             [
                 'device.serialNumber',
                 'state',
                 {
-                    name: { de: 'Seriennummer', en: 'Serial number' },
+                    name: objectName('Serial number'),
                     type: 'string',
                     role: 'info.serial',
                     read: true,
@@ -488,18 +489,18 @@ class LaMarzoccoAdapter extends utils.Adapter {
             [
                 'device.name',
                 'state',
-                { name: { de: 'Name', en: 'Name' }, type: 'string', role: 'info.name', read: true, write: false },
+                { name: objectName('Name'), type: 'string', role: 'info.name', read: true, write: false },
             ],
             [
                 'device.model',
                 'state',
-                { name: { de: 'Modell', en: 'Model' }, type: 'string', role: 'info.model', read: true, write: false },
+                { name: objectName('Model'), type: 'string', role: 'info.model', read: true, write: false },
             ],
             [
                 'device.cloudConnected',
                 'state',
                 {
-                    name: { de: 'Über Cloud erreichbar', en: 'Reachable via cloud' },
+                    name: objectName('Reachable via cloud'),
                     type: 'boolean',
                     role: 'indicator.reachable',
                     read: true,
@@ -507,12 +508,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 },
             ],
 
-            ['control', 'channel', { name: { de: 'Steuerung', en: 'Control' } }],
+            ['control', 'channel', { name: objectName('Control') }],
             [
                 'control.power',
                 'state',
                 {
-                    name: { de: 'Maschine ein/Standby', en: 'Machine on/standby' },
+                    name: objectName('Machine on/standby'),
                     type: 'boolean',
                     role: 'switch.power',
                     read: true,
@@ -524,7 +525,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'control.steam',
                 'state',
                 {
-                    name: { de: 'Dampfboiler', en: 'Steam boiler' },
+                    name: objectName('Steam boiler'),
                     type: 'boolean',
                     role: 'switch',
                     read: true,
@@ -536,7 +537,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'control.steamRestorePending',
                 'state',
                 {
-                    name: { de: 'Dampf wird beim Standby reaktiviert', en: 'Steam will be restored on standby' },
+                    name: objectName('Steam will be restored on standby'),
                     type: 'boolean',
                     role: 'indicator',
                     read: true,
@@ -545,12 +546,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 },
             ],
 
-            ['status', 'channel', { name: { de: 'Status', en: 'Status' } }],
+            ['status', 'channel', { name: objectName('Status') }],
             [
                 'status.machineMode',
                 'state',
                 {
-                    name: { de: 'Betriebsmodus', en: 'Machine mode' },
+                    name: objectName('Machine mode'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -561,7 +562,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'status.machineStatus',
                 'state',
                 {
-                    name: { de: 'Maschinenstatus', en: 'Machine status' },
+                    name: objectName('Machine status'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -572,7 +573,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'status.coffeeBoilerStatus',
                 'state',
                 {
-                    name: { de: 'Kaffeeboiler-Status', en: 'Coffee boiler status' },
+                    name: objectName('Coffee boiler status'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -583,7 +584,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'status.coffeeTargetTemperature',
                 'state',
                 {
-                    name: { de: 'Kaffeeboiler-Solltemperatur', en: 'Coffee boiler target temperature' },
+                    name: objectName('Coffee boiler target temperature'),
                     type: 'number',
                     role: 'value.temperature',
                     unit: '°C',
@@ -595,7 +596,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'status.steamBoilerStatus',
                 'state',
                 {
-                    name: { de: 'Dampfboiler-Status', en: 'Steam boiler status' },
+                    name: objectName('Steam boiler status'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -606,7 +607,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'status.steamLevel',
                 'state',
                 {
-                    name: { de: 'Dampfstufe', en: 'Steam level' },
+                    name: objectName('Steam level'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -617,7 +618,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'status.waterEmpty',
                 'state',
                 {
-                    name: { de: 'Wassertank leer', en: 'Water tank empty' },
+                    name: objectName('Water tank empty'),
                     type: 'boolean',
                     role: 'indicator.maintenance',
                     read: true,
@@ -628,7 +629,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'status.heating',
                 'state',
                 {
-                    name: { de: 'Heizt auf', en: 'Heating' },
+                    name: objectName('Heating'),
                     type: 'boolean',
                     role: 'indicator.working',
                     read: true,
@@ -638,13 +639,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
             [
                 'status.ready',
                 'state',
-                { name: { de: 'Bereit', en: 'Ready' }, type: 'boolean', role: 'indicator', read: true, write: false },
+                { name: objectName('Ready'), type: 'boolean', role: 'indicator', read: true, write: false },
             ],
             [
                 'status.lastUpdate',
                 'state',
                 {
-                    name: { de: 'Letzte Aktualisierung', en: 'Last update' },
+                    name: objectName('Last update'),
                     type: 'number',
                     role: 'value.time',
                     read: true,
@@ -652,12 +653,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 },
             ],
 
-            ['commands', 'channel', { name: { de: 'Befehle', en: 'Commands' } }],
+            ['commands', 'channel', { name: objectName('Commands') }],
             [
                 'commands.refresh',
                 'state',
                 {
-                    name: { de: 'Status jetzt aktualisieren', en: 'Refresh now' },
+                    name: objectName('Refresh now'),
                     type: 'boolean',
                     role: 'button',
                     read: false,
@@ -669,7 +670,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'commands.refreshStatistics',
                 'state',
                 {
-                    name: { de: 'Statistiken jetzt aktualisieren', en: 'Refresh statistics now' },
+                    name: objectName('Refresh statistics now'),
                     type: 'boolean',
                     role: 'button',
                     read: false,
@@ -681,7 +682,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'commands.modeEspresso',
                 'state',
                 {
-                    name: { de: 'Modus Espresso (ohne Dampf)', en: 'Espresso mode (no steam)' },
+                    name: objectName('Espresso mode (no steam)'),
                     type: 'boolean',
                     role: 'button',
                     read: false,
@@ -693,7 +694,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'commands.modeCappuccino',
                 'state',
                 {
-                    name: { de: 'Modus Cappuccino (mit Dampf)', en: 'Cappuccino mode (with steam)' },
+                    name: objectName('Cappuccino mode (with steam)'),
                     type: 'boolean',
                     role: 'button',
                     read: false,
@@ -705,7 +706,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'commands.lastResult',
                 'state',
                 {
-                    name: { de: 'Ergebnis des letzten Schaltbefehls', en: 'Result of the last switching command' },
+                    name: objectName('Result of the last switching command'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -717,7 +718,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'commands.testNotification',
                 'state',
                 {
-                    name: { de: 'Testnachricht senden', en: 'Send test notification' },
+                    name: objectName('Send test notification'),
                     type: 'boolean',
                     role: 'button',
                     read: false,
@@ -730,7 +731,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'info.lastError',
                 'state',
                 {
-                    name: { de: 'Letzter Fehler', en: 'Last error' },
+                    name: objectName('Last error'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -741,7 +742,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'info.httpApiUrl',
                 'state',
                 {
-                    name: { de: 'Lokale HTTP-API-Basis-URL', en: 'Local HTTP API base URL' },
+                    name: objectName('Local HTTP API base URL'),
                     type: 'string',
                     role: 'text.url',
                     read: true,
@@ -749,12 +750,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 },
             ],
 
-            ['notifications', 'channel', { name: { de: 'Benachrichtigungen', en: 'Notifications' } }],
+            ['notifications', 'channel', { name: objectName('Notifications') }],
             [
                 'notifications.lastNotified',
                 'state',
                 {
-                    name: { de: 'Zuletzt gemeldeter Bezug', en: 'Last announced extraction' },
+                    name: objectName('Last announced extraction'),
                     type: 'number',
                     role: 'value.time',
                     read: true,
@@ -765,7 +766,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'notifications.lastMessage',
                 'state',
                 {
-                    name: { de: 'Zuletzt gesendete Nachricht', en: 'Last message sent' },
+                    name: objectName('Last message sent'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -776,7 +777,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'notifications.lastError',
                 'state',
                 {
-                    name: { de: 'Letzter Benachrichtigungsfehler', en: 'Last notification error' },
+                    name: objectName('Last notification error'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -784,12 +785,12 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 },
             ],
 
-            ['statistics', 'channel', { name: { de: 'Statistiken', en: 'Statistics' } }],
+            ['statistics', 'channel', { name: objectName('Statistics') }],
             [
                 'statistics.available',
                 'state',
                 {
-                    name: { de: 'Statistiken verfügbar', en: 'Statistics available' },
+                    name: objectName('Statistics available'),
                     type: 'boolean',
                     role: 'indicator',
                     read: true,
@@ -801,7 +802,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.counterAvailable',
                 'state',
                 {
-                    name: { de: 'Zähler verfügbar', en: 'Counters available' },
+                    name: objectName('Counters available'),
                     type: 'boolean',
                     role: 'indicator',
                     read: true,
@@ -813,7 +814,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.recentAvailable',
                 'state',
                 {
-                    name: { de: 'Letzte Bezüge verfügbar', en: 'Recent extractions available' },
+                    name: objectName('Recent extractions available'),
                     type: 'boolean',
                     role: 'indicator',
                     read: true,
@@ -825,7 +826,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.lastAttempt',
                 'state',
                 {
-                    name: { de: 'Letzter Abrufversuch', en: 'Last attempt' },
+                    name: objectName('Last attempt'),
                     type: 'number',
                     role: 'value.time',
                     read: true,
@@ -836,7 +837,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.lastUpdate',
                 'state',
                 {
-                    name: { de: 'Letzte erfolgreiche Aktualisierung', en: 'Last successful update' },
+                    name: objectName('Last successful update'),
                     type: 'number',
                     role: 'value.time',
                     read: true,
@@ -847,7 +848,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.lastError',
                 'state',
                 {
-                    name: { de: 'Letzter Statistikfehler', en: 'Last statistics error' },
+                    name: objectName('Last statistics error'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -858,7 +859,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.totalCoffee',
                 'state',
                 {
-                    name: { de: 'Kaffeebezüge gesamt', en: 'Total coffees' },
+                    name: objectName('Total coffees'),
                     type: 'number',
                     role: 'value',
                     read: true,
@@ -869,7 +870,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.totalFlush',
                 'state',
                 {
-                    name: { de: 'Spülvorgänge gesamt', en: 'Total flushes' },
+                    name: objectName('Total flushes'),
                     type: 'number',
                     role: 'value',
                     read: true,
@@ -877,15 +878,15 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 },
             ],
 
-            ['statistics.lastEspresso', 'channel', { name: { de: 'Letzter Espresso', en: 'Last espresso' } }],
+            ['statistics.lastEspresso', 'channel', { name: objectName('Last espresso') }],
             ...LaMarzoccoAdapter.espressoStateDefinitions('statistics.lastEspresso'),
 
-            ['statistics.recent', 'channel', { name: { de: 'Letzte Bezüge', en: 'Recent extractions' } }],
+            ['statistics.recent', 'channel', { name: objectName('Recent extractions') }],
             [
                 'statistics.recent.count',
                 'state',
                 {
-                    name: { de: 'Anzahl gelieferter Bezüge', en: 'Number of returned extractions' },
+                    name: objectName('Number of returned extractions'),
                     type: 'number',
                     role: 'value',
                     read: true,
@@ -896,7 +897,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.recent.slotCount',
                 'state',
                 {
-                    name: { de: 'Konfigurierte Anzahl Slots', en: 'Configured slot count' },
+                    name: objectName('Configured slot count'),
                     type: 'number',
                     role: 'value',
                     read: true,
@@ -907,7 +908,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 'statistics.recent.json',
                 'state',
                 {
-                    name: { de: 'Letzte Bezüge (JSON)', en: 'Recent extractions (JSON)' },
+                    name: objectName('Recent extractions (JSON)'),
                     type: 'string',
                     role: 'json',
                     read: true,
@@ -925,7 +926,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 id,
                 'channel',
                 {
-                    name: { de: `Bezug ${slot}`, en: `Extraction ${slot}` },
+                    name: extractionName(slot),
                 },
             ]);
             definitions.push(...LaMarzoccoAdapter.espressoStateDefinitions(id));
@@ -966,7 +967,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 `${prefix}.valid`,
                 'state',
                 {
-                    name: { de: 'Gültig', en: 'Valid' },
+                    name: objectName('Valid'),
                     type: 'boolean',
                     role: 'indicator',
                     read: true,
@@ -977,13 +978,13 @@ class LaMarzoccoAdapter extends utils.Adapter {
             [
                 `${prefix}.time`,
                 'state',
-                { name: { de: 'Zeitpunkt', en: 'Time' }, type: 'number', role: 'value.time', read: true, write: false },
+                { name: objectName('Time'), type: 'number', role: 'value.time', read: true, write: false },
             ],
             [
                 `${prefix}.timeIso`,
                 'state',
                 {
-                    name: { de: 'Zeitpunkt (ISO 8601)', en: 'Time (ISO 8601)' },
+                    name: objectName('Time (ISO 8601)'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -994,7 +995,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 `${prefix}.extractionSeconds`,
                 'state',
                 {
-                    name: { de: 'Extraktionsdauer', en: 'Extraction time' },
+                    name: objectName('Extraction time'),
                     type: 'number',
                     role: 'value',
                     unit: 's',
@@ -1006,7 +1007,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 `${prefix}.doseMode`,
                 'state',
                 {
-                    name: { de: 'Dosiermodus', en: 'Dose mode' },
+                    name: objectName('Dose mode'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -1017,7 +1018,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 `${prefix}.doseIndex`,
                 'state',
                 {
-                    name: { de: 'Dosierindex', en: 'Dose index' },
+                    name: objectName('Dose index'),
                     type: 'string',
                     role: 'text',
                     read: true,
@@ -1028,7 +1029,7 @@ class LaMarzoccoAdapter extends utils.Adapter {
                 `${prefix}.doseValueNumerator`,
                 'state',
                 {
-                    name: { de: 'Dosierwert', en: 'Dose value' },
+                    name: objectName('Dose value'),
                     type: 'string',
                     role: 'text',
                     read: true,
