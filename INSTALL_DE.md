@@ -19,7 +19,7 @@ Der reguläre Weg, sobald der Adapter dort gelistet ist: im Admin auf **Adapter*
 ```bash
 cd /opt/iobroker
 iobroker url /tmp/iobroker.lamarzocco-current.tgz
-sudo -u iobroker iobroker upload lamarzocco
+iobroker upload lamarzocco
 ```
 
 ## Erstinstallation und Upgrade
@@ -28,7 +28,7 @@ Nur bei einer Erstinstallation anschließend eine Instanz anlegen:
 
 ```bash
 cd /opt/iobroker
-sudo -u iobroker iobroker add lamarzocco
+iobroker add lamarzocco
 ```
 
 Danach ioBroker Admin öffnen, die zunächst deaktivierte Instanz `lamarzocco.0` konfigurieren, aktivieren und starten.

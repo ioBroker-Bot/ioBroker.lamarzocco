@@ -272,6 +272,12 @@ Not tried under real conditions are the delivery paths for WhatsApp, Signal, Pus
 
 ## Changelog
 
+### 0.8.1 (2026-08-14)
+
+Documentation only.
+
+- The German installation walkthrough no longer runs `iobroker` commands through `sudo -u iobroker`. Running them as another user can leave a whole installation broken, so it uses the plain `iobroker` commands the controller provides. A test keeps `sudo` out of the documentation. This was in the first review feedback and had been missed.
+
 ### 0.8.0 (2026-08-11)
 
 Everything here comes out of the listing review.

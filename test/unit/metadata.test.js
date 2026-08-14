@@ -20,11 +20,11 @@ const ioPackage = require('../../io-package.json');
 // The languages the ioBroker repository expects in translated metadata.
 const REPOSITORY_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
-test('release metadata consistently describes version 0.8.0', () => {
+test('release metadata consistently describes version 0.8.1', () => {
     assert.equal(packageJson.name, 'iobroker.lamarzocco');
     assert.equal(ioPackage.common.name, 'lamarzocco');
-    assert.equal(packageJson.version, '0.8.0');
-    assert.equal(ioPackage.common.version, '0.8.0');
+    assert.equal(packageJson.version, '0.8.1');
+    assert.equal(ioPackage.common.version, '0.8.1');
     // The brand name is not translated, but the checker wants every language
     // the repository knows to be present.
     for (const language of REPOSITORY_LANGUAGES) {
@@ -32,7 +32,7 @@ test('release metadata consistently describes version 0.8.0', () => {
         assert.ok(ioPackage.common.desc[language], `desc.${language} is missing`);
     }
     assert.deepEqual(Object.keys(ioPackage.common.titleLang).sort(), [...REPOSITORY_LANGUAGES].sort());
-    assert.ok(ioPackage.common.news['0.8.0']);
+    assert.ok(ioPackage.common.news['0.8.1']);
     assert.equal(
         ioPackage.common.desc.de,
         'Inoffizielle Cloud-Integration zur Steuerung und Überwachung von La Marzocco Espressomaschinen.',
@@ -317,6 +317,14 @@ test('release documentation references the current package and branding', () => 
         assert.doesNotMatch(document, /npm i(nstall)? +(-g +)?iobroker\./);
         assert.doesNotMatch(document, /github\.com\/mrandreschmitz\/ioBroker\.lamarzocco[^)\s]*\n?```/);
         assert.doesNotMatch(document, /iobroker\.lamarzocco-\d+\.\d+\.\d+\.tgz/);
+        // No sudo in a command a reader is told to run: running an iobroker
+        // command as another user through sudo can break a whole installation,
+        // and the reviewer asked for the provided iobroker commands only. Only
+        // fenced code blocks count - prose (a changelog entry) may name it.
+        const codeBlocks = document.match(/```[\s\S]*?```/g) || [];
+        for (const block of codeBlocks) {
+            assert.doesNotMatch(block, /sudo/, 'a code block tells the reader to run sudo');
+        }
     }
     assert.match(readmeDe, /Haftungsausschluss/);
     assert.match(installation, /Haftungsausschluss/);

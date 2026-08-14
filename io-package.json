@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "lamarzocco",
-    "version": "0.8.0",
+    "version": "0.8.1",
     "titleLang": {
       "en": "La Marzocco",
       "de": "La Marzocco",
@@ -16,18 +16,18 @@
       "zh-cn": "La Marzocco"
     },
     "news": {
-      "0.8.0": {
-        "de": "Jeder Objektname liegt in allen elf Verzeichnissprachen vor statt nur auf Deutsch und Englisch — so verlangt es die Objektprüfung des Verzeichnisses. Die Tests liegen jetzt unterhalb von test/, und die CI-Matrix lässt keine Plattform mehr aus; beides auf Wunsch der Listungsprüfung.",
-        "en": "Every object name is translated into all eleven repository languages instead of German and English only, which is what the repository object check requires. The tests moved below test/ and the CI matrix no longer excludes any platform, both as asked in the listing review.",
-        "es": "Cada nombre de objeto está traducido a los once idiomas del repositorio y no solo al alemán y al inglés, como exige la comprobación de objetos. Las pruebas pasaron a test/ y la matriz de CI ya no excluye ninguna plataforma.",
-        "fr": "Chaque nom d'objet est traduit dans les onze langues du référentiel et non plus seulement en allemand et en anglais, comme l'exige le contrôle des objets. Les tests sont passés sous test/ et la matrice CI n'exclut plus aucune plateforme.",
-        "it": "Ogni nome di oggetto è tradotto in tutte le undici lingue del repository e non più solo in tedesco e inglese, come richiede il controllo degli oggetti. I test sono passati sotto test/ e la matrice CI non esclude più alcuna piattaforma.",
-        "nl": "Elke objectnaam is vertaald in alle elf cataloguskalen in plaats van alleen Duits en Engels, zoals de objectcontrole vereist. De tests staan nu onder test/ en de CI-matrix sluit geen platform meer uit.",
-        "pl": "Każda nazwa obiektu jest przetłumaczona na wszystkie jedenaście języków katalogu, a nie tylko na niemiecki i angielski, czego wymaga kontrola obiektów. Testy trafiły do test/, a macierz CI nie wyklucza już żadnej platformy.",
-        "pt": "Cada nome de objeto está traduzido nas onze línguas do repositório e não apenas em alemão e inglês, como exige a verificação de objetos. Os testes passaram para dentro de test/ e a matriz de CI já não exclui plataformas.",
-        "ru": "Каждое имя объекта переведено на все одиннадцать языков каталога, а не только на немецкий и английский, как того требует проверка объектов. Тесты перенесены в test/, а матрица CI больше не исключает платформы.",
-        "uk": "Кожну назву об’єкта перекладено всіма одинадцятьма мовами каталогу, а не лише німецькою та англійською, як вимагає перевірка об’єктів. Тести перенесено до test/, а матриця CI більше не виключає платформи.",
-        "zh-cn": "每个对象名称现已翻译成全部十一种目录语言，而不再只有德语和英语，这是目录对象检查的要求。测试已移至 test/ 之下，CI 矩阵不再排除任何平台。"
+      "0.8.1": {
+        "de": "Die Installationsanleitung ruft iobroker-Befehle nicht mehr über sudo -u auf. Sie als anderer Benutzer auszuführen kann eine ganze Installation beschädigen, und ein Test hält sudo aus der Dokumentation fern.",
+        "en": "The install walkthrough no longer runs iobroker commands through sudo -u. Running them as another user can break a whole installation, and a test keeps sudo out of the documentation.",
+        "es": "La guía de instalación ya no ejecuta los comandos iobroker mediante sudo -u. Ejecutarlos como otro usuario puede dañar toda una instalación, y una prueba mantiene sudo fuera de la documentación.",
+        "fr": "Le guide d'installation n'exécute plus les commandes iobroker via sudo -u. Les lancer sous un autre utilisateur peut endommager toute une installation, et un test tient sudo hors de la documentation.",
+        "it": "La guida di installazione non esegue più i comandi iobroker tramite sudo -u. Eseguirli come altro utente può danneggiare un'intera installazione, e un test tiene sudo fuori dalla documentazione.",
+        "nl": "De installatiehandleiding voert iobroker-opdrachten niet langer via sudo -u uit. Ze als een andere gebruiker draaien kan een hele installatie beschadigen, en een test houdt sudo uit de documentatie.",
+        "pl": "Przewodnik instalacji nie uruchamia już poleceń iobroker przez sudo -u. Uruchamianie ich jako inny użytkownik może uszkodzić całą instalację, a test trzyma sudo z dala od dokumentacji.",
+        "pt": "O guia de instalação já não executa comandos iobroker através de sudo -u. Executá-los como outro utilizador pode danificar uma instalação inteira, e um teste mantém o sudo fora da documentação.",
+        "ru": "Руководство по установке больше не запускает команды iobroker через sudo -u. Запуск от имени другого пользователя может повредить всю установку, а тест не пускает sudo в документацию.",
+        "uk": "Посібник зі встановлення більше не запускає команди iobroker через sudo -u. Запуск від імені іншого користувача може пошкодити всю інсталяцію, а тест не пускає sudo в документацію.",
+        "zh-cn": "安装指南不再通过 sudo -u 运行 iobroker 命令。以其他用户身份运行可能损坏整个安装，测试会阻止 sudo 出现在文档中。"
       }
     },
     "desc": {
